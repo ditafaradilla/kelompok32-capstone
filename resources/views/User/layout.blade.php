@@ -184,6 +184,17 @@
                             <span class="material-symbols-outlined text-primary text-base">manage_accounts</span>
                             <span>Profil &amp; Data Bayi</span>
                         </a>
+                        <a href="{{ route('riwayat.index') }}" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors {{ request()->routeIs('riwayat.*', 'pesanan.lacak') ? 'text-primary bg-surface-container-low' : '' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-primary text-base">local_shipping</span>
+                                <span>Pesanan Saya</span>
+                            </span>
+                            @if(!empty($activeOrderCount) && $activeOrderCount > 0)
+                                <span id="nav-active-order-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-white text-[10px] font-bold">
+                                    {{ $activeOrderCount }}
+                                </span>
+                            @endif
+                        </a>
                         <a href="{{ route('riwayat.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors {{ request()->routeIs('riwayat.*') ? 'text-primary bg-surface-container-low' : '' }}">
                             <span class="material-symbols-outlined text-primary text-base">receipt_long</span>
                             <span>Riwayat Pembelian</span>

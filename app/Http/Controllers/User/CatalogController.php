@@ -23,7 +23,17 @@ class CatalogController extends Controller
             ->get();
         $sizeGuides = SizeGuide::all();
 
-        return view('User.beranda-user', compact('products', 'sizeGuides'));
+        $latestActiveOrder = null;
+        if (auth()->check()) {
+            $latestActiveOrder = \App\Models\Order::where('user_id', auth()->id())
+                ->aktifPelanggan()
+                ->with(['payment', 'items'])
+                ->latest('tanggal_pesanan')
+                ->latest('id')
+                ->first();
+        }
+
+        return view('User.beranda-user', compact('products', 'sizeGuides', 'latestActiveOrder'));
     }
 
     /**

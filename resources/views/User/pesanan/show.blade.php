@@ -26,7 +26,7 @@
             <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight mt-1">Detail Pesanan</h1>
         </div>
 
-        <div>
+        <div class="flex items-center gap-3 flex-wrap">
             @php
                 $badgeClasses = match($order->status_pesanan) {
                     \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => 'bg-amber-100 text-amber-800 border-amber-300',
@@ -42,6 +42,12 @@
                 <span class="w-2 h-2 rounded-full bg-current"></span>
                 {{ $order->status_label }}
             </span>
+
+            <a href="{{ route('pesanan.lacak', $order) }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all shadow-sm">
+                <span class="material-symbols-outlined text-base">route</span>
+                <span>Lacak Pesanan</span>
+            </a>
         </div>
     </div>
 

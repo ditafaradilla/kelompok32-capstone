@@ -23,13 +23,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // View Composer untuk layout pelanggan: badge jumlah item di keranjang
+        // View Composer untuk layout pelanggan: badge jumlah item di keranjang & pesanan aktif
         View::composer('User.layout', function ($view) {
             $cartItemCount = 0;
+            $activeOrderCount = 0;
             if (Auth::check()) {
                 $cartItemCount = (int) CartItem::where('user_id', Auth::id())->sum('jumlah');
+                $activeOrderCount = Order::where('user_id', Auth::id())->aktifPelanggan()->count();
             }
             $view->with('cartItemCount', $cartItemCount);
+            $view->with('activeOrderCount', $activeOrderCount);
         });
 
         // View Composer untuk seluruh halaman admin (sidebar, notifikasi, beranda):

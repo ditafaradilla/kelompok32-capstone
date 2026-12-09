@@ -49,6 +49,96 @@
         <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-secondary-fixed/20 blur-3xl pointer-events-none"></div>
     </div>
 
+    <!-- PESANAN TERAKHIR ANDA (Hanya tampil jika ada pesanan aktif) -->
+    @if(!empty($latestActiveOrder))
+        @php
+            $friendlyStatus = match($latestActiveOrder->status_pesanan) {
+                \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => [
+                    'badge' => 'bg-amber-100 text-amber-800 border-amber-300',
+                    'desc'  => 'Menunggu Anda menyelesaikan pembayaran.',
+                    'step'  => 0,
+                ],
+                \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI => [
+                    'badge' => 'bg-blue-100 text-blue-800 border-blue-300',
+                    'desc'  => 'Pembayaran Anda sedang diverifikasi oleh admin.',
+                    'step'  => 1,
+                ],
+                \App\Models\Order::STATUS_DIPROSES => [
+                    'badge' => 'bg-teal-100 text-teal-800 border-teal-300',
+                    'desc'  => 'Pesanan sedang dikemas dan disiapkan untuk dikirim.',
+                    'step'  => 2,
+                ],
+                \App\Models\Order::STATUS_DIKIRIM => [
+                    'badge' => 'bg-purple-100 text-purple-800 border-purple-300',
+                    'desc'  => 'Pesanan sedang dalam perjalanan menuju alamat Anda.',
+                    'step'  => 3,
+                ],
+                default => [
+                    'badge' => 'bg-gray-100 text-gray-800 border-gray-300',
+                    'desc'  => 'Pantau perkembangan pesanan Anda.',
+                    'step'  => 0,
+                ],
+            };
+
+            $miniSteps = [
+                1 => ['label' => 'Dibayar',  'icon' => 'payments'],
+                2 => ['label' => 'Diproses', 'icon' => 'inventory_2'],
+                3 => ['label' => 'Dikirim',  'icon' => 'local_shipping'],
+                4 => ['label' => 'Selesai',  'icon' => 'check_circle'],
+            ];
+            $currentMiniStep = $friendlyStatus['step'];
+        @endphp
+
+        <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 border border-primary/20 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-primary uppercase tracking-wider">Pesanan Terakhir Anda</span>
+                        <span class="text-outline">•</span>
+                        <span class="text-xs font-mono font-bold text-on-surface">#{{ $latestActiveOrder->nomor_pesanan }}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 flex-wrap pt-0.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $friendlyStatus['badge'] }}">
+                            <span class="w-2 h-2 rounded-full bg-current"></span>
+                            {{ $latestActiveOrder->status_label }}
+                        </span>
+                        <span class="text-xs text-on-surface-variant">{{ $friendlyStatus['desc'] }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap shrink-0">
+                    @if($latestActiveOrder->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN)
+                        <a href="{{ route('pesanan.pembayaran', $latestActiveOrder) }}"
+                           class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors shadow-xs">
+                            Bayar Sekarang
+                        </a>
+                    @endif
+                    <a href="{{ route('pesanan.lacak', $latestActiveOrder) }}"
+                       class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-surface-tint text-on-primary text-xs font-bold transition-all shadow-xs">
+                        <span class="material-symbols-outlined text-base">route</span>
+                        <span>Lacak Pesanan</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mini Stepper Progres: Dibayar → Diproses → Dikirim → Selesai -->
+            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-surface-container">
+                @foreach($miniSteps as $rank => $step)
+                    @php
+                        $isDone = $currentMiniStep > $rank || ($currentMiniStep === 1 && $rank === 1 && $latestActiveOrder->status_pesanan !== \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN);
+                        $isCurrent = ($currentMiniStep === $rank) || ($currentMiniStep === 0 && $rank === 1);
+                    @endphp
+                    <div class="flex items-center gap-2 p-2 rounded-xl {{ $isDone ? 'bg-primary/10 text-primary' : ($isCurrent ? 'bg-surface-container-low text-on-surface ring-1 ring-primary/30' : 'text-outline') }}">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 {{ $isDone ? 'bg-primary text-white' : ($isCurrent ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-outline') }}">
+                            <span class="material-symbols-outlined text-xs">{{ $isDone ? 'check' : $step['icon'] }}</span>
+                        </span>
+                        <span class="text-[11px] font-bold truncate">{{ $step['label'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- SEARCH & FILTER SECTION -->
     <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container">
         <form action="{{ route('produk.index') }}" method="GET" class="flex flex-col md:flex-row items-center justify-between gap-4">

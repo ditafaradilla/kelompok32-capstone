@@ -33,6 +33,13 @@ class Order extends Model
         self::STATUS_DIPROSES,
     ];
 
+    public const ACTIVE_STATUSES = [
+        self::STATUS_MENUNGGU_PEMBAYARAN,
+        self::STATUS_MENUNGGU_VERIFIKASI,
+        self::STATUS_DIPROSES,
+        self::STATUS_DIKIRIM,
+    ];
+
     /**
      * Aturan transisi status yang sah (State Machine FRI-05).
      */
@@ -123,6 +130,14 @@ class Order extends Model
     public function scopePerluDitangani($query)
     {
         return $query->whereIn('status_pesanan', self::PERLU_DITANGANI_STATUSES);
+    }
+
+    /**
+     * Pesanan aktif pelanggan (belum selesai dan belum dibatalkan).
+     */
+    public function scopeAktifPelanggan($query)
+    {
+        return $query->whereIn('status_pesanan', self::ACTIVE_STATUSES);
     }
 
     /**

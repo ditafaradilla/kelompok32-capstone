@@ -29,11 +29,25 @@
             </p>
         </div>
 
-        <div class="text-right">
-            <span class="text-xs text-outline block">Total yang Harus Dibayar:</span>
-            <span class="text-2xl sm:text-3xl font-extrabold text-primary">
-                {{ rupiah($order->total_harga) }}
-            </span>
+        <div class="text-left sm:text-right space-y-2">
+            <div>
+                <span class="text-xs text-outline block">Total yang Harus Dibayar:</span>
+                <span class="text-2xl sm:text-3xl font-extrabold text-primary">
+                    {{ rupiah($order->total_harga) }}
+                </span>
+            </div>
+            <div class="flex flex-wrap sm:justify-end gap-2">
+                <a href="{{ route('pesanan.lacak', $order) }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all shadow-xs">
+                    <span class="material-symbols-outlined text-sm">route</span>
+                    <span>Lacak Pesanan</span>
+                </a>
+                <a href="{{ route('riwayat.index') }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-bold hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-sm">receipt_long</span>
+                    <span>Lihat Riwayat Pembelian</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -51,7 +65,7 @@
 
     <!-- Status Menunggu Verifikasi -->
     @if($order->payment?->status_pembayaran === \App\Models\Payment::STATUS_MENUNGGU_VERIFIKASI)
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between gap-3 shadow-xs">
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-amber-600 text-xl">hourglass_top</span>
                 <div>
@@ -59,9 +73,14 @@
                     <span>Admin kami sedang memeriksa bukti pembayaran Anda. Status akan diperbarui segera.</span>
                 </div>
             </div>
-            <a href="{{ route('pesanan.lacak', $order) }}" class="px-3.5 py-1.5 rounded-xl bg-amber-200 text-amber-900 font-bold text-xs hover:bg-amber-300 transition-colors shrink-0">
-                Lihat Pelacakan Pesanan
-            </a>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="{{ route('pesanan.lacak', $order) }}" class="px-3.5 py-1.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-colors">
+                    Lacak Pesanan
+                </a>
+                <a href="{{ route('riwayat.index') }}" class="px-3.5 py-1.5 rounded-xl bg-amber-200 text-amber-900 font-bold text-xs hover:bg-amber-300 transition-colors">
+                    Lihat Riwayat Pembelian
+                </a>
+            </div>
         </div>
     @endif
 
