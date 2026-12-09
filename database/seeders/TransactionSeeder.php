@@ -5,455 +5,106 @@ namespace Database\Seeders;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 
+/**
+ * DATA CONTOH (DUMMY) pembukuan Baby Corner - hanya untuk uji coba dan demo.
+ *
+ * Jalankan : php artisan db:seed --class=TransactionSeeder
+ * TIDAK menghapus atau mengubah data apa pun yang sudah ada di database.
+ * Aman dijalankan berulang: baris yang no. referensinya (awalan "DMY-")
+ * sudah ada akan dilewati, jadi tidak dobel.
+ *
+ * Tanggal dibuat relatif terhadap hari ini (hari_lalu), jadi laporan
+ * "Bulan ini", "Bulan lalu", dan "Tahun ini" selalu terisi.
+ * Jangan memakai awalan "DMY-" untuk no. referensi transaksi asli.
+ */
 class TransactionSeeder extends Seeder
 {
     public function run(): void
     {
         $adminId = User::where('role', 'admin')->value('id');
 
-        if (!$adminId) {
-            $this->command?->error(
-                'User admin belum ada. Jalankan AdminSeeder terlebih dahulu.'
-            );
-
-            return;
-        }
-
-        /*
-         * DATA DUMMY BABY CORNER
-         *
-         * Periode:
-         * 1 Oktober 2025 sampai tanggal hari ini.
-         *
-         * Hari penjualan:
-         * Senin, Jumat, Sabtu, dan Minggu.
-         *
-         * Pembelian stok:
-         * Sekali setiap minggu, pada hari Rabu.
-         *
-         * Tidak ada transaksi gaji karyawan.
-         */
-
-        $today = Carbon::today();
-        $startDate = Carbon::create(2025, 10, 1)->startOfDay();
-
-        $transactions = [];
-
-        $paymentMethods = [
-            'Tunai',
-            'Transfer Bank',
-            'QRIS',
-            'E-Wallet',
+        // [hari_lalu, jenis, kategori, nominal, status, metode, nama_bazar, keterangan, lokasi_bazar, jumlah_barang]
+        $rows = [
+            [1, 'income', 'Penjualan Online', 1250000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 5 set jumper bayi katun newborn', null, null],
+            [2, 'income', 'Penjualan Online', 865000, 'lunas', 'QRIS', null, 'Pesanan online: 10 setelan piyama bayi motif', null, null],
+            [2, 'expense', 'Pembelian Stok / Barang', 6500000, 'lunas', 'Transfer Bank', null, 'Restok 100 setelan bayi dari supplier konveksi', null, null],
+            [3, 'income', 'Penjualan Online', 2340000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 2 lusin romper bayi 0-6 bulan', null, null],
+            [4, 'income', 'Penjualan Offline / Langsung', 4800000, 'lunas', 'Transfer Bank', null, 'Pesanan grosir reseller: 8 lusin setelan bayi campur', null, null],
+            [5, 'expense', 'Ongkos Kirim', 485000, 'lunas', 'Tunai', null, 'Ongkir paket pesanan online pekan ini', null, null],
+            [6, 'income', 'Penjualan Online', 675000, 'lunas', 'E-Wallet', null, 'Pesanan online: 3 set baju bayi + topi', null, null],
+            [7, 'income', 'Penjualan Offline / Langsung', 3600000, 'belum_lunas', 'Transfer Bank', null, 'Grosir reseller, pembayaran tempo 14 hari', null, null],
+            [8, 'expense', 'Pembelian Stok / Barang', 4200000, 'belum_lunas', 'Transfer Bank', null, 'Restok romper dan jumper dari supplier, tempo 30 hari', null, null],
+            [9, 'income', 'Penjualan Online', 1580000, 'lunas', 'QRIS', null, 'Pesanan online: 7 setelan bayi lengan panjang', null, null],
+            [10, 'expense', 'Gaji & Upah', 1800000, 'lunas', 'Transfer Bank', null, 'Upah bulanan admin packing', null, null],
+            [11, 'income', 'Penjualan Online', 990000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 4 set baju bayi perempuan', null, null],
+            [12, 'expense', 'Pemasaran & Iklan', 750000, 'lunas', 'E-Wallet', null, 'Iklan Instagram dan marketplace', null, null],
+            [14, 'income', 'Penjualan Online', 1760000, 'lunas', 'QRIS', null, 'Pesanan online: 8 setelan bayi katun', null, null],
+            [15, 'expense', 'Operasional Toko', 420000, 'lunas', 'Tunai', null, 'Plastik packing, lakban, dan label', null, null],
+            [17, 'income', 'Penjualan Online', 2125000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 1 lusin jumper + 6 setelan', null, null],
+            [19, 'expense', 'Operasional Toko', 350000, 'lunas', 'Transfer Bank', null, 'Listrik dan internet toko', null, null],
+            [20, 'income', 'Penjualan Offline / Langsung', 2900000, 'lunas', 'Tunai', null, 'Pembelian langsung di gudang: 5 lusin setelan bayi', null, null],
+            [21, 'expense', 'Ongkos Kirim', 390000, 'lunas', 'Tunai', null, 'Ongkir paket pesanan online', null, null],
+            [22, 'income', 'Pemasukan Lainnya', 150000, 'lunas', 'Tunai', null, 'Penjualan kardus bekas', null, null],
+            [26, 'expense', 'Pembelian Stok / Barang', 7800000, 'lunas', 'Transfer Bank', null, 'Restok setelan bayi dan sarung tangan kaki dari supplier', null, null],
+            [27, 'income', 'Penjualan Online', 1430000, 'lunas', 'QRIS', null, 'Pesanan online: 6 setelan bayi motif', null, null],
+            [28, 'income', 'Penjualan Offline / Langsung', 5400000, 'lunas', 'Transfer Bank', null, 'Pesanan grosir reseller: 9 lusin setelan bayi', null, null],
+            [29, 'expense', 'Ongkos Kirim', 520000, 'lunas', 'Tunai', null, 'Ongkir paket pesanan online', null, null],
+            [30, 'income', 'Penjualan Online', 2210000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 2 lusin romper bayi', null, null],
+            [33, 'income', 'Penjualan Online', 980000, 'lunas', 'E-Wallet', null, 'Pesanan online: 4 jumper bayi katun', null, null],
+            [35, 'expense', 'Gaji & Upah', 1800000, 'lunas', 'Transfer Bank', null, 'Upah bulanan admin packing', null, null],
+            [36, 'income', 'Penjualan Online', 1875000, 'lunas', 'QRIS', null, 'Pesanan online: 8 setelan bayi lengan pendek', null, null],
+            [37, 'expense', 'Pemasaran & Iklan', 900000, 'lunas', 'E-Wallet', null, 'Iklan Instagram dan marketplace', null, null],
+            [38, 'income', 'Penjualan Online', 2640000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 3 lusin piyama bayi', null, null],
+            [40, 'income', 'Penjualan Bazar', 5200000, 'lunas', 'Tunai', 'Bazar Bunda & Baby Fair', 'Penjualan hari pertama bazar', 'Bandung', 80],
+            [41, 'income', 'Penjualan Bazar', 3850000, 'lunas', 'QRIS', 'Bazar Bunda & Baby Fair', 'Penjualan hari kedua bazar', 'Bandung', 59],
+            [41, 'expense', 'Biaya Bazar (Sewa & Operasional)', 350000, 'lunas', 'Tunai', 'Bazar Bunda & Baby Fair', 'Transport dan konsumsi tim bazar', 'Bandung', null],
+            [44, 'expense', 'Biaya Bazar (Sewa & Operasional)', 1500000, 'lunas', 'Transfer Bank', 'Bazar Bunda & Baby Fair', 'Sewa booth bazar 2 hari', 'Bandung', null],
+            [45, 'expense', 'Operasional Toko', 410000, 'lunas', 'Transfer Bank', null, 'Listrik dan internet toko', null, null],
+            [47, 'income', 'Penjualan Online', 1120000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 5 setelan bayi', null, null],
+            [49, 'expense', 'Ongkos Kirim', 460000, 'lunas', 'Tunai', null, 'Ongkir paket pesanan online', null, null],
+            [50, 'income', 'Penjualan Online', 1690000, 'lunas', 'QRIS', null, 'Pesanan online: 7 romper bayi', null, null],
+            [52, 'income', 'Penjualan Offline / Langsung', 3100000, 'lunas', 'Transfer Bank', null, 'Pesanan grosir reseller: 5 lusin setelan bayi', null, null],
+            [53, 'expense', 'Pembelian Stok / Barang', 3600000, 'lunas', 'Transfer Bank', null, 'Restok baju bayi newborn dari supplier', null, null],
+            [57, 'expense', 'Pembelian Stok / Barang', 6200000, 'lunas', 'Transfer Bank', null, 'Restok setelan bayi dari supplier konveksi', null, null],
+            [58, 'income', 'Penjualan Online', 1320000, 'lunas', 'QRIS', null, 'Pesanan online: 6 setelan bayi', null, null],
+            [60, 'income', 'Penjualan Offline / Langsung', 4500000, 'lunas', 'Transfer Bank', null, 'Pesanan grosir reseller: 8 lusin setelan bayi', null, null],
+            [62, 'income', 'Penjualan Online', 1980000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 9 jumper bayi', null, null],
+            [64, 'expense', 'Gaji & Upah', 1800000, 'lunas', 'Transfer Bank', null, 'Upah bulanan admin packing', null, null],
+            [66, 'income', 'Penjualan Online', 2450000, 'lunas', 'E-Wallet', null, 'Pesanan online: 2 lusin setelan bayi', null, null],
+            [67, 'expense', 'Pemasaran & Iklan', 650000, 'lunas', 'E-Wallet', null, 'Iklan Instagram', null, null],
+            [68, 'income', 'Penjualan Bazar', 3200000, 'lunas', 'Tunai', 'Bazar Akhir Pekan Sekolah Bunda', 'Penjualan bazar sekolah', 'Bandung', 50],
+            [69, 'expense', 'Biaya Bazar (Sewa & Operasional)', 1000000, 'lunas', 'Transfer Bank', 'Bazar Akhir Pekan Sekolah Bunda', 'Sewa booth bazar sekolah', 'Bandung', null],
+            [70, 'expense', 'Ongkos Kirim', 430000, 'lunas', 'Tunai', null, 'Ongkir paket pesanan online', null, null],
+            [71, 'income', 'Penjualan Online', 1100000, 'lunas', 'QRIS', null, 'Pesanan online: 5 romper bayi', null, null],
+            [73, 'income', 'Penjualan Offline / Langsung', 2800000, 'lunas', 'Transfer Bank', null, 'Pesanan grosir reseller: 5 lusin setelan bayi', null, null],
+            [75, 'expense', 'Operasional Toko', 380000, 'lunas', 'Tunai', null, 'Plastik packing dan listrik', null, null],
+            [76, 'income', 'Penjualan Online', 1560000, 'lunas', 'Transfer Bank', null, 'Pesanan online: 7 setelan bayi', null, null],
+            [79, 'expense', 'Pembelian Stok / Barang', 5100000, 'lunas', 'Transfer Bank', null, 'Restok jumper dan romper dari supplier', null, null],
         ];
 
-        /*
-         * Nominal penjualan disesuaikan untuk toko kecil.
-         * Penjualan bazar dapat lebih tinggi daripada
-         * penjualan online atau transaksi langsung biasa.
-         */
-        $onlineSalesAmounts = [
-            125000, 175000, 225000, 275000,
-            325000, 375000, 425000, 475000,
-        ];
+        foreach ($rows as $i => [$daysAgo, $type, $category, $amount, $status, $method, $event, $description, $location, $qty]) {
+            $reference = 'DMY-' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT);
 
-        $offlineSalesAmounts = [
-            150000, 200000, 250000, 300000,
-            350000, 400000, 450000, 500000,
-        ];
-
-        $bazarSalesAmounts = [
-            450000, 550000, 650000, 750000,
-            850000, 950000, 1100000, 1250000,
-        ];
-
-        $stockAmounts = [
-            850000, 950000, 1100000, 1250000,
-            1400000, 1550000, 1700000, 1300000,
-        ];
-
-        $shippingAmounts = [
-            15000, 20000, 25000, 30000,
-            35000, 40000, 45000,
-        ];
-
-        $bazarCosts = [
-            50000, 65000, 75000, 85000,
-            100000, 115000, 125000,
-        ];
-
-        /*
-         * Penghitung minggu dimulai dari tanggal awal
-         * agar variasi nominal tetap konsisten.
-         */
-        $weekNumber = 0;
-        $previousWeek = null;
-
-        for (
-            $date = $startDate->copy();
-            $date->lte($today);
-            $date->addDay()
-        ) {
-            $dayOfWeek = (int) $date->dayOfWeek;
-
-            $currentWeek = $date->copy()
-                ->startOfWeek(Carbon::MONDAY)
-                ->toDateString();
-
-            if ($currentWeek !== $previousWeek) {
-                $weekNumber++;
-                $previousWeek = $currentWeek;
-            }
-
-            /*
-             * 1. PEMBELIAN STOK
-             *
-             * Satu kali setiap minggu pada hari Rabu.
-             * Tidak membuat transaksi gaji karyawan.
-             */
-            if ($dayOfWeek === Carbon::WEDNESDAY) {
-                $stockAmount = $stockAmounts[
-                    ($weekNumber - 1) % count($stockAmounts)
-                ];
-
-                $transactions[] = [
-                    $date->toDateString(),
-                    'expense',
-                    'Pembelian Stok / Barang',
-                    $stockAmount,
-                    'lunas',
-                    'Transfer Bank',
-                    null,
-                    'Pembelian stok mingguan pakaian bayi dan perlengkapan bayi dari supplier',
-                ];
-
-                /*
-                 * Operasional toko hanya dicatat
-                 * pada minggu tertentu, bukan setiap minggu.
-                 */
-                if ($weekNumber % 4 === 1) {
-                    $transactions[] = [
-                        $date->toDateString(),
-                        'expense',
-                        'Operasional Toko',
-                        50000 + (($weekNumber % 4) * 15000),
-                        'lunas',
-                        'Tunai',
-                        null,
-                        'Pembelian perlengkapan packing, plastik, label, dan kebutuhan toko',
-                    ];
-                }
-            }
-
-            /*
-             * 2. PENJUALAN
-             *
-             * Hanya Senin, Jumat, Sabtu, dan Minggu.
-             */
-            $isSalesDay = in_array(
-                $dayOfWeek,
-                [
-                    Carbon::MONDAY,
-                    Carbon::FRIDAY,
-                    Carbon::SATURDAY,
-                    Carbon::SUNDAY,
-                ],
-                true
-            );
-
-            if (!$isSalesDay) {
+            // Lewati jika data contoh ini sudah pernah dibuat (termasuk yang sudah dihapus lewat aplikasi)
+            if (Transaction::withTrashed()->where('reference', $reference)->exists()) {
                 continue;
             }
 
-            /*
-             * Bazar diadakan sesekali, sekitar satu
-             * atau dua kali dalam sebulan.
-             */
-            $isBazar = (
-                in_array(
-                    $dayOfWeek,
-                    [Carbon::SATURDAY, Carbon::SUNDAY],
-                    true
-                )
-                && (
-                    $weekNumber % 3 === 0
-                    || (
-                        $weekNumber % 5 === 0
-                        && $dayOfWeek === Carbon::SUNDAY
-                    )
-                )
-            );
-
-            $event = null;
-
-            /*
-             * Penentuan kategori, nominal, metode pembayaran,
-             * dan deskripsi transaksi pemasukan.
-             */
-            if ($isBazar) {
-                $amount = $bazarSalesAmounts[
-                    ($weekNumber + $dayOfWeek)
-                    % count($bazarSalesAmounts)
-                ];
-
-                $category = 'Penjualan Bazar';
-                $description =
-                    'Penjualan pakaian bayi dan perlengkapan bayi di bazar atau pasar malam lingkungan';
-
-                $method = ($weekNumber % 2 === 0)
-                    ? 'Tunai'
-                    : 'QRIS';
-
-                $event = 'Pasar Malam Warga';
-            } elseif ($dayOfWeek === Carbon::MONDAY) {
-                $amount = $onlineSalesAmounts[
-                    $weekNumber % count($onlineSalesAmounts)
-                ];
-
-                $category = 'Penjualan Online';
-                $description =
-                    'Pesanan pakaian bayi melalui marketplace atau media sosial';
-
-                $method = $paymentMethods[
-                    $weekNumber % count($paymentMethods)
-                ];
-            } elseif ($dayOfWeek === Carbon::FRIDAY) {
-                /*
-                 * Jumat bergantian antara penjualan online
-                 * dan penjualan langsung.
-                 */
-                if ($weekNumber % 3 === 0) {
-                    $amount = $offlineSalesAmounts[
-                        ($weekNumber + 2)
-                        % count($offlineSalesAmounts)
-                    ];
-
-                    $category = 'Penjualan Offline / Langsung';
-                    $description =
-                        'Penjualan langsung pakaian bayi kepada pelanggan';
-
-                    $method = ($weekNumber % 2 === 0)
-                        ? 'Tunai'
-                        : 'QRIS';
-                } else {
-                    $amount = $onlineSalesAmounts[
-                        ($weekNumber + 3)
-                        % count($onlineSalesAmounts)
-                    ];
-
-                    $category = 'Penjualan Online';
-                    $description =
-                        'Pesanan online pakaian bayi dari pelanggan';
-
-                    $method = $paymentMethods[
-                        ($weekNumber + 1)
-                        % count($paymentMethods)
-                    ];
-                }
-            } elseif ($dayOfWeek === Carbon::SATURDAY) {
-                $amount = $offlineSalesAmounts[
-                    ($weekNumber + 3)
-                    % count($offlineSalesAmounts)
-                ];
-
-                $category = 'Penjualan Offline / Langsung';
-                $description =
-                    'Penjualan langsung pakaian bayi pada akhir pekan';
-
-                $method = ($weekNumber % 2 === 0)
-                    ? 'Tunai'
-                    : 'QRIS';
-            } else {
-                /*
-                 * Minggu yang tidak digunakan untuk bazar
-                 * dapat menjadi hari penjualan langsung.
-                 */
-                if ($weekNumber % 2 === 0) {
-                    $amount = $offlineSalesAmounts[
-                        ($weekNumber + 4)
-                        % count($offlineSalesAmounts)
-                    ];
-
-                    $category = 'Penjualan Offline / Langsung';
-                    $description =
-                        'Penjualan langsung pakaian bayi kepada pelanggan pada hari Minggu';
-
-                    $method = 'Tunai';
-                } else {
-                    $amount = $onlineSalesAmounts[
-                        ($weekNumber + 5)
-                        % count($onlineSalesAmounts)
-                    ];
-
-                    $category = 'Penjualan Online';
-                    $description =
-                        'Pesanan online pakaian bayi pada hari Minggu';
-
-                    $method = 'Transfer Bank';
-                }
-            }
-
-            /*
-             * Status lunas dan belum lunas.
-             * Sebagian kecil transaksi online disimulasikan
-             * belum lunas untuk kebutuhan pengujian fitur.
-             */
-            $status = (
-                $category === 'Penjualan Online'
-                && $weekNumber % 13 === 0
-            ) ? 'belum_lunas' : 'lunas';
-
-            /*
-             * SIMPAN TRANSAKSI PEMASUKAN.
-             */
-            $transactions[] = [
-                $date->toDateString(),
-                'income',
-                $category,
-                $amount,
-                $status,
-                $method,
-                $event,
-                $description,
-            ];
-
-            /*
-             * 3. BIAYA BAZAR
-             *
-             * Hanya muncul pada tanggal yang sama
-             * dengan transaksi penjualan bazar.
-             */
-            if ($isBazar) {
-                $transactions[] = [
-                    $date->toDateString(),
-                    'expense',
-                    'Biaya Bazar (Sewa & Operasional)',
-                    $bazarCosts[
-                        ($weekNumber + $dayOfWeek)
-                        % count($bazarCosts)
-                    ],
-                    'lunas',
-                    'Tunai',
-                    'Pasar Malam Warga',
-                    'Biaya sewa tempat dan operasional mengikuti bazar atau pasar malam',
-                ];
-            }
-
-            /*
-             * 4. ONGKOS KIRIM
-             *
-             * Hanya ketika kategori penjualan online.
-             * Tidak ada ongkos kirim untuk transaksi bazar
-             * atau penjualan langsung.
-             */
-            if ($category === 'Penjualan Online') {
-                $transactions[] = [
-                    $date->toDateString(),
-                    'expense',
-                    'Ongkos Kirim',
-                    $shippingAmounts[
-                        ($weekNumber + $dayOfWeek)
-                        % count($shippingAmounts)
-                    ],
-                    'lunas',
-                    'Tunai',
-                    null,
-                    'Biaya pengiriman pesanan online kepada pelanggan',
-                ];
-            }
-
-            /*
-             * 5. PEMASARAN DAN IKLAN
-             *
-             * Sesekali, sekitar dua minggu sekali.
-             * Tidak ada biaya iklan setiap hari.
-             */
-            if (
-                $dayOfWeek === Carbon::MONDAY
-                && $weekNumber % 2 === 0
-            ) {
-                $transactions[] = [
-                    $date->toDateString(),
-                    'expense',
-                    'Pemasaran & Iklan',
-                    50000 + (($weekNumber % 4) * 25000),
-                    'lunas',
-                    'E-Wallet',
-                    null,
-                    'Promosi produk melalui media sosial atau marketplace',
-                ];
-            }
-        }
-
-        /*
-         * 6. URUTKAN BERDASARKAN TANGGAL.
-         */
-        usort(
-            $transactions,
-            static fn (array $a, array $b): int =>
-                strcmp($a[0], $b[0])
-        );
-
-        /*
-         * 7. SIMPAN ATAU PERBARUI DATA DUMMY.
-         *
-         * Referensi DMY- digunakan untuk transaksi simulasi.
-         * Transaksi non-dummy tidak diubah.
-         */
-        foreach (
-            $transactions as $index => [
-                $transactionDate,
-                $type,
-                $category,
-                $amount,
-                $status,
-                $method,
-                $event,
-                $description,
-            ]
-        ) {
-            $reference = 'DMY-' . str_pad(
-                (string) ($index + 1),
-                3,
-                '0',
-                STR_PAD_LEFT
-            );
-
-            $transaction = Transaction::withTrashed()
-                ->firstOrNew([
-                    'reference' => $reference,
-                ]);
-
-            if (
-                $transaction->exists
-                && method_exists($transaction, 'trashed')
-                && $transaction->trashed()
-            ) {
-                $transaction->restore();
-            }
-
-            $transaction->fill([
-                'transaction_date' => $transactionDate,
+            Transaction::create([
+                'transaction_date' => now()->subDays($daysAgo)->toDateString(),
                 'type'             => $type,
                 'category'         => $category,
                 'amount'           => $amount,
                 'payment_status'   => $status,
                 'payment_method'   => $method,
+                'reference'        => $reference,
                 'event_name'       => $event,
+                'event_location'   => $location,
+                'quantity'         => $qty,
                 'description'      => $description,
                 'created_by'       => $adminId,
             ]);
-
-            $transaction->save();
         }
-
-        $this->command?->info(
-            'Seeder selesai. Data dummy Baby Corner dari '
-            . $startDate->toDateString()
-            . ' sampai '
-            . $today->toDateString()
-            . ' telah diperbarui.'
-        );
     }
 }

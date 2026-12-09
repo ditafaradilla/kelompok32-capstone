@@ -24,11 +24,13 @@ class FinanceReportController extends Controller
         $base = Transaction::query()->whereBetween('transaction_date', [$from, $to]);
 
         // Ringkasan memakai perhitungan yang sama dengan halaman Pembukuan
+        // Laba = Total Pemasukan - Total Pengeluaran (hanya transaksi lunas)
         $summary = Transaction::summarize($base);
 
         // Laporan kas: hanya transaksi LUNAS
         $paid = (clone $base)->where('payment_status', Transaction::STATUS_PAID);
 
+        // ---- Rincian per hari / per bulan ----
         $rows = (clone $paid)
             ->selectRaw('transaction_date, type, SUM(amount) AS total')
             ->groupBy('transaction_date', 'type')
@@ -53,10 +55,11 @@ class FinanceReportController extends Controller
                 'label'   => $group === 'bulanan' ? $date->translatedFormat('F Y') : $date->translatedFormat('d M Y'),
                 'income'  => $v['income'],
                 'expense' => $v['expense'],
-                'balance' => $v['income'] - $v['expense'],
+                'profit'  => $v['income'] - $v['expense'],
             ];
         })->values();
 
+        // ---- Rincian per kategori ----
         $byCategory = (clone $paid)
             ->selectRaw('type, category, SUM(amount) AS total')
             ->groupBy('type', 'category')
@@ -64,25 +67,41 @@ class FinanceReportController extends Controller
             ->get()
             ->groupBy('type');
 
-        $presets = [
+        // ---- Rincian transaksi satu per satu (tanggal, keterangan, kategori, nominal) ----
+        $incomeRows = (clone $paid)
+            ->where('type', Transaction::TYPE_INCOME)
+            ->orderBy('transaction_date')->orderBy('id')
+            ->paginate(20, ['*'], 'pemasukan_page')
+            ->withQueryString()
+            ->fragment('rincian-pemasukan');
+
+        $expenseRows = (clone $paid)
+            ->where('type', Transaction::TYPE_EXPENSE)
+            ->orderBy('transaction_date')->orderBy('id')
+            ->paginate(20, ['*'], 'pengeluaran_page')
+            ->withQueryString()
+            ->fragment('rincian-pengeluaran');
+
+        $presets = collect([
             'Bulan ini'  => [now()->startOfMonth(), now()->endOfMonth()],
             'Bulan lalu' => [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()],
             'Tahun ini'  => [now()->startOfYear(), now()->endOfYear()],
-        ];
-        $presets = collect($presets)->map(fn ($p) => [
+        ])->map(fn ($p) => [
             'from' => $p[0]->toDateString(),
             'to'   => $p[1]->toDateString(),
         ]);
 
         return view('Admin.keuangan.laporan', [
-            'summary'    => $summary,
-            'timeline'   => $timeline,
-            'incomeCats' => $byCategory->get(Transaction::TYPE_INCOME, collect()),
-            'expenseCats'=> $byCategory->get(Transaction::TYPE_EXPENSE, collect()),
-            'from'       => $from,
-            'to'         => $to,
-            'group'      => $group,
-            'presets'    => $presets,
+            'summary'     => $summary,
+            'timeline'    => $timeline,
+            'incomeCats'  => $byCategory->get(Transaction::TYPE_INCOME, collect()),
+            'expenseCats' => $byCategory->get(Transaction::TYPE_EXPENSE, collect()),
+            'incomeRows'  => $incomeRows,
+            'expenseRows' => $expenseRows,
+            'from'        => $from,
+            'to'          => $to,
+            'group'       => $group,
+            'presets'     => $presets,
         ]);
     }
 }

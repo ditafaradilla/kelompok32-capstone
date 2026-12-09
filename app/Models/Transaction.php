@@ -20,9 +20,11 @@ class Transaction extends Model
     public const STOCK_PURCHASE_CATEGORY = 'Pembelian Stok / Barang';
 
     /** Pemasukan yang dihitung sebagai PENJUALAN (di luar "Pemasukan Lainnya"). */
+    public const BAZAAR_SALES_CATEGORY = 'Penjualan Bazar';
+
     public const SALES_CATEGORIES = [
         'Penjualan Online',
-        'Penjualan Bazar',
+        self::BAZAAR_SALES_CATEGORY,
         'Penjualan Offline / Langsung',
     ];
 
@@ -54,6 +56,8 @@ class Transaction extends Model
         'payment_method',
         'reference',
         'event_name',
+        'event_location',
+        'quantity',
         'description',
         'created_by',
     ];
@@ -63,7 +67,8 @@ class Transaction extends Model
         // transaction_date sengaja TIDAK di-cast supaya tersimpan murni 'Y-m-d'
         // (cast date bisa menambahkan jam di SQLite dan merusak filter tanggal).
         return [
-            'amount' => 'integer',
+            'amount'   => 'integer',
+            'quantity' => 'integer',
         ];
     }
 
@@ -87,7 +92,7 @@ class Transaction extends Model
      * - income / expense : hanya transaksi berstatus LUNAS (uang benar-benar masuk/keluar)
      * - receivable       : pemasukan BELUM LUNAS (piutang)
      * - payable          : pengeluaran BELUM LUNAS (utang)
-     * - balance          : income - expense
+     * - profit           : LABA = income - expense
      */
     public static function summarize(Builder $query): array
     {
@@ -104,7 +109,7 @@ class Transaction extends Model
         return [
             'income'     => $income,
             'expense'    => $expense,
-            'balance'    => $income - $expense,
+            'profit'     => $income - $expense,
             'receivable' => (int) $row->receivable,
             'payable'    => (int) $row->payable,
         ];

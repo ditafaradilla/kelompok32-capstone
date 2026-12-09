@@ -9,16 +9,25 @@ use Illuminate\Support\Collection;
 
 /**
  * Perhitungan penjualan dari tabel `transactions` (pemasukan LUNAS kategori penjualan).
- * Dipakai bersama oleh Dashboard, Analisis Bazar, dan Forecasting.
+ * Dipakai bersama oleh Beranda (dashboard + bazar) dan Prediksi.
  */
 class SalesAnalytics
 {
-    public function salesQuery(string $from, string $to): Builder
+    /**
+     * Penjualan = pemasukan LUNAS pada kategori penjualan.
+     * Tidak termasuk "Pemasukan Lainnya", pengeluaran, dan transaksi belum lunas.
+     * $includeBazaar = false untuk menghitung penjualan reguler saja (tanpa bazar).
+     */
+    public function salesQuery(string $from, string $to, bool $includeBazaar = true): Builder
     {
+        $categories = $includeBazaar
+            ? Transaction::SALES_CATEGORIES
+            : array_values(array_diff(Transaction::SALES_CATEGORIES, [Transaction::BAZAAR_SALES_CATEGORY]));
+
         return Transaction::query()
             ->where('type', Transaction::TYPE_INCOME)
             ->where('payment_status', Transaction::STATUS_PAID)
-            ->whereIn('category', Transaction::SALES_CATEGORIES)
+            ->whereIn('category', $categories)
             ->whereBetween('transaction_date', [$from, $to]);
     }
 
@@ -61,7 +70,11 @@ class SalesAnalytics
         ];
     }
 
-    /** Tren penjualan, hari/bulan tanpa transaksi diisi 0. @return array{labels:array,values:array} */
+    /**
+     * Tren penjualan untuk Line Chart. Hari/minggu/bulan tanpa penjualan diisi 0.
+     * $group: harian | mingguan (mulai Senin) | bulanan
+     * @return array{labels:array,values:array}
+     */
     public function trend(string $from, string $to, string $group = 'harian'): array
     {
         $byDate = $this->salesQuery($from, $to)->toBase()
@@ -85,6 +98,19 @@ class SalesAnalytics
                 $labels[] = $cursor->copy()->locale('id')->translatedFormat('M Y');
                 $values[] = $sums[$cursor->format('Y-m')] ?? 0;
                 $cursor->addMonth();
+            }
+        } elseif ($group === 'mingguan') {
+            $sums = [];
+            foreach ($byDate as $d => $t) {
+                $k = Carbon::parse($d)->startOfWeek(Carbon::MONDAY)->toDateString();
+                $sums[$k] = ($sums[$k] ?? 0) + $t;
+            }
+            $cursor = Carbon::parse($from)->startOfWeek(Carbon::MONDAY);
+            $end    = Carbon::parse($to)->startOfWeek(Carbon::MONDAY);
+            while ($cursor <= $end) {
+                $labels[] = $cursor->copy()->locale('id')->translatedFormat('d M');
+                $values[] = $sums[$cursor->toDateString()] ?? 0;
+                $cursor->addWeek();
             }
         } else {
             $cursor = Carbon::parse($from);
@@ -118,8 +144,10 @@ class SalesAnalytics
 
     /**
      * Kinerja tiap bazar (dikelompokkan dari kolom "Nama bazar" di Pembukuan).
-     * Pemasukan = penjualan LUNAS. Pengeluaran dihitung penuh (termasuk yang belum dibayar)
-     * karena biaya bazar tetap terjadi, supaya laba bazar tidak terlalu optimistis.
+     * - income  : total penjualan bazar (lunas)
+     * - expense : seluruh pengeluaran bazar, termasuk yang belum dibayar (biaya tetap terjadi)
+     * - profit  : LABA = income - expense
+     * - sales_count : jumlah transaksi penjualan (lunas)
      */
     public function bazaarPerformance(string $from, string $to): Collection
     {
@@ -130,9 +158,10 @@ class SalesAnalytics
             ->toBase()
             ->selectRaw("
                 event_name,
-                MIN(transaction_date) AS start_date,
-                MAX(transaction_date) AS end_date,
-                COUNT(*) AS trx_count,
+                MAX(event_location) AS location,
+                COALESCE(MIN(CASE WHEN type = 'income' AND payment_status = 'lunas' THEN transaction_date END), MIN(transaction_date)) AS start_date,
+                COALESCE(MAX(CASE WHEN type = 'income' AND payment_status = 'lunas' THEN transaction_date END), MAX(transaction_date)) AS end_date,
+                SUM(CASE WHEN type = 'income' AND payment_status = 'lunas' THEN 1 ELSE 0 END) AS sales_count,
                 COALESCE(SUM(CASE WHEN type = 'income' AND payment_status = 'lunas' THEN amount ELSE 0 END), 0) AS income,
                 COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense
             ")
@@ -141,20 +170,19 @@ class SalesAnalytics
             ->map(function ($r) {
                 $income  = (int) $r->income;
                 $expense = (int) $r->expense;
-                $net     = $income - $expense;
 
                 return (object) [
-                    'name'    => $r->event_name,
-                    'start'   => substr((string) $r->start_date, 0, 10),
-                    'end'     => substr((string) $r->end_date, 0, 10),
-                    'trx'     => (int) $r->trx_count,
-                    'income'  => $income,
-                    'expense' => $expense,
-                    'net'     => $net,
-                    'roi'     => $expense > 0 ? round($net / $expense * 100, 1) : null,
+                    'name'        => $r->event_name,
+                    'location'    => $r->location,
+                    'start'       => substr((string) $r->start_date, 0, 10),
+                    'end'         => substr((string) $r->end_date, 0, 10),
+                    'sales_count' => (int) $r->sales_count,
+                    'income'      => $income,
+                    'expense'     => $expense,
+                    'profit'      => $income - $expense,
                 ];
             })
-            ->sortByDesc('net')
+            ->sortByDesc('profit')
             ->values();
     }
 
@@ -162,7 +190,7 @@ class SalesAnalytics
     public function untaggedBazaarSales(string $from, string $to): int
     {
         return (int) $this->salesQuery($from, $to)
-            ->where('category', 'Penjualan Bazar')
+            ->where('category', Transaction::BAZAAR_SALES_CATEGORY)
             ->where(fn ($q) => $q->whereNull('event_name')->orWhere('event_name', ''))
             ->sum('amount');
     }
