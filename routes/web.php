@@ -245,3 +245,20 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
         ])->name('forecast');
 
     });
+
+/*
+|--------------------------------------------------------------------------
+| 7. PREDIKSI PENJUALAN & STOK (Anggota 3)
+|--------------------------------------------------------------------------
+| Tempel di PALING BAWAH routes/web.php, SETELAH blok keuangan.
+| Dashboard Penjualan dan Analisis Bazar sekarang ada di halaman Beranda
+| (komponen <x-bi.beranda-analytics />), jadi tidak butuh route sendiri.
+| Jika sebelumnya sudah menempel blok "admin/analisis" yang lama, GANTI blok itu dengan ini.
+*/
+
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
+    ->prefix('admin/analisis')
+    ->name('admin.bi.')
+    ->group(function () {
+        Route::get('/forecast', [\App\Http\Controllers\Admin\ForecastController::class, 'index'])->name('forecast');
+    });

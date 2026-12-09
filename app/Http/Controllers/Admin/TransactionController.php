@@ -101,8 +101,8 @@ class TransactionController extends Controller
             // Pemisah ";" cocok dengan Excel berpengaturan regional Indonesia
             $put = fn (array $row) => fputcsv($out, $row, ';', '"', '\\', "\r\n");
 
-            $put(['No', 'Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'No. Referensi', 'Nama Bazar',
-                  'Metode Pembayaran', 'Status Pembayaran', 'Nominal (Rp)', 'Dicatat Oleh']);
+            $put(['No', 'Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'No. Referensi', 'Nama Bazar', 'Lokasi Bazar',
+                  'Jumlah Barang (pcs)', 'Metode Pembayaran', 'Status Pembayaran', 'Nominal (Rp)', 'Dicatat Oleh']);
 
             $no = 0;
             (clone $query)->with('creator:id,name')
@@ -117,6 +117,8 @@ class TransactionController extends Controller
                             $this->csvSafe($t->description),
                             $this->csvSafe($t->reference),
                             $this->csvSafe($t->event_name),
+                            $this->csvSafe($t->event_location),
+                            $t->quantity,
                             $this->csvSafe($t->payment_method),
                             $t->payment_status === Transaction::STATUS_PAID ? 'Lunas' : 'Belum lunas',
                             $t->amount, // angka bulat tanpa titik agar bisa dijumlah di Excel
@@ -131,13 +133,13 @@ class TransactionController extends Controller
                 'RINGKASAN (hanya transaksi lunas)' => '',
                 'Total pemasukan'                   => $summary['income'],
                 'Total pengeluaran'                 => $summary['expense'],
-                'Selisih'                           => $summary['balance'],
+                'Laba (pemasukan - pengeluaran)'    => $summary['profit'],
                 'Piutang (pemasukan belum lunas)'   => $summary['receivable'],
                 'Utang (pengeluaran belum lunas)'   => $summary['payable'],
             ] as $name => $value) {
-                $line    = array_fill(0, 11, '');
+                $line    = array_fill(0, 13, '');
                 $line[4] = $name;
-                $line[9] = $value;
+                $line[11] = $value;
                 $put($line);
             }
 
@@ -239,8 +241,10 @@ class TransactionController extends Controller
     private function validateData(Request $request): array
     {
         // Pemilik toko boleh mengetik "1.500.000" -> dibersihkan menjadi 1500000
+        $quantity = preg_replace('/\D/', '', (string) $request->input('quantity'));
         $request->merge([
-            'amount' => preg_replace('/\D/', '', (string) $request->input('amount')),
+            'amount'   => preg_replace('/\D/', '', (string) $request->input('amount')),
+            'quantity' => $quantity === '' ? null : $quantity,
         ]);
 
         return $request->validate([
@@ -260,6 +264,8 @@ class TransactionController extends Controller
             'payment_method'   => ['nullable', Rule::in(Transaction::PAYMENT_METHODS)],
             'reference'        => 'nullable|string|max:100',
             'event_name'       => 'nullable|string|max:100',
+            'event_location'   => 'nullable|string|max:100',
+            'quantity'         => 'nullable|integer|min:1|max:1000000',
             'description'      => 'nullable|string|max:1000',
         ], [
             'required'         => ':attribute wajib diisi.',
@@ -278,6 +284,8 @@ class TransactionController extends Controller
             'payment_method'   => 'Metode pembayaran',
             'reference'        => 'No. referensi',
             'event_name'       => 'Nama bazar',
+            'event_location'   => 'Lokasi bazar',
+            'quantity'         => 'Jumlah barang',
             'description'      => 'Keterangan',
         ]);
     }

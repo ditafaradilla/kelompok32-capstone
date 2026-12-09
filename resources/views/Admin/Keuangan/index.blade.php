@@ -130,8 +130,9 @@
             <div class="text-headline-sm text-error mt-1">{{ $rp($summary['expense']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Selisih</div>
-            <div class="text-headline-sm mt-1 {{ $summary['balance'] >= 0 ? 'text-secondary' : 'text-error' }}">{{ $rp($summary['balance']) }}</div>
+            <div class="text-label-sm uppercase text-outline">Laba</div>
+            <div class="text-headline-sm mt-1 {{ $summary['profit'] >= 0 ? 'text-secondary' : 'text-error' }}">{{ $rp($summary['profit']) }}</div>
+            <div class="text-label-sm text-outline mt-1">Pemasukan &minus; Pengeluaran{{ $summary['profit'] < 0 ? ' (rugi)' : '' }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
             <div class="text-label-sm uppercase text-outline">Belum lunas</div>
@@ -165,7 +166,8 @@
                     <td class="px-4 py-3 max-w-xs">
                         <div>{{ $t->description ?: '-' }}</div>
                         @if ($t->reference)<div class="text-label-sm text-outline">Ref: {{ $t->reference }}</div>@endif
-                        @if ($t->event_name)<div class="text-label-sm text-outline">Bazar: {{ $t->event_name }}</div>@endif
+                        @if ($t->event_name)<div class="text-label-sm text-outline">Bazar: {{ $t->event_name }}{{ $t->event_location ? ' · ' . $t->event_location : '' }}</div>@endif
+                        @if ($t->quantity)<div class="text-label-sm text-outline">Jumlah: {{ number_format($t->quantity, 0, ',', '.') }} pcs</div>@endif
                     </td>
                     <td class="px-4 py-3">{{ $t->payment_method ?: '-' }}</td>
                     <td class="px-4 py-3 text-right whitespace-nowrap font-semibold {{ $t->type === 'income' ? 'text-secondary' : 'text-error' }}">
