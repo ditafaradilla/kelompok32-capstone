@@ -317,6 +317,15 @@
                         <span>Lacak Status &amp; Pengiriman</span>
                     </a>
 
+                    <!-- Tombol Cetak Nota -->
+                    <a href="{{ route('pesanan.nota', $order) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="w-full h-10 rounded-xl bg-surface-container text-on-surface text-xs font-bold hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2 border border-outline-variant/40">
+                        <span class="material-symbols-outlined text-base">print</span>
+                        <span>Cetak Nota</span>
+                    </a>
+
                     <!-- Hubungi Bantuan WhatsApp (FRI-16) -->
                     @if(\App\Support\WhatsApp::orderLink($order))
                         <a href="{{ \App\Support\WhatsApp::orderLink($order) }}" 

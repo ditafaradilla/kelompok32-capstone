@@ -139,7 +139,7 @@
                     </a>
                     <a href="{{ route('admin.pesanan.index') }}" aria-label="Notifikasi Pesanan" class="relative w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
                         <span class="material-symbols-outlined text-[20px]">notifications</span>
-                        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary-container"></span>
+                        <span id="header-pesanan-dot" class="{{ ($pendingOrdersCount ?? 0) > 0 ? '' : 'hidden' }} absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span>
                     </a>
                     <div class="flex items-center gap-3 pl-2">
                         <div class="flex flex-col text-right">
@@ -178,6 +178,78 @@
 
                 <!-- ANALISIS PENJUALAN & BAZAR (Anggota 3) -->
                 <x-bi.beranda-analytics />
+
+                <!-- PESANAN PERLU DIPROSES -->
+                <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-xl">receipt_long</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-sm font-bold text-on-surface">Pesanan Perlu Diproses</h3>
+                                    <span id="dashboard-pending-orders-count"
+                                          class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ ($pendingOrdersCount ?? 0) > 0 ? 'bg-error text-on-error' : 'bg-surface-container text-on-surface-variant' }}">
+                                        {{ $pendingOrdersCount ?? 0 }}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-on-surface-variant">Pesanan pelanggan menunggu verifikasi pembayaran atau sedang diproses untuk dikirim.</p>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('admin.pesanan.index') }}" class="text-xs font-semibold text-primary hover:underline shrink-0">
+                            Kelola Semua Pesanan &rarr;
+                        </a>
+                    </div>
+
+                    @if(($pendingOrders ?? collect())->isNotEmpty())
+                        <div class="divide-y divide-surface-container-low">
+                            @foreach($pendingOrders as $order)
+                                @php
+                                    $isBaru = $order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI;
+                                    $waktuRelatif = ($order->tanggal_pesanan ?? $order->created_at)?->locale('id')->diffForHumans();
+                                    $namaPelanggan = $order->user?->name ?? $order->nama_penerima;
+                                @endphp
+                                <div class="py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                    <div class="flex items-start sm:items-center gap-3 min-w-0">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="font-bold font-mono text-primary">#{{ $order->nomor_pesanan }}</span>
+                                                @if($isBaru)
+                                                    <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">Baru</span>
+                                                @endif
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $isBaru ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800' }}">
+                                                    {{ $order->status_label }}
+                                                </span>
+                                            </div>
+                                            <div class="text-on-surface-variant mt-0.5">
+                                                <span class="font-semibold text-on-surface">{{ $namaPelanggan }}</span>
+                                                <span class="text-outline mx-1">•</span>
+                                                <span>{{ $waktuRelatif }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                        <span class="font-bold text-on-surface">{{ rupiah($order->total_harga) }}</span>
+                                        <a href="{{ route('admin.pesanan.show', $order) }}"
+                                           class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-[11px] font-bold hover:bg-surface-tint transition-all shadow-xs">
+                                            <span>Proses</span>
+                                            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="py-8 text-center rounded-xl bg-surface-container-low/60 border border-surface-container text-xs text-outline space-y-1">
+                            <span class="material-symbols-outlined text-3xl text-secondary block">task_alt</span>
+                            <p class="font-semibold text-on-surface">Tidak ada pesanan yang perlu diproses saat ini.</p>
+                            <p class="text-[11px]">Pesanan baru atau yang menunggu verifikasi pembayaran akan tampil di sini.</p>
+                        </div>
+                    @endif
+                </div>
 
                 <!-- STATS CARDS INVENTARIS (Fitur 8, 9, 10, 11) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -420,5 +492,6 @@
 
     </div>
 
+    @include('Admin.Partials.order-notifications')
 </body>
 </html>

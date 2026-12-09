@@ -84,6 +84,24 @@ class OrderController extends Controller
     }
 
     /**
+     * Tampilkan nota siap cetak untuk pemilik pesanan.
+     */
+    public function nota(Order $order)
+    {
+        if ($order->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki hak akses untuk pesanan ini.');
+        }
+
+        $order->load(['user', 'payment', 'items.variant', 'items.product']);
+
+        return view('Shared.nota-pesanan', [
+            'order'   => $order,
+            'backUrl' => route('pesanan.show', $order),
+            'isAdmin' => false,
+        ]);
+    }
+
+    /**
      * Tampilkan halaman pelacakan pesanan pelanggan dengan status stepper dan timeline riwayat (FRI-05).
      */
     public function lacak(Order $order)

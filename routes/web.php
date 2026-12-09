@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesanan/{order}/pembayaran', [OrderController::class, 'pembayaran'])->name('pesanan.pembayaran');
     Route::post('/pesanan/{order}/pembayaran', [OrderController::class, 'uploadBukti'])->name('pesanan.uploadBukti');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('pesanan.show');
+    Route::get('/pesanan/{order}/nota', [OrderController::class, 'nota'])->name('pesanan.nota');
     Route::get('/pesanan/{order}/lacak', [OrderController::class, 'lacak'])->name('pesanan.lacak');
     Route::post('/pesanan/{order}/terima', [OrderController::class, 'terima'])->name('pesanan.terima');
     Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('pesanan.cancel');
@@ -172,7 +173,9 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
 
     // Fitur FRI-04 & FRI-05: Pengelolaan Pesanan Pelanggan & Verifikasi Pembayaran
     Route::get('/pesanan', [OrderManagementController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/notifikasi', [OrderManagementController::class, 'notifikasi'])->name('pesanan.notifikasi');
     Route::get('/pesanan/{order}', [OrderManagementController::class, 'show'])->name('pesanan.show');
+    Route::get('/pesanan/{order}/nota', [OrderManagementController::class, 'nota'])->name('pesanan.nota');
     Route::post('/pesanan/{order}/verifikasi', [OrderManagementController::class, 'verify'])->name('pesanan.verify');
     Route::post('/pesanan/{order}/tolak', [OrderManagementController::class, 'reject'])->name('pesanan.reject');
     Route::patch('/pesanan/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('pesanan.status');

@@ -28,6 +28,11 @@ class Order extends Model
         self::STATUS_DIBATALKAN           => 'Dibatalkan',
     ];
 
+    public const PERLU_DITANGANI_STATUSES = [
+        self::STATUS_MENUNGGU_VERIFIKASI,
+        self::STATUS_DIPROSES,
+    ];
+
     /**
      * Aturan transisi status yang sah (State Machine FRI-05).
      */
@@ -104,6 +109,35 @@ class Order extends Model
     public function canBeCancelled(): bool
     {
         return $this->status_pesanan === self::STATUS_MENUNGGU_PEMBAYARAN;
+    }
+
+    public function isPerluDitangani(): bool
+    {
+        return in_array($this->status_pesanan, self::PERLU_DITANGANI_STATUSES, true);
+    }
+
+    /**
+     * Satu sumber kebenaran untuk pesanan yang perlu ditangani admin
+     * (menunggu verifikasi bukti bayar atau sedang diproses).
+     */
+    public function scopePerluDitangani($query)
+    {
+        return $query->whereIn('status_pesanan', self::PERLU_DITANGANI_STATUSES);
+    }
+
+    /**
+     * Urutkan pesanan prioritas admin: perlu tindakan di atas, lalu terbaru.
+     */
+    public function scopeUrutanPrioritasAdmin($query)
+    {
+        return $query->orderByRaw(
+            "CASE
+                WHEN status_pesanan = ? THEN 0
+                WHEN status_pesanan = ? THEN 1
+                ELSE 2
+            END ASC",
+            [self::STATUS_MENUNGGU_VERIFIKASI, self::STATUS_DIPROSES]
+        )->latest('tanggal_pesanan')->latest('id');
     }
 
     /**

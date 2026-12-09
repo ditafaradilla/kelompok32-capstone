@@ -123,9 +123,16 @@
                         <tr class="hover:bg-surface-container-low/40 transition-colors">
                             <!-- Nomor Pesanan & Tanggal -->
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('admin.pesanan.show', $order) }}" class="font-bold font-mono text-primary hover:underline">
-                                    #{{ $order->nomor_pesanan }}
-                                </a>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <a href="{{ route('admin.pesanan.show', $order) }}" class="font-bold font-mono text-primary hover:underline">
+                                        #{{ $order->nomor_pesanan }}
+                                    </a>
+                                    @if($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">
+                                            Baru
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="text-[11px] text-outline mt-0.5">
                                     {{ $order->tanggal_pesanan->translatedFormat('d M Y, H:i') }}
                                 </div>

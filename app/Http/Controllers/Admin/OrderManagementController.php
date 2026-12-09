@@ -18,7 +18,7 @@ class OrderManagementController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Order::with(['user', 'payment', 'items.variant', 'items.product'])->latest('tanggal_pesanan');
+        $query = Order::with(['user', 'payment', 'items.variant', 'items.product'])->urutanPrioritasAdmin();
 
         // Filter status pesanan
         if ($request->filled('status')) {
@@ -59,6 +59,53 @@ class OrderManagementController extends Controller
         $order->load(['user', 'payment', 'items.variant', 'items.product', 'histories.changer']);
 
         return view('Admin.pesanan.show', compact('order'));
+    }
+
+    /**
+     * Endpoint JSON notifikasi real-time pesanan baru/perlu ditangani admin.
+     */
+    public function notifikasi()
+    {
+        $count = Order::perluDitangani()->count();
+        $latest = Order::perluDitangani()
+            ->urutanPrioritasAdmin()
+            ->with('user:id,name')
+            ->take(5)
+            ->get()
+            ->map(function (Order $order) {
+                $timestamp = $order->tanggal_pesanan ?? $order->created_at;
+
+                return [
+                    'id'             => $order->id,
+                    'nomor_pesanan'  => $order->nomor_pesanan,
+                    'nama_pelanggan' => $order->user?->name ?? $order->nama_penerima,
+                    'status'         => $order->status_pesanan,
+                    'status_label'   => $order->status_label,
+                    'total_harga'    => $order->total_harga,
+                    'waktu_relatif'  => $timestamp?->locale('id')->diffForHumans(),
+                    'url'            => route('admin.pesanan.show', $order),
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'count'  => $count,
+            'latest' => $latest,
+        ]);
+    }
+
+    /**
+     * Tampilkan nota siap cetak untuk admin.
+     */
+    public function nota(Order $order)
+    {
+        $order->load(['user', 'payment', 'items.variant', 'items.product']);
+
+        return view('Shared.nota-pesanan', [
+            'order'   => $order,
+            'backUrl' => route('admin.pesanan.show', $order),
+            'isAdmin' => true,
+        ]);
     }
 
     /**

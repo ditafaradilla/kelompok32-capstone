@@ -100,7 +100,9 @@
                    href="{{ route('admin.pesanan.index') }}">
 
                     <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                    <span>Pesanan</span>
+                    <span class="flex-1">Pesanan</span>
+                    <span id="sidebar-pesanan-badge"
+                          class="{{ ($pendingOrdersCount ?? 0) > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error text-[11px] font-bold leading-none">{{ ($pendingOrdersCount ?? 0) > 0 ? $pendingOrdersCount : '' }}</span>
                 </a>
 
                 {{-- 7. PELANGGAN --}}

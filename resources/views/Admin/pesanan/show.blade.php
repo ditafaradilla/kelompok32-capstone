@@ -47,6 +47,14 @@
                 <span class="w-2 h-2 rounded-full bg-current"></span>
                 Status: {{ $order->status_label }}
             </span>
+
+            <a href="{{ route('admin.pesanan.nota', $order) }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high text-xs font-bold transition-colors border border-surface-container-high">
+                <span class="material-symbols-outlined text-sm">print</span>
+                <span>Cetak Nota</span>
+            </a>
         </div>
     </div>
 

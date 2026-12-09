@@ -164,6 +164,7 @@
 
     </div>
 
+    @include('Admin.Partials.order-notifications')
     @yield('scripts')
 </body>
 </html>
