@@ -71,7 +71,7 @@ class KeuanganTest extends TestCase
 
         $this->assertSame(1000000, $s['income']);
         $this->assertSame(300000, $s['expense']);
-        $this->assertSame(700000, $s['balance']);
+        $this->assertSame(700000, $s['profit']);
         $this->assertSame(500000, $s['receivable']);
         $this->assertSame(200000, $s['payable']);
     }
@@ -101,5 +101,21 @@ class KeuanganTest extends TestCase
     public function test_ekspor_ditolak_untuk_user_biasa(): void
     {
         $this->actingAs($this->makeUser('user'))->get('/admin/keuangan/export?scope=all')->assertForbidden();
+    }
+
+    public function test_lokasi_dan_jumlah_barang_bazar_tersimpan(): void
+    {
+        $this->actingAs($this->makeUser('admin'))->post('/admin/keuangan', [
+            'transaction_date' => now()->toDateString(),
+            'type'             => 'income',
+            'category'         => 'Penjualan Bazar',
+            'amount'           => '2.000.000',
+            'quantity'         => '40',
+            'event_name'       => 'Bazar Uji',
+            'event_location'   => 'Bandung',
+            'payment_status'   => 'lunas',
+        ])->assertRedirect('/admin/keuangan');
+
+        $this->assertDatabaseHas('transactions', ['event_location' => 'Bandung', 'quantity' => 40, 'amount' => 2000000]);
     }
 }

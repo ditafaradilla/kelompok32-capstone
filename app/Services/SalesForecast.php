@@ -4,30 +4,48 @@ namespace App\Services;
 
 use App\Models\Transaction;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 
 /**
- * Forecasting penjualan MINGGUAN yang sederhana:
- *  - rata-rata bergerak (rata-rata 4 minggu terakhir, hasil datar)
- *  - tren linear (garis lurus dari riwayat)
- * Hanya minggu PENUH (Senin-Minggu) yang dipakai; minggu berjalan diabaikan.
+ * Prediksi total penjualan mingguan (bukan per produk).
+ *
+ * Data latihan:
+ * - Menggunakan maksimal 12 minggu penuh terakhir (Senin–Minggu).
+ * - Minggu berjalan tidak digunakan karena datanya belum lengkap.
+ * - Minggu tanpa transaksi setelah minggu pertama yang memiliki penjualan
+ *   tetap dihitung sebagai minggu dalam periode pengamatan.
+ *
+ * Metode:
+ * - Prediksi per minggu menggunakan rata-rata penjualan 4 minggu terakhir.
+ * - Prediksi 2 minggu membutuhkan minimal 4 minggu data.
+ * - Prediksi 4 minggu membutuhkan minimal 8 minggu data.
+ * - Tren membandingkan rata-rata 4 minggu terakhir dengan 4 minggu sebelumnya.
  */
+
 class SalesForecast
 {
-    public const MIN_WEEKS = 4;
+    public const WINDOW_WEEKS = 12;    // sekitar 3 bulan data
+    public const RECENT_WEEKS = 4;
+    public const MIN_WEEKS    = 4;     // syarat paling kecil (untuk perkiraan 2 minggu)
+    public const HORIZONS     = [2, 4];
+    public const TREND_LIMIT  = 10.0;  // perubahan di atas 10% dianggap naik / turun
 
     public function __construct(private SalesAnalytics $analytics)
     {
     }
 
-    /** Riwayat penjualan per minggu penuh. Minggu kosong sebelum penjualan pertama dibuang. */
-    public function weeklyHistory(int $weeks): array
+    /**
+     * Riwayat penjualan per minggu penuh. Minggu kosong SEBELUM penjualan pertama dibuang.
+     * $includeBazaar = false: hanya penjualan reguler (online + offline).
+     */
+    public function weeklyHistory(int $weeks, bool $includeBazaar = true): array
     {
         $lastWeekStart = now()->startOfWeek(Carbon::MONDAY)->subWeek();
         $lastEnd       = $lastWeekStart->copy()->endOfWeek(Carbon::SUNDAY);
         $firstStart    = $lastWeekStart->copy()->subWeeks($weeks - 1);
 
-        $rows = $this->analytics->salesQuery($firstStart->toDateString(), $lastEnd->toDateString())->toBase()
+        $query = $this->analytics->salesQuery($firstStart->toDateString(), $lastEnd->toDateString(), $includeBazaar);
+
+        $rows = (clone $query)->toBase()
             ->selectRaw('transaction_date AS d, SUM(amount) AS total')
             ->groupBy('transaction_date')
             ->get();
@@ -54,62 +72,84 @@ class SalesForecast
         $values = array_slice($values, $skip);
 
         return [
-            'keys'   => $keys,
-            'values' => $values,
-            'labels' => array_map(fn ($k) => Carbon::parse($k)->locale('id')->translatedFormat('d M'), $keys),
-            'count'  => count($values),
-            'from'   => $keys[0] ?? null,
-            'to'     => $lastEnd->toDateString(),
+            'keys'         => $keys,
+            'values'       => $values,
+            'labels'       => array_map(fn ($k) => Carbon::parse($k)->locale('id')->translatedFormat('d M'), $keys),
+            'count'        => count($values),
+            'from'         => $keys[0] ?? null,
+            'to'           => $lastEnd->toDateString(),
+            'transactions' => count($values) > 0 ? (clone $query)->count() : 0,
+            'total'        => array_sum($values),
         ];
     }
 
-    public function forecast(array $values, int $horizon): array
+    /** Perkiraan 2 dan 4 minggu ke depan, tren, dan tingkat kesalahan. */
+    public function build(array $history): array
     {
-        $window = min(4, count($values));
+        $values  = $history['values'];
+        $n       = count($values);
+        $recentN = min(self::RECENT_WEEKS, $n);
+        $perWeek = (int) round(array_sum(array_slice($values, -$recentN)) / $recentN);
+
+        $mape   = $this->backtestMape($values, $recentN);
+        $margin = $mape !== null ? min($mape, 50.0) : null;   // kisaran maksimal +/- 50%
+
+        $horizons = [];
+        foreach (self::HORIZONS as $h) {
+            if ($n < 2 * $h) {
+                $horizons[$h] = null;   // data belum cukup untuk horizon ini
+                continue;
+            }
+            $total = $perWeek * $h;
+            $horizons[$h] = [
+                'weeks'    => $h,
+                'total'    => $total,
+                'per_week' => $perWeek,
+                'low'      => $margin !== null ? (int) round($total * (1 - $margin / 100)) : null,
+                'high'     => $margin !== null ? (int) round($total * (1 + $margin / 100)) : null,
+            ];
+        }
 
         return [
-            'window'         => $window,
-            'moving_average' => array_fill(0, $horizon, (int) round($this->movingAverage($values, $window))),
-            'linear'         => $this->linearTrend($values, $horizon),
-            'mape'           => $this->backtestMape($values, $window),
+            'per_week'     => $perWeek,
+            'recent_weeks' => $recentN,
+            'trend'        => $this->trend($values, $recentN),
+            'error'        => $mape,
+            'margin'       => $margin,
+            'horizons'     => $horizons,
+            'max_horizon'  => collect($horizons)->filter()->keys()->max(),
+            'confidence'   => $n >= 12 ? 'cukup' : ($n >= 8 ? 'terbatas' : 'sangat_terbatas'),
         ];
     }
 
-    public function movingAverage(array $series, int $window): float
+    /** Tren: rata-rata N minggu terakhir dibanding N minggu sebelumnya. */
+    private function trend(array $values, int $recentN): array
     {
-        $slice = array_slice($series, -$window);
+        $n         = count($values);
+        $recentAvg = array_sum(array_slice($values, -$recentN)) / $recentN;
+        $empty     = ['direction' => null, 'percent' => null, 'recent_avg' => (int) round($recentAvg), 'previous_avg' => null];
 
-        return count($slice) > 0 ? array_sum($slice) / count($slice) : 0.0;
+        if ($n < 2 * $recentN) {
+            return $empty;
+        }
+
+        $previousAvg = array_sum(array_slice($values, -2 * $recentN, $recentN)) / $recentN;
+        if ($previousAvg <= 0) {
+            return $empty;
+        }
+
+        $percent   = round(($recentAvg - $previousAvg) / $previousAvg * 100, 1);
+        $direction = $percent > self::TREND_LIMIT ? 'naik' : ($percent < -self::TREND_LIMIT ? 'turun' : 'stabil');
+
+        return [
+            'direction'    => $direction,
+            'percent'      => $percent,
+            'recent_avg'   => (int) round($recentAvg),
+            'previous_avg' => (int) round($previousAvg),
+        ];
     }
 
-    /** Garis tren (kuadrat terkecil). Hasil tidak boleh negatif. @return int[] */
-    public function linearTrend(array $series, int $horizon): array
-    {
-        $n = count($series);
-        if ($n < 2) {
-            return array_fill(0, $horizon, (int) ($series[0] ?? 0));
-        }
-
-        $meanX = ($n - 1) / 2;
-        $meanY = array_sum($series) / $n;
-        $num = 0.0;
-        $den = 0.0;
-        foreach (array_values($series) as $i => $y) {
-            $num += ($i - $meanX) * ($y - $meanY);
-            $den += ($i - $meanX) ** 2;
-        }
-        $slope     = $den > 0 ? $num / $den : 0.0;
-        $intercept = $meanY - $slope * $meanX;
-
-        $out = [];
-        for ($h = 1; $h <= $horizon; $h++) {
-            $out[] = max(0, (int) round($intercept + $slope * ($n - 1 + $h)));
-        }
-
-        return $out;
-    }
-
-    /** Rata-rata kesalahan persen (MAPE) bila rata-rata bergerak dipakai menebak 1 minggu ke depan. */
+    /** Seberapa meleset cara ini bila dipakai menebak tiap minggu pada data lalu (persen). */
     public function backtestMape(array $series, int $window): ?float
     {
         $errors = [];
@@ -124,12 +164,12 @@ class SalesForecast
     }
 
     /**
-     * Anggaran belanja stok = rasio (pembelian stok / penjualan) pada riwayat x ramalan penjualan.
-     * Memakai data Pembukuan saja, jadi berlaku walau tabel produk belum ada.
+     * Perkiraan dana belanja stok = rasio (pembelian stok / penjualan) pada riwayat x perkiraan penjualan.
+     * Memakai data Pembukuan saja.
      */
     public function stockBudget(array $history, int $forecastSales): array
     {
-        $sales = array_sum($history['values']);
+        $sales = (int) $history['total'];
         $purchases = (int) Transaction::query()
             ->where('type', Transaction::TYPE_EXPENSE)
             ->where('category', Transaction::STOCK_PURCHASE_CATEGORY)
@@ -144,39 +184,5 @@ class SalesForecast
             'ratio'     => $ratio !== null ? round($ratio * 100, 1) : null,
             'budget'    => $ratio !== null ? (int) round($ratio * $forecastSales) : null,
         ];
-    }
-
-    /**
-     * Rekomendasi stok per produk (butuh ProductSalesRepository aktif).
-     * kebutuhan = rata-rata terjual per minggu x horizon; target = kebutuhan + cadangan 20%.
-     */
-    public function stockRecommendations(Collection $productSales, int $historyWeeks, int $horizon, float $safety = 0.2): Collection
-    {
-        return $productSales->map(function ($p) use ($historyWeeks, $horizon, $safety) {
-            $weekly = $historyWeeks > 0 ? $p->qty / $historyWeeks : 0;
-            $demand = $weekly * $horizon;
-            $target = (int) ceil($demand * (1 + $safety));
-            $cover  = ($p->stock !== null && $weekly > 0) ? $p->stock / $weekly : null;
-
-            $status = match (true) {
-                $p->stock === null => 'Stok tidak tercatat',
-                $cover !== null && $cover < 1 => 'Kritis',
-                $cover !== null && $cover < 2 => 'Segera restok',
-                default => 'Aman',
-            };
-
-            return (object) [
-                'name'    => $p->name,
-                'stock'   => $p->stock,
-                'weekly'  => round($weekly, 1),
-                'demand'  => (int) ceil($demand),
-                'target'  => $target,
-                'restock' => $p->stock !== null ? max(0, $target - $p->stock) : null,
-                'cover'   => $cover !== null ? round($cover, 1) : null,
-                'status'  => $status,
-            ];
-        })->sortBy(fn ($r) => match ($r->status) {
-            'Kritis' => 0, 'Segera restok' => 1, 'Stok tidak tercatat' => 3, default => 2,
-        })->values();
     }
 }

@@ -251,7 +251,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
             'index'
         ])->name('bazar');
 
-        // Analisis Forecast
+        // Analisis Forecast & Prediksi Stok
         Route::get('/forecast', [
             ForecastController::class,
             'index'

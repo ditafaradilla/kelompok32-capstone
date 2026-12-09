@@ -1,11 +1,12 @@
 
 {{--
     SIDEBAR ADMIN BERSAMA
-    Dashboard Penjualan ditampilkan di Beranda Admin.
-    Forecasting & Stok memiliki menu tersendiri.
-    Analisis Bazar, Pembukuan, dan Laporan Keuangan
-    berada di grup Laporan Penjualan.
+
+    Dashboard dan Analisis Bazar ditampilkan dalam satu halaman Beranda Admin.
+    Pembukuan dan Laporan Keuangan berada di grup Laporan Penjualan.
+    Forecasting Penjualan dan Kebutuhan Stok memiliki menu tersendiri.
 --}}
+
 @php
     $inLaporan = request()->routeIs(
         'admin.keuangan.*',
@@ -48,7 +49,7 @@
 
             <nav class="flex flex-col gap-1">
 
-                {{-- 1. DASHBOARD / BERANDA --}}
+                {{-- 1. DASHBOARD / BERANDA + ANALISIS BAZAR --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.dashboard') ? $active : $idle }}"
                    data-path="dashboard"
                    href="{{ route('admin.dashboard') }}">
@@ -57,39 +58,43 @@
                     <span>Dashboard / Beranda</span>
                 </a>
 
-                {{-- 2. KELOLA PRODUK & STOK (Fitur 8) --}}
+                {{-- 2. KELOLA PRODUK & STOK --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.produk.*') ? $active : $idle }}"
                    data-path="kelola-produk"
                    href="{{ route('admin.produk.index') }}">
+
                     <span class="material-symbols-outlined text-[20px]">styler</span>
                     <span>Kelola Produk &amp; Stok</span>
                 </a>
 
-                {{-- LOKASI & STOK TOKO (Fitur 9) --}}
+                {{-- 3. LOKASI & STOK TOKO --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.lokasi.*') ? $active : $idle }}"
                    data-path="lokasi-stok"
                    href="{{ route('admin.lokasi.index') }}">
+
                     <span class="material-symbols-outlined text-[20px]">warehouse</span>
                     <span>Lokasi &amp; Stok Toko</span>
                 </a>
 
-                {{-- PEMESANAN PEMASOK (Fitur 10) --}}
+                {{-- 4. PEMESANAN PEMASOK --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.pemesanan.*') ? $active : $idle }}"
                    data-path="pemesanan-pemasok"
                    href="{{ route('admin.pemesanan.index') }}">
+
                     <span class="material-symbols-outlined text-[20px]">local_shipping</span>
                     <span>Pemesanan Pemasok</span>
                 </a>
 
-                {{-- PENERIMAAN BARANG (Fitur 11) --}}
+                {{-- 5. PENERIMAAN BARANG --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.penerimaan.*') ? $active : $idle }}"
                    data-path="penerimaan-barang"
                    href="{{ route('admin.penerimaan.index') }}">
+
                     <span class="material-symbols-outlined text-[20px]">inventory_2</span>
                     <span>Penerimaan Barang</span>
                 </a>
 
-                {{-- 3. PESANAN (FRI-04) --}}
+                {{-- 6. PESANAN (FRI-04 & FRI-05) --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.pesanan.*') ? $active : $idle }}"
                    data-path="pesanan"
                    href="{{ route('admin.pesanan.index') }}">
@@ -98,7 +103,7 @@
                     <span>Pesanan</span>
                 </a>
 
-                {{-- 4. PELANGGAN --}}
+                {{-- 7. PELANGGAN --}}
                 <a class="{{ $item }} {{ $idle }}"
                    data-path="pelanggan"
                    href="#">
@@ -107,7 +112,7 @@
                     <span>Pelanggan</span>
                 </a>
 
-                {{-- 5. LAPORAN PENJUALAN --}}
+                {{-- 8. LAPORAN PENJUALAN --}}
                 <details class="group" @if ($inLaporan) open @endif>
 
                     <summary class="{{ $item }} cursor-pointer list-none {{ $inLaporan ? $active : $idle }}"
@@ -124,22 +129,24 @@
 
                     <div class="mt-1 ml-6 pl-3 border-l border-outline-variant flex flex-col gap-1">
 
-                        {{-- Pembukuan Keuangan --}}
+                        {{-- PEMBUKUAN KEUANGAN --}}
                         <a class="{{ $sub }} {{ request()->routeIs('admin.keuangan.index', 'admin.keuangan.create', 'admin.keuangan.edit') ? $subActive : $subIdle }}"
                            href="{{ route('admin.keuangan.index') }}">
+
                             Pembukuan Keuangan
                         </a>
 
-                        {{-- Laporan Keuangan --}}
+                        {{-- LAPORAN KEUANGAN --}}
                         <a class="{{ $sub }} {{ request()->routeIs('admin.keuangan.laporan') ? $subActive : $subIdle }}"
                            href="{{ route('admin.keuangan.laporan') }}">
+
                             Laporan Keuangan
                         </a>
 
                     </div>
                 </details>
 
-                {{-- 6. FORECASTING & STOK --}}
+                {{-- 9. FORECASTING & STOK --}}
                 <a class="{{ $item }} {{ $inForecast ? $active : $idle }}"
                    data-path="forecasting-stok"
                    href="{{ route('admin.bi.forecast') }}">
@@ -148,7 +155,7 @@
                     <span>Forecasting &amp; Stok</span>
                 </a>
 
-                {{-- 7. PENGATURAN TOKO --}}
+                {{-- 10. PENGATURAN TOKO --}}
                 <a class="{{ $item }} {{ $idle }}"
                    data-path="pengaturan-toko"
                    href="#">

@@ -71,6 +71,19 @@
             <input type="text" name="event_name" maxlength="100" value="{{ old('event_name', $transaction->event_name) }}" class="{{ $field }}">
         </label>
 
+        <label class="{{ $label }}">Lokasi bazar (mis. Bandung)
+            <input type="text" name="event_location" maxlength="100" value="{{ old('event_location', $transaction->event_location) }}" class="{{ $field }}">
+        </label>
+
+        <label class="{{ $label }}">Jumlah barang terjual (pcs)
+            <input type="text" inputmode="numeric" name="quantity" placeholder="mis. 80" value="{{ old('quantity', $transaction->quantity) }}" class="{{ $field }}">
+        </label>
+
+        <p class="md:col-span-2 text-label-sm text-outline">
+            Untuk penjualan bazar, isi nama bazar, lokasi, dan jumlah barang terjual supaya perkiraan stok bazar berikutnya bisa dihitung.
+            Beri nama yang berbeda untuk setiap penyelenggaraan, mis. "Baby Fair Okt 2026".
+        </p>
+
         <label class="{{ $label }} md:col-span-2">Keterangan
             <textarea name="description" rows="3" maxlength="1000" class="w-full px-3 py-2 rounded-xl bg-surface-container-low text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/40">{{ old('description', $transaction->description) }}</textarea>
         </label>

@@ -1,4 +1,4 @@
-{{-- Form pilih periode + tombol periode cepat. Variabel: $action, $from, $to, $presets, (opsional) $group --}}
+{{-- Form pilih periode + tombol periode cepat. Variabel: $action, $from, $to, $presets, (opsional) $group, $periodError --}}
 @php $field = 'h-10 px-3 rounded-xl bg-surface-container-low text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/40'; @endphp
 <form method="GET" action="{{ $action }}" class="flex flex-wrap items-end gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
     <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Dari
@@ -11,6 +11,7 @@
         <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Rincian grafik
             <select name="group" class="{{ $field }}">
                 <option value="harian" @selected($group === 'harian')>Per hari</option>
+                <option value="mingguan" @selected($group === 'mingguan')>Per minggu</option>
                 <option value="bulanan" @selected($group === 'bulanan')>Per bulan</option>
             </select>
         </label>
@@ -23,6 +24,8 @@
         @endforeach
     </div>
 </form>
-@if ($errors->any())
+@if (! empty($periodError))
+    <div class="rounded-xl bg-error-container text-on-error-container px-4 py-3 text-label-md">{{ $periodError }}</div>
+@elseif ($errors->any())
     <div class="rounded-xl bg-error-container text-on-error-container px-4 py-3 text-label-md">{{ $errors->first() }}</div>
 @endif

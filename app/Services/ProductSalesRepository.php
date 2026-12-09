@@ -18,6 +18,21 @@ class ProductSalesRepository
         return (bool) config('bi.product_sales.enabled');
     }
 
+    /**
+     * Menjalankan pembacaan data produk dengan aman: bila config/bi.php belum cocok dengan
+     * database, kembalikan pesan (bukan error 500). @return array{0:mixed,1:?string}
+     */
+    public static function attempt(callable $fn): array
+    {
+        try {
+            return [$fn(), null];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [null, 'Pengaturan config/bi.php belum sesuai dengan database: ' . $e->getMessage()];
+        }
+    }
+
     /** Jumlah pesanan pada periode. */
     public function orderCount(string $from, string $to): int
     {
