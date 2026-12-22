@@ -75,7 +75,11 @@ class BazaarStockEstimator
                 SUM(quantity) AS total_pcs,
                 SUM(amount) AS total_sales
             ')
-            ->groupBy('event_name', 'event_location')
+            ->groupBy(
+                'event_name',
+                'event_location',
+                \Illuminate\Support\Facades\DB::raw('DATE(transaction_date)')
+            )
             ->get()
             ->map(function ($row) {
                 $start = Carbon::parse($row->start_date)->startOfDay();
