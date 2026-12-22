@@ -155,9 +155,31 @@
                             @endif
                         </div>
 
+                        @php
+                            $recGuide = $recSize ? $sizeGuides->firstWhere('ukuran', $recSize) : null;
+                        @endphp
+
                         <p class="text-xs text-on-surface leading-relaxed">
                             {{ $recommendation['alasan'] }}
                         </p>
+
+                        <!-- Detail Produk untuk Ukuran yang Direkomendasikan -->
+                        <div class="p-3 rounded-xl bg-white/85 border border-surface-container text-[11px] space-y-1.5">
+                            <div class="font-bold text-on-surface">Detail Produk ({{ $recSize }})</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-on-surface-variant">
+                                <div>
+                                    <span class="text-outline">Bahan:</span>
+                                    <strong class="text-on-surface">{{ $product->bahan ?: '-' }}</strong>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span><span class="text-outline">Panjang:</span> <strong class="text-on-surface">{{ $recGuide?->panjang_cm ? $recGuide->panjang_cm . ' cm' : '-' }}</strong></span>
+                                    <span><span class="text-outline">Lebar:</span> <strong class="text-on-surface">{{ $recGuide?->lebar_cm ? $recGuide->lebar_cm . ' cm' : '-' }}</strong></span>
+                                </div>
+                            </div>
+                            <div class="text-on-surface-variant">
+                                <span class="text-outline">Keterangan bahan:</span> {{ $product->deskripsi_bahan ?: '-' }}
+                            </div>
+                        </div>
 
                         <!-- Pengecekan Ketersediaan Ukuran Rekomendasi di Produk Ini -->
                         @if(!$hasRecInProduct || $recStockInProduct <= 0)
@@ -385,6 +407,70 @@
                 <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                     {{ $product->description ?: 'Pakaian bayi katun organik berkualitas tinggi, didesain khusus untuk memberikan kelembutan alami dan kenyamanan maksimal bagi buah hati Anda.' }}
                 </p>
+            </div>
+
+            <!-- Panduan Ukuran dan Bahan -->
+            <div class="pt-4 border-t border-surface-container space-y-4">
+                <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider text-outline flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">straighten</span>
+                    <span>Panduan ukuran dan bahan</span>
+                </h3>
+
+                <!-- Blok Bahan -->
+                <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container space-y-1 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-outline font-medium">Bahan:</span>
+                        <span class="font-bold text-on-surface">{{ $product->bahan ?: '-' }}</span>
+                    </div>
+                    <p class="text-on-surface-variant leading-relaxed">
+                        {{ $product->deskripsi_bahan ?: '-' }}
+                    </p>
+                </div>
+
+                <!-- Tabel Kecil Ukuran, Panjang, Lebar -->
+                @php
+                    $productSizes = $product->variants->pluck('ukuran')->filter()->unique()->values();
+                    $recommendedUkuran = ($baby && $recommendation) ? ($recommendation['ukuran_utama'] ?? null) : null;
+                @endphp
+                <div class="overflow-x-auto border border-surface-container rounded-2xl">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="bg-surface-container-low text-outline font-semibold border-b border-surface-container">
+                                <th class="py-2.5 px-3.5">Ukuran</th>
+                                <th class="py-2.5 px-3.5">Panjang (cm)</th>
+                                <th class="py-2.5 px-3.5">Lebar (cm)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-container-low bg-surface-container-lowest">
+                            @forelse($productSizes as $sizeLabel)
+                                @php
+                                    $matchedGuide = $sizeGuides->firstWhere('ukuran', $sizeLabel);
+                                    $isRecommendedRow = $recommendedUkuran && $recommendedUkuran === $sizeLabel;
+                                @endphp
+                                <tr class="{{ $isRecommendedRow ? 'bg-primary/5 font-semibold' : '' }}">
+                                    <td class="py-2.5 px-3.5 font-bold text-primary">
+                                        {{ $sizeLabel }}
+                                        @if($isRecommendedRow)
+                                            <span class="ml-1 px-1.5 py-0.5 rounded-full bg-primary text-white text-[9px] font-bold">Disarankan</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-2.5 px-3.5 text-on-surface">
+                                        {{ $matchedGuide?->panjang_cm ? $matchedGuide->panjang_cm . ' cm' : '-' }}
+                                    </td>
+                                    <td class="py-2.5 px-3.5 text-on-surface">
+                                        {{ $matchedGuide?->lebar_cm ? $matchedGuide->lebar_cm . ' cm' : '-' }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td class="py-2.5 px-3.5 text-outline">-</td>
+                                    <td class="py-2.5 px-3.5 text-outline">-</td>
+                                    <td class="py-2.5 px-3.5 text-outline">-</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {{-- SLOT FRI-07: rating & ulasan --}}

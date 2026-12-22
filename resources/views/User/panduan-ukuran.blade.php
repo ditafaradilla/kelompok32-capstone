@@ -124,6 +124,73 @@
                             {{ $calcResult['alasan'] }}
                         </p>
 
+                        <!-- Dimensi fisik ukuran yang direkomendasikan -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                            <div class="p-3 rounded-xl bg-white border border-surface-container text-xs">
+                                <span class="text-outline text-[10px] block">Panjang Baju ({{ $calcResult['ukuran_utama'] }})</span>
+                                <span class="font-bold text-on-surface">{{ $recommendedGuide?->panjang_cm ? $recommendedGuide->panjang_cm . ' cm' : '-' }}</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-surface-container text-xs">
+                                <span class="text-outline text-[10px] block">Lebar Dada ({{ $calcResult['ukuran_utama'] }})</span>
+                                <span class="font-bold text-on-surface">{{ $recommendedGuide?->lebar_cm ? $recommendedGuide->lebar_cm . ' cm' : '-' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Detail Produk yang Direkomendasikan (Bahan, Panjang, Lebar, Alasan) -->
+                        <div class="pt-3 border-t border-primary/15 space-y-3">
+                            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm text-primary">checkroom</span>
+                                <span>Detail Produk Ukuran {{ $calcResult['ukuran_utama'] }}</span>
+                            </h3>
+
+                            @if($recommendedProducts->isNotEmpty())
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    @foreach($recommendedProducts as $recProduct)
+                                        <div class="p-4 rounded-2xl bg-white border border-surface-container space-y-2.5 shadow-xs">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase text-primary">{{ $recProduct->category }}</span>
+                                                    <h4 class="text-xs sm:text-sm font-bold text-on-surface">{{ $recProduct->name }}</h4>
+                                                </div>
+                                                <a href="{{ route('produk.show', $recProduct) }}" class="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white text-[11px] font-semibold shrink-0 transition-colors">
+                                                    Lihat
+                                                </a>
+                                            </div>
+
+                                            <div class="text-[11px] space-y-1 text-on-surface-variant border-t border-surface-container pt-2">
+                                                <div class="font-semibold text-on-surface">Detail Produk</div>
+                                                <div>
+                                                    <span class="text-outline">Bahan:</span>
+                                                    <strong class="text-on-surface">{{ $recProduct->bahan ?: '-' }}</strong>
+                                                </div>
+                                                <div>
+                                                    <span class="text-outline">Keterangan bahan:</span>
+                                                    <span>{{ $recProduct->deskripsi_bahan ?: '-' }}</span>
+                                                </div>
+                                                <div class="flex items-center gap-4 pt-0.5">
+                                                    <span><span class="text-outline">Panjang:</span> <strong class="text-on-surface">{{ $recommendedGuide?->panjang_cm ? $recommendedGuide->panjang_cm . ' cm' : '-' }}</strong></span>
+                                                    <span><span class="text-outline">Lebar:</span> <strong class="text-on-surface">{{ $recommendedGuide?->lebar_cm ? $recommendedGuide->lebar_cm . ' cm' : '-' }}</strong></span>
+                                                </div>
+                                                <div class="pt-1 text-on-surface">
+                                                    <span class="text-outline">Alasan cocok:</span> {{ $calcResult['alasan'] }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="p-4 rounded-2xl bg-white border border-surface-container text-xs space-y-1.5 text-on-surface-variant">
+                                    <div class="font-bold text-on-surface">Detail Produk</div>
+                                    <div><span class="text-outline">Bahan:</span> -</div>
+                                    <div class="flex items-center gap-4">
+                                        <span><span class="text-outline">Panjang:</span> <strong class="text-on-surface">{{ $recommendedGuide?->panjang_cm ? $recommendedGuide->panjang_cm . ' cm' : '-' }}</strong></span>
+                                        <span><span class="text-outline">Lebar:</span> <strong class="text-on-surface">{{ $recommendedGuide?->lebar_cm ? $recommendedGuide->lebar_cm . ' cm' : '-' }}</strong></span>
+                                    </div>
+                                    <div><span class="text-outline">Alasan cocok:</span> {{ $calcResult['alasan'] }}</div>
+                                </div>
+                            @endif
+                        </div>
+
                         <div class="pt-2">
                             <a href="{{ route('produk.index', ['size' => $calcResult['ukuran_utama']]) }}" class="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint inline-flex items-center gap-1.5 shadow-xs transition-all">
                                 <span>Lihat Pakaian Ukuran {{ $calcResult['ukuran_utama'] }}</span>
@@ -154,6 +221,8 @@
                         <th class="py-3.5 px-4">Rentang Usia</th>
                         <th class="py-3.5 px-4">Rentang Berat Badan</th>
                         <th class="py-3.5 px-4">Rentang Panjang Badan</th>
+                        <th class="py-3.5 px-4">Panjang (cm)</th>
+                        <th class="py-3.5 px-4">Lebar (cm)</th>
                         <th class="py-3.5 px-4 text-center">Koleksi Produk</th>
                     </tr>
                 </thead>
@@ -171,6 +240,12 @@
                             </td>
                             <td class="py-3.5 px-4 text-on-surface">
                                 {{ (float)$guide->tinggi_min }} - {{ (float)$guide->tinggi_maks }} cm
+                            </td>
+                            <td class="py-3.5 px-4 text-on-surface font-medium">
+                                {{ $guide->panjang_cm ? $guide->panjang_cm . ' cm' : '-' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-on-surface font-medium">
+                                {{ $guide->lebar_cm ? $guide->lebar_cm . ' cm' : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <a href="{{ route('produk.index', ['size' => $guide->ukuran]) }}" class="px-3 py-1 rounded-lg bg-surface-container hover:bg-primary hover:text-white text-[11px] font-semibold text-primary transition-all inline-flex items-center gap-1">

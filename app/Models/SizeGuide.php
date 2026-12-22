@@ -17,6 +17,8 @@ class SizeGuide extends Model
         'berat_maks',
         'tinggi_min',
         'tinggi_maks',
+        'panjang_cm',
+        'lebar_cm',
     ];
 
     protected function casts(): array
@@ -28,6 +30,8 @@ class SizeGuide extends Model
             'berat_maks'      => 'decimal:2',
             'tinggi_min'      => 'decimal:1',
             'tinggi_maks'     => 'decimal:1',
+            'panjang_cm'      => 'integer',
+            'lebar_cm'        => 'integer',
         ];
     }
 }

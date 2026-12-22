@@ -19,6 +19,8 @@ class Product extends Model
         'cost_price',
         'min_stock',
         'description',
+        'bahan',
+        'deskripsi_bahan',
         'photo',
     ];
 

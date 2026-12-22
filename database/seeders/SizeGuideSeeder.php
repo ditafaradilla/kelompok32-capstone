@@ -24,6 +24,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 4.00,
                 'tinggi_min'      => 45.0,
                 'tinggi_maks'     => 54.0,
+                'panjang_cm'      => 27,
+                'lebar_cm'        => 21,
             ],
             [
                 'ukuran'          => '0-3M',
@@ -33,6 +35,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 6.00,
                 'tinggi_min'      => 50.0,
                 'tinggi_maks'     => 62.0,
+                'panjang_cm'      => 30,
+                'lebar_cm'        => 23,
             ],
             [
                 'ukuran'          => '3-6M',
@@ -42,6 +46,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 8.00,
                 'tinggi_min'      => 58.0,
                 'tinggi_maks'     => 68.0,
+                'panjang_cm'      => 33,
+                'lebar_cm'        => 25,
             ],
             [
                 'ukuran'          => '6-9M',
@@ -51,6 +57,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 9.50,
                 'tinggi_min'      => 65.0,
                 'tinggi_maks'     => 73.0,
+                'panjang_cm'      => 36,
+                'lebar_cm'        => 27,
             ],
             [
                 'ukuran'          => '9-12M',
@@ -60,6 +68,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 10.50,
                 'tinggi_min'      => 70.0,
                 'tinggi_maks'     => 78.0,
+                'panjang_cm'      => 39,
+                'lebar_cm'        => 29,
             ],
             [
                 'ukuran'          => '12-18M',
@@ -69,6 +79,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 12.00,
                 'tinggi_min'      => 76.0,
                 'tinggi_maks'     => 84.0,
+                'panjang_cm'      => 42,
+                'lebar_cm'        => 31,
             ],
             [
                 'ukuran'          => '18-24M',
@@ -78,6 +90,8 @@ class SizeGuideSeeder extends Seeder
                 'berat_maks'      => 13.50,
                 'tinggi_min'      => 82.0,
                 'tinggi_maks'     => 90.0,
+                'panjang_cm'      => 45,
+                'lebar_cm'        => 33,
             ],
         ];
 
