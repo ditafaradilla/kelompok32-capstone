@@ -81,5 +81,6 @@
         <div class="px-8 text-on-surface-variant text-label-sm">© 2026 Baby Corner. Backoffice E-Commerce Baju Bayi.</div>
     </footer>
 </div>
+@include('Admin.Partials.order-notifications')
 </body>
 </html>

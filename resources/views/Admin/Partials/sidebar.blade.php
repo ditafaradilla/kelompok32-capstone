@@ -8,7 +8,10 @@
 --}}
 
 @php
-    $inLaporan = request()->routeIs('admin.keuangan.*');
+    $inLaporan = request()->routeIs(
+        'admin.keuangan.*',
+        'admin.bi.bazar'
+    );
 
     $inForecast = request()->routeIs('admin.bi.forecast');
 
@@ -91,13 +94,15 @@
                     <span>Penerimaan Barang</span>
                 </a>
 
-                {{-- 6. PESANAN & TRANSAKSI --}}
-                <a class="{{ $item }} {{ $idle }}"
-                   data-path="pesanan-dan-transaksi"
-                   href="#">
+                {{-- 6. PESANAN (FRI-04 & FRI-05) --}}
+                <a class="{{ $item }} {{ request()->routeIs('admin.pesanan.*') ? $active : $idle }}"
+                   data-path="pesanan"
+                   href="{{ route('admin.pesanan.index') }}">
 
                     <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                    <span>Pesanan &amp; Transaksi</span>
+                    <span class="flex-1">Pesanan</span>
+                    <span id="sidebar-pesanan-badge"
+                          class="{{ ($pendingOrdersCount ?? 0) > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-on-error text-[11px] font-bold leading-none">{{ ($pendingOrdersCount ?? 0) > 0 ? $pendingOrdersCount : '' }}</span>
                 </a>
 
                 {{-- 7. PELANGGAN --}}

@@ -36,10 +36,18 @@ class SalesDashboardController extends BiController
         $data['totalProducts'] = \App\Models\Product::count();
         $data['totalLocations'] = \App\Models\Location::count();
         $data['totalOrders'] = \App\Models\PurchaseOrder::count();
-        $allProducts = \App\Models\Product::with('stocks')->get();
+        $allProducts = \App\Models\Product::with(['variants.stocks'])->get();
         $data['lowStockProducts'] = $allProducts->filter->is_low_stock;
         $data['outOfStockProducts'] = $allProducts->filter->is_out_of_stock;
         $data['recentOrders'] = \App\Models\PurchaseOrder::with(['supplier', 'targetLocation'])->latest()->take(5)->get();
+
+        // Data Pesanan Pelanggan yang Perlu Diproses Admin (Revisi Notifikasi Pesanan)
+        $data['pendingOrdersCount'] = \App\Models\Order::perluDitangani()->count();
+        $data['pendingOrders'] = \App\Models\Order::perluDitangani()
+            ->urutanPrioritasAdmin()
+            ->with('user:id,name')
+            ->take(5)
+            ->get();
 
         return view('Admin.beranda-admin', $data);
     }

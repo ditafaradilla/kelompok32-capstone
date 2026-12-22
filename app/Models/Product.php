@@ -13,26 +13,25 @@ class Product extends Model
         'sku',
         'name',
         'category',
-        'variants',
         'size',
         'color',
         'price',
         'cost_price',
         'min_stock',
         'description',
+        'bahan',
+        'deskripsi_bahan',
         'photo',
     ];
 
-    public function stocks()
+    public function variants()
     {
-        return $this->hasMany(ProductStock::class);
+        return $this->hasMany(ProductVariant::class);
     }
 
-    public function locations()
+    public function stocks()
     {
-        return $this->belongsToMany(Location::class, 'product_stocks')
-                    ->withPivot('quantity')
-                    ->withTimestamps();
+        return $this->hasManyThrough(ProductStock::class, ProductVariant::class, 'product_id', 'product_variant_id');
     }
 
     public function purchaseOrderItems()
@@ -40,12 +39,59 @@ class Product extends Model
         return $this->hasMany(PurchaseOrderItem::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
     /**
-     * Hitung total stok dari seluruh lokasi (toko & gudang)
+     * Memeriksa apakah pengguna memiliki pesanan berstatus 'selesai' untuk produk ini (FRI-07).
+     */
+    public function canBeReviewedBy(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return OrderItem::where('product_id', $this->id)
+            ->whereHas('order', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->where('status_pesanan', Order::STATUS_SELESAI);
+            })
+            ->exists();
+    }
+
+    /**
+     * Mengambil item pesanan selesai terakhir milik pengguna untuk produk ini (FRI-07).
+     */
+    public function getCompletedOrderItemFor(?User $user): ?OrderItem
+    {
+        if (!$user) {
+            return null;
+        }
+
+        return OrderItem::where('product_id', $this->id)
+            ->whereHas('order', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                      ->where('status_pesanan', Order::STATUS_SELESAI);
+            })
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Hitung total stok dari seluruh varian dan lokasi (toko & gudang)
      */
     public function getTotalStockAttribute()
     {
-        return (int) $this->stocks()->sum('quantity');
+        if ($this->relationLoaded('variants') && $this->variants->every(fn ($v) => $v->relationLoaded('stocks'))) {
+            return (int) $this->variants->sum(fn ($v) => $v->stocks->sum('quantity'));
+        }
+
+        return (int) ProductStock::whereIn(
+            'product_variant_id',
+            $this->variants()->pluck('id')
+        )->sum('quantity');
     }
 
     /**

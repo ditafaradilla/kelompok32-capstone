@@ -24,11 +24,6 @@ class User extends Authenticatable
         'photo',
         'phone',
         'address',
-        'baby_name',
-        'gender',
-        'baby_age',
-        'baby_weight',
-        'baby_height',
     ];
 
     /**
@@ -40,6 +35,31 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    public function baby()
+    {
+        return $this->hasOne(Baby::class);
+    }
+
+    public function babies()
+    {
+        return $this->hasMany(Baby::class);
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 
     /**
      * Get the attributes that should be cast.
