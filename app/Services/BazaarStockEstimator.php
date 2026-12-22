@@ -78,9 +78,7 @@ class BazaarStockEstimator
             ->groupBy(
                 'event_name',
                 'event_location',
-                \Illuminate\Support\Facades\DB::raw('YEAR(transaction_date)'),
-                \Illuminate\Support\Facades\DB::raw('MONTH(transaction_date)'),
-                \Illuminate\Support\Facades\DB::raw('DAY(transaction_date)')
+                \Illuminate\Support\Facades\DB::raw('DATE(transaction_date)')
             )
             ->get()
             ->map(function ($row) {
