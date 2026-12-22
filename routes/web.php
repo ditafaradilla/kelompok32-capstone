@@ -196,6 +196,7 @@ Route::middleware('auth')->group(function () {
     // Data Bayi
     Route::post('/bayi', [BabyController::class, 'store'])->name('bayi.store');
     Route::put('/bayi/{baby}', [BabyController::class, 'update'])->name('bayi.update');
+    Route::post('/bayi/{baby}/ingatkan-nanti', [BabyController::class, 'ingatkanNanti'])->name('bayi.snooze');
     Route::delete('/bayi/{baby}', [BabyController::class, 'destroy'])->name('bayi.destroy');
 });
 

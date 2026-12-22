@@ -164,11 +164,18 @@
                                 {{ $userName }}
                             </span>
                         </div>
-                        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs shadow-sm overflow-hidden shrink-0">
-                            @if(!empty(Auth::user()->photo))
-                                <img src="{{ asset('storage/' . Auth::user()->photo) }}" alt="Foto" class="w-full h-full object-cover" />
-                            @else
-                                {{ $initials }}
+                        <div class="relative w-9 h-9 shrink-0">
+                            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs shadow-sm overflow-hidden">
+                                @if(!empty(Auth::user()->photo))
+                                    <img src="{{ asset('storage/' . Auth::user()->photo) }}" alt="Foto" class="w-full h-full object-cover" />
+                                @else
+                                    {{ $initials }}
+                                @endif
+                            </div>
+                            @if(!empty($hasBabyReminder))
+                                <span id="nav-avatar-baby-reminder-dot"
+                                      title="Data bayi perlu diperbarui"
+                                      class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-surface"></span>
                             @endif
                         </div>
                         <span class="material-symbols-outlined text-outline text-xs hidden sm:inline transition-transform duration-200" :class="open ? 'rotate-180' : ''">expand_more</span>
@@ -180,9 +187,16 @@
                             <p class="text-xs font-bold text-on-surface truncate">{{ Auth::user()->name }}</p>
                             <p class="text-[11px] text-on-surface-variant truncate">{{ Auth::user()->email }}</p>
                         </div>
-                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors">
-                            <span class="material-symbols-outlined text-primary text-base">manage_accounts</span>
-                            <span>Profil &amp; Data Bayi</span>
+                        <a href="{{ route('profile.edit') }}" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-primary text-base">manage_accounts</span>
+                                <span>Profil &amp; Data Bayi</span>
+                            </span>
+                            @if(!empty($hasBabyReminder))
+                                <span id="nav-dropdown-baby-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">
+                                    Perlu Update
+                                </span>
+                            @endif
                         </a>
                         <a href="{{ route('riwayat.index') }}" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors {{ request()->routeIs('riwayat.*', 'pesanan.lacak') ? 'text-primary bg-surface-container-low' : '' }}">
                             <span class="flex items-center gap-2.5">

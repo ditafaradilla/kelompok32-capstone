@@ -121,6 +121,19 @@
                         </a>
                     </div>
 
+                    @if($baby->adaPengingat())
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-start sm:items-center gap-1.5">
+                                <span class="material-symbols-outlined text-amber-600 text-sm shrink-0">notifications_active</span>
+                                <span>{{ $baby->pesanPengingat() }}</span>
+                            </div>
+                            <a href="{{ route('profile.edit', ['redirect' => request()->getRequestUri()]) }}"
+                               class="font-bold text-amber-900 underline hover:text-primary shrink-0">
+                                Perbarui Data Bayi
+                            </a>
+                        </div>
+                    @endif
+
                     @if($recommendation['status'] === 'di_luar_rentang')
                         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed space-y-2">
                             <p>{{ $recommendation['alasan'] }}</p>

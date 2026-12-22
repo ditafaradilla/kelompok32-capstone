@@ -24,16 +24,32 @@ class CatalogController extends Controller
         $sizeGuides = SizeGuide::all();
 
         $latestActiveOrder = null;
+        $userBabies = collect();
+        $babyReminders = collect();
+
         if (auth()->check()) {
-            $latestActiveOrder = \App\Models\Order::where('user_id', auth()->id())
+            $user = auth()->user();
+            $latestActiveOrder = \App\Models\Order::where('user_id', $user->id)
                 ->aktifPelanggan()
                 ->with(['payment', 'items'])
                 ->latest('tanggal_pesanan')
                 ->latest('id')
                 ->first();
+
+            $userBabies = $user->babies()->get();
+            $babyReminders = $userBabies
+                ->filter(fn ($baby) => $baby->adaPengingat())
+                ->take(2)
+                ->values();
         }
 
-        return view('User.beranda-user', compact('products', 'sizeGuides', 'latestActiveOrder'));
+        return view('User.beranda-user', compact(
+            'products',
+            'sizeGuides',
+            'latestActiveOrder',
+            'userBabies',
+            'babyReminders'
+        ));
     }
 
     /**

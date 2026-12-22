@@ -18,11 +18,13 @@ class BabyController extends Controller
         $user = $request->user();
 
         $validated = $this->validateBabyData($request);
+        $validated['pengingat_ditunda_sampai'] = null;
 
         $baby = Baby::updateOrCreate(
             ['user_id' => $user->id],
             $validated
         );
+        $baby->touch();
 
         $redirectUrl = $this->getSafeRedirectUrl($request->input('redirect'), 'profile.edit');
 
@@ -41,8 +43,10 @@ class BabyController extends Controller
         }
 
         $validated = $this->validateBabyData($request);
+        $validated['pengingat_ditunda_sampai'] = null;
 
         $baby->update($validated);
+        $baby->touch();
 
         $redirectUrl = $this->getSafeRedirectUrl($request->input('redirect'), 'profile.edit');
 
@@ -65,6 +69,29 @@ class BabyController extends Controller
         $redirectUrl = $this->getSafeRedirectUrl($request->input('redirect'), 'profile.edit');
 
         return redirect($redirectUrl)->with('success', 'Data si kecil berhasil dihapus!');
+    }
+
+    /**
+     * Tunda pengingat pembaruan data bayi selama beberapa hari (default 7 hari)
+     * tanpa mengubah timestamp updated_at.
+     */
+    public function ingatkanNanti(Request $request, Baby $baby)
+    {
+        $user = $request->user();
+
+        if ($baby->user_id !== $user->id) {
+            abort(403, 'Anda tidak memiliki hak akses untuk menunda pengingat data bayi ini.');
+        }
+
+        $snoozeDays = (int) config('baby.snooze_days', 7);
+
+        Baby::withoutTimestamps(function () use ($baby, $snoozeDays) {
+            $baby->forceFill([
+                'pengingat_ditunda_sampai' => Carbon::now()->addDays($snoozeDays),
+            ])->save();
+        });
+
+        return back()->with('success', "Pengingat untuk {$baby->nama_bayi} ditunda selama {$snoozeDays} hari.");
     }
 
     /**

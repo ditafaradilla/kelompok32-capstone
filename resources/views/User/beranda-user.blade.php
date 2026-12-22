@@ -139,6 +139,66 @@
         </div>
     @endif
 
+    <!-- PENGINGAT PEMBARUAN DATA BAYI / AJAKAN TAMBAH DATA BAYI -->
+    @auth
+        @if(($babyReminders ?? collect())->isNotEmpty())
+            <div class="space-y-3">
+                @foreach($babyReminders->take(2) as $reminderBaby)
+                    @php
+                        $reasons = $reminderBaby->perluDiperbarui();
+                    @endphp
+                    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-xl">child_care</span>
+                            </div>
+                            <div class="space-y-1 text-xs">
+                                <div class="font-bold text-amber-900">
+                                    Pembaruan Data {{ $reminderBaby->nama_bayi }} Diperlukan
+                                </div>
+                                <ul class="space-y-0.5 text-amber-900/90">
+                                    @foreach($reasons as $reason)
+                                        <li>{{ $reason['pesan'] }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap shrink-0">
+                            <a href="{{ route('profile.edit', ['redirect' => request()->getRequestUri()]) }}"
+                               class="px-4 py-2 rounded-xl bg-primary hover:bg-surface-tint text-on-primary text-xs font-bold transition-colors shadow-xs">
+                                Perbarui Data Bayi
+                            </a>
+                            <form action="{{ route('bayi.snooze', $reminderBaby) }}" method="POST">
+                                @csrf
+                                <button type="submit"
+                                        class="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold transition-colors cursor-pointer">
+                                    Ingatkan Nanti
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @elseif(($userBabies ?? collect())->isEmpty())
+            <div class="bg-surface-container-low border border-surface-container rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-xl">child_care</span>
+                    </div>
+                    <div class="text-xs">
+                        <div class="font-bold text-on-surface">Tambahkan data bayi</div>
+                        <p class="text-on-surface-variant">Lengkapi usia, berat, dan tinggi si kecil untuk mendapatkan rekomendasi ukuran pakaian yang pas.</p>
+                    </div>
+                </div>
+                <a href="{{ route('profile.edit', ['redirect' => request()->getRequestUri()]) }}"
+                   class="px-4 py-2 rounded-xl bg-primary hover:bg-surface-tint text-on-primary text-xs font-bold shrink-0 text-center transition-colors shadow-xs">
+                    Tambahkan data bayi
+                </a>
+            </div>
+        @endif
+    @endauth
+
     <!-- SEARCH & FILTER SECTION -->
     <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container">
         <form action="{{ route('produk.index') }}" method="GET" class="flex flex-col md:flex-row items-center justify-between gap-4">

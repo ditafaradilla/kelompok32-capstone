@@ -61,17 +61,23 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Data Bayi untuk Bunda Sarah (Sesuai Kriteria Persiapan A)
-        Baby::updateOrCreate(
+        // Data Bayi untuk Bunda Sarah (Sesuai Kriteria Persiapan A + demo pengingat > 30 hari)
+        $adiba = Baby::updateOrCreate(
             ['user_id' => $bundaSarah->id],
             [
-                'nama_bayi'     => 'Adiba',
-                'tanggal_lahir' => Carbon::now()->subMonths(4)->toDateString(),
-                'jenis_kelamin' => 'perempuan',
-                'berat_badan'   => 6.50,
-                'tinggi_badan'  => 63.0,
+                'nama_bayi'                => 'Adiba',
+                'tanggal_lahir'            => Carbon::now()->subMonths(4)->toDateString(),
+                'jenis_kelamin'            => 'perempuan',
+                'berat_badan'              => 6.50,
+                'tinggi_badan'             => 63.0,
+                'pengingat_ditunda_sampai' => null,
             ]
         );
+        Baby::withoutTimestamps(function () use ($adiba) {
+            $adiba->forceFill([
+                'updated_at' => Carbon::now()->subDays(35),
+            ])->saveQuietly();
+        });
 
         // 3. Data Titik Lokasi: Toko Fisik vs Gudang (Fitur 9)
         $tokoUtama = Location::updateOrCreate(
