@@ -2,7 +2,7 @@
 
 @section('title', 'Tambah Produk Baru')
 @section('page-title', 'Tambah Produk Baru & Alokasi Stok')
-@section('page-subtitle', 'Sesuai Diagram Alir: Isi data pakaian bayi, varian ukuran/warna, harga, dan alokasikan stok awal ke toko/gudang')
+@section('page-subtitle', 'Isi data pakaian bayi, varian ukuran/warna, harga, dan stok awal untuk usaha penjualan tanpa toko tetap')
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -115,13 +115,13 @@
             </div>
         </div>
 
-        <!-- SECTION 3: ALOKASI STOK AWAL TOKO & GUDANG (Pemisahan Stok - Fitur 8 & 9) -->
+        <!-- SECTION 3: STOK AWAL USAHA -->
         <div class="space-y-4">
             <div class="flex items-center gap-2 pb-2 border-b border-surface-container">
-                <span class="material-symbols-outlined text-purple-600 text-xl">warehouse</span>
+                <span class="material-symbols-outlined text-primary text-xl">inventory_2</span>
                 <div class="space-y-0.5">
-                    <h3 class="text-sm font-bold text-on-surface">3. Alokasi Stok Awal per Lokasi (Pemisahan Stok Toko & Gudang)</h3>
-                    <p class="text-[11px] text-on-surface-variant">Sesuai Diagram 1: Atur jumlah stok untuk produk ini pada masing-masing titik toko fisik dan gudang</p>
+                    <h3 class="text-sm font-bold text-on-surface">3. Stok Awal Usaha</h3>
+                    <p class="text-[11px] text-on-surface-variant">Usaha tidak memiliki toko fisik tetap atau gudang; stok dicatat sebagai satu stok mingguan untuk event/pasar.</p>
                 </div>
             </div>
 
@@ -133,8 +133,8 @@
                                 <span class="material-symbols-outlined text-sm text-outline">{{ $loc->type === 'toko' ? 'storefront' : 'warehouse' }}</span>
                                 {{ $loc->name }}
                             </span>
-                            <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">
-                                {{ $loc->type }}
+                            <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-blue-100 text-blue-700">
+                                Stok usaha
                             </span>
                         </div>
                         <div class="space-y-1">

@@ -89,7 +89,19 @@ Route::post('/register', function (Request $request) {
 */
 
 Route::get('/dashboard', function () {
-    return view('User.beranda-user');
+    $products = \App\Models\Product::with('stocks.location')
+        ->latest()
+        ->get();
+
+    $babyNeedsUpdate = false;
+    $babyUpdatedAt = Auth::user()->updated_at;
+    if ($babyUpdatedAt) {
+        $babyNeedsUpdate = $babyUpdatedAt->lt(now()->subDays(30));
+    } else {
+        $babyNeedsUpdate = true;
+    }
+
+    return view('User.beranda-user', compact('products', 'babyNeedsUpdate', 'babyUpdatedAt'));
 })->name('dashboard')->middleware('auth');
 
 

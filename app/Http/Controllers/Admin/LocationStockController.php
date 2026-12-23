@@ -15,7 +15,8 @@ class LocationStockController extends Controller
      */
     public function index(Request $request)
     {
-        $locations = Location::withCount('products')
+        $locations = Location::where('type', 'toko')
+                             ->withCount('products')
                              ->with(['stocks.product'])
                              ->get();
 
