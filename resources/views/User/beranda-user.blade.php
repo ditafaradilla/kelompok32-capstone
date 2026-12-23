@@ -141,6 +141,16 @@
     <!-- MAIN CONTENT -->
     <main class="w-full pt-24 pb-16 flex-1 bg-background flex flex-col items-center">
         <div class="w-full max-w-[1280px] px-4 lg:px-8 mx-auto flex flex-col gap-8">
+
+            @if($babyNeedsUpdate)
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-amber-900">Data perkembangan bayi perlu diperbarui</div>
+                        <p class="text-xs text-amber-800 mt-1">Perbarui nama, usia, berat, dan tinggi bayi agar rekomendasi ukuran tetap sesuai.</p>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="px-4 py-2 rounded-full bg-amber-600 text-white text-xs font-semibold text-center">Perbarui Data Bayi</a>
+                </div>
+            @endif
             
             <!-- HERO BANNER SECTION -->
             <div class="w-full bg-gradient-to-r from-primary-fixed/40 via-surface-variant/50 to-secondary-fixed/30 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -216,15 +226,50 @@
                 </div>
             </div>
 
-            <!-- KATALOG PRODUK KOSONG / PLACEHOLDER (DIKELOLA DARI ADMIN) -->
-            <div class="w-full bg-surface-container-lowest rounded-3xl p-16 text-center shadow-sm border border-surface-container flex flex-col items-center justify-center">
-                <div class="w-16 h-16 rounded-2xl bg-surface-container-low text-primary flex items-center justify-center mb-4">
-                    <span class="material-symbols-outlined text-3xl">styler</span>
+            <!-- REKOMENDASI & KATALOG PRODUK -->
+            @if($products->isEmpty())
+                <div class="w-full bg-surface-container-lowest rounded-3xl p-16 text-center shadow-sm border border-surface-container flex flex-col items-center justify-center">
+                    <div class="w-16 h-16 rounded-2xl bg-surface-container-low text-primary flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-3xl">styler</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-on-surface mb-1">Belum Ada Produk</h3>
                 </div>
-                <h3 class="text-lg font-bold text-on-surface mb-1">Belum Ada Produk</h3>
-                
-                
-            </div>
+            @else
+                <section class="space-y-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-on-surface">Rekomendasi Produk untuk Si Kecil</h2>
+                        <p class="text-xs text-on-surface-variant mt-1">Pilihan dari Baby Corner beserta bahan, kenyamanan, dan kegunaannya.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        @foreach($products->take(6) as $product)
+                            <article class="bg-surface-container-lowest rounded-3xl overflow-hidden shadow-sm border border-surface-container flex flex-col">
+                                <div class="h-52 bg-surface-container-low overflow-hidden">
+                                    @if($product->photo)
+                                        <img src="{{ asset('storage/' . $product->photo) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center text-primary">
+                                            <span class="material-symbols-outlined text-5xl">styler</span>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="p-5 space-y-3 flex-1">
+                                    <div>
+                                        <h3 class="font-bold text-on-surface">{{ $product->name }}</h3>
+                                        <p class="text-xs text-primary font-semibold mt-1">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                                    </div>
+                                    <p class="text-xs text-on-surface-variant leading-relaxed">
+                                        {{ $product->description ?: 'Produk ini dipilih untuk mendukung kenyamanan si kecil saat digunakan sehari-hari.' }}
+                                    </p>
+                                    <div class="text-[11px] rounded-xl bg-surface-container-low p-3 text-on-surface-variant">
+                                        <span class="font-bold text-on-surface">Detail bahan & varian:</span>
+                                        {{ $product->variants ?: 'Varian ukuran dan warna dapat dilihat dari pilihan produk.' }}
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
 
             <!-- TRUST BADGES SECTION -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface-container-lowest p-6 rounded-3xl shadow-sm border border-surface-container">

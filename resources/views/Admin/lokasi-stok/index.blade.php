@@ -1,0 +1,73 @@
+@extends('Admin.layout')
+
+@section('title', 'Stok Usaha')
+@section('page-title', 'Stok Usaha & Penjualan')
+@section('page-subtitle', 'Usaha pakaian bayi tanpa toko fisik tetap, cabang, gudang, atau karyawan')
+
+@section('content')
+<div class="flex flex-col w-full gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-3 bg-surface-container-lowest rounded-2xl border border-surface-container p-6">
+            <div class="text-sm font-bold text-on-surface">Catatan Stok</div>
+            <p class="text-xs text-on-surface-variant mt-2">
+                Stok yang tercatat di sini adalah stok usaha yang dibawa ke event/pasar. Tidak mewakili toko fisik atau gudang tersendiri.
+            </p>
+            @if($selectedLocation)
+                <div class="mt-4 rounded-xl bg-primary/10 p-3">
+                    <div class="text-xs font-bold text-on-surface">{{ $selectedLocation->name }}</div>
+                    <div class="text-xs text-on-surface-variant mt-1">Total: {{ $selectedLocation->stocks->sum('quantity') }} pcs</div>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    @if($selectedLocation)
+    <div class="bg-surface-container-lowest rounded-2xl border border-surface-container p-6">
+        <div class="pb-4 border-b border-surface-container">
+            <h3 class="text-sm font-bold text-on-surface">Kelola Stok Untuk Event/Usaha</h3>
+            <p class="text-xs text-on-surface-variant mt-1">Perbarui jumlah stok mingguan. Stok ini dipakai untuk semua kesempatan penjualan.</p>
+        </div>
+        <form action="{{ route('admin.lokasi.updateStock') }}" method="POST" class="mt-5">
+            @csrf
+            <input type="hidden" name="location_id" value="{{ $selectedLocation->id }}">
+            @php $stocks = $selectedLocation->stocks->pluck('quantity', 'product_id')->toArray(); @endphp
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="bg-surface-container-low text-outline border-b border-surface-container">
+                            <th class="py-3 px-4">Produk</th>
+                            <th class="py-3 px-4">Kategori &amp; Varian</th>
+                            <th class="py-3 px-4 text-right">Minimum</th>
+                            <th class="py-3 px-4 text-right">Jumlah Stok (pcs)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container-low">
+                        @foreach($allProducts as $product)
+                            <tr>
+                                <td class="py-3 px-4">
+                                    <div class="font-bold text-on-surface">{{ $product->name }}</div>
+                                    <div class="text-[11px] text-outline">{{ $product->sku }}</div>
+                                </td>
+                                <td class="py-3 px-4">{{ $product->category }} · {{ $product->variants ?: '-' }}</td>
+                                <td class="py-3 px-4 text-right">{{ $product->min_stock }} pcs</td>
+                                <td class="py-3 px-4 text-right">
+                                    <input type="number" name="stocks[{{ $product->id }}]" value="{{ $stocks[$product->id] ?? 0 }}" min="0"
+                                        class="w-24 h-9 px-3 text-xs bg-surface-container-low rounded-lg border border-surface-container text-right font-bold">
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex justify-end pt-5">
+                <button type="submit" class="px-5 h-10 rounded-xl bg-primary text-on-primary text-xs font-semibold">Simpan Stok Mingguan</button>
+            </div>
+        </form>
+    </div>
+    @else
+        <div class="rounded-2xl border border-surface-container bg-surface-container-lowest p-8 text-center text-on-surface-variant">
+            Titik stok usaha belum tersedia. Jalankan seeder atau tambahkan satu lokasi bertipe toko dari basis data.
+        </div>
+    @endif
+</div>
+@endsection

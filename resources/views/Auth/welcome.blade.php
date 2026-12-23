@@ -99,7 +99,7 @@
 
             <!-- Center: Navigation Links -->
             <nav class="hidden md:flex items-center gap-2">
-                <a href="#" class="px-4 py-1.5 bg-secondary-container text-on-secondary-container font-semibold rounded-full text-xs">Login</a>
+                <a href="{{ route('login') }}#login-form" class="px-4 py-1.5 bg-secondary-container text-on-secondary-container font-semibold rounded-full text-xs">Login</a>
                 <a href="{{ route('register') }}" class="text-xs text-on-surface-variant hover:text-on-surface px-4 py-1.5 transition-colors">Register</a>
                 
             </nav>
@@ -186,7 +186,7 @@
                 </div>
 
                 <!-- RIGHT PANEL: LOGIN FORM -->
-                <div class="lg:col-span-6 flex flex-col justify-center p-6 sm:p-12 bg-surface-container-lowest">
+                <div id="login-form" class="lg:col-span-6 flex flex-col justify-center p-6 sm:p-12 bg-surface-container-lowest">
                     <div class="max-w-[400px] w-full mx-auto">
                         
                         <!-- Header Text -->
@@ -195,6 +195,23 @@
                             <p class="text-xs text-on-surface-variant mt-1">Please enter your details to access your nursery wishlist, registry, and active orders.</p>
                         </div>
 
+                        @if ($errors->any())
+                            <div class="mb-4 rounded-xl border border-error/20 bg-error-container px-4 py-3 text-xs text-on-error-container">
+                                {{ $errors->first() }}
+                            </div>
+                        @endif
+
+                        @if (session('success'))
+                            <div class="mb-4 rounded-xl border border-secondary/20 bg-secondary-container px-4 py-3 text-xs text-on-secondary-container">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+
+                        <div class="mb-4 rounded-xl bg-surface-container-low px-4 py-3 text-[11px] text-on-surface-variant">
+                            Akun admin demo: <strong class="text-on-surface">admin@gmail.com</strong>
+                            <span class="block mt-1">Password demo: <strong class="text-on-surface">admin123</strong></span>
+                        </div
+
                         <!-- Form Input -->
                         <form class="space-y-4" method="POST" action="{{ url('/login') }}">
                             @csrf
@@ -202,7 +219,7 @@
                                 <label class="block text-xs font-semibold text-on-surface mb-1.5">Email or Username</label>
                                 <div class="relative flex items-center">
                                     <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">mail</span>
-                                    <input type="email" name="email" placeholder="name@example.com" required autofocus class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                                    <input type="email" name="email" value="{{ old('email') }}" placeholder="name@example.com" autocomplete="username" required autofocus class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
                                 </div>
                             </div>
 
@@ -213,7 +230,7 @@
                                 </div>
                                 <div class="relative flex items-center">
                                     <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">lock</span>
-                                    <input type="password" name="password" placeholder="••••••••" required class="w-full h-11 pl-10 pr-10 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                                    <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required class="w-full h-11 pl-10 pr-10 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
                                     <span class="material-symbols-outlined absolute right-3.5 text-outline text-sm cursor-pointer">visibility</span>
                                 </div>
                             </div>

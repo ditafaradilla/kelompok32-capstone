@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
+use App\Models\Supplier;
+use App\Models\Product;
+use App\Models\Location;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+
+class PurchaseOrderController extends Controller
+{
+    /**
+     * Tampilkan Daftar Catatan Pemesanan Barang ke Pemasok (Fitur 10)
+     */
+    public function index(Request $request)
+    {
+        $month = $request->input('month', now()->format('Y-m'));
+        if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = now()->format('Y-m');
+        }
+
+        $ordersQuery = PurchaseOrder::with(['supplier', 'targetLocation', 'items.product'])
+            ->latest();
+
+        $ordersQuery->whereYear('order_date', substr($month, 0, 4))
+            ->whereMonth('order_date', substr($month, 5, 2));
+
+        $orders = $ordersQuery->paginate(10)->withQueryString();
+        $currentMonthCount = PurchaseOrder::whereYear('order_date', now()->year)
+            ->whereMonth('order_date', now()->month)
+            ->count();
+        $selectedMonthCount = PurchaseOrder::whereYear('order_date', substr($month, 0, 4))
+            ->whereMonth('order_date', substr($month, 5, 2))
+            ->count();
+        $selectedMonthLabel = Carbon::createFromFormat('Y-m', $month)->locale('id')->translatedFormat('F Y');
+
+        return view('Admin.pemesanan.index', compact(
+            'orders',
+            'month',
+            'currentMonthCount',
+            'selectedMonthCount',
+            'selectedMonthLabel'
+        ));
+    }
+
+    /**
+     * Form Buat Catatan Pemesanan Barang Baru ke Pemasok
+     */
+    public function create()
+    {
+        $suppliers = Supplier::all();
+        $products = Product::all();
+        $locations = Location::where('type', 'toko')->get();
+
+        return view('Admin.pemesanan.create', compact('suppliers', 'products', 'locations'));
+    }
+
+    /**
+     * Simpan Catatan Pemesanan Barang ke Pemasok
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'supplier_id'        => 'required|exists:suppliers,id',
+            'order_date'         => 'required|date',
+            'target_location_id' => 'required|exists:locations,id',
+            'notes'              => 'nullable|string',
+            'items'              => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity'   => 'required|integer|min:1',
+            'items.*.unit_cost'  => 'required|numeric|min:0',
+        ]);
+
+        // Auto-generate nomor PO: PO-YYYYMM-XXXX
+        $poNumber = 'PO-' . date('Ym') . '-' . str_pad(PurchaseOrder::count() + 1, 4, '0', STR_PAD_LEFT);
+
+        $totalAmount = 0;
+        foreach ($validated['items'] as $item) {
+            $totalAmount += ($item['quantity'] * $item['unit_cost']);
+        }
+
+        $order = PurchaseOrder::create([
+            'po_number'          => $poNumber,
+            'supplier_id'        => $validated['supplier_id'],
+            'target_location_id' => $validated['target_location_id'],
+            'order_date'         => $validated['order_date'],
+            'status'             => 'pending',
+            'notes'              => $validated['notes'] ?? null,
+            'total_amount'       => $totalAmount,
+        ]);
+
+        foreach ($validated['items'] as $item) {
+            PurchaseOrderItem::create([
+                'purchase_order_id' => $order->id,
+                'product_id'        => $item['product_id'],
+                'quantity_ordered'  => $item['quantity'],
+                'quantity_received' => 0,
+                'unit_cost'         => $item['unit_cost'],
+                'subtotal'          => $item['quantity'] * $item['unit_cost'],
+            ]);
+        }
+
+        return redirect()->route('admin.pemesanan.show', $order->id)
+                         ->with('success', 'Catatan pemesanan barang ke pemasok (' . $poNumber . ') berhasil dibuat!');
+    }
+
+    /**
+     * Detail Catatan Pemesanan
+     */
+    public function show($id)
+    {
+        $order = PurchaseOrder::with(['supplier', 'targetLocation', 'items.product'])->findOrFail($id);
+
+        return view('Admin.pemesanan.show', compact('order'));
+    }
+}
