@@ -1,8 +1,8 @@
 @extends('Admin.layout')
 
-@section('title', 'Pemesanan Barang ke Pemasok')
-@section('page-title', 'Pemesanan Barang ke Pemasok')
-@section('page-subtitle', 'Sesuai Diagram Alir: Catatan pesanan pembelian barang (Purchase Order) ke pemasok/konveksi baju bayi')
+@section('title', 'Pengadaan Barang')
+@section('page-title', 'Pengadaan Barang')
+@section('page-subtitle', 'Catat pembelian barang dari pemasok, pantau frekuensi pengadaan, dan penerimaan stok')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
@@ -10,15 +10,34 @@
     <!-- ACTION HEADER -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs">
         <div class="space-y-0.5">
-            <h3 class="text-sm font-bold text-on-surface">Daftar Catatan Pemesanan ke Pemasok</h3>
-            <p class="text-xs text-on-surface-variant">Pantau pesanan pembelian (PO), estimasi biaya, dan status pengiriman barang dari supplier</p>
+            <h3 class="text-sm font-bold text-on-surface">Daftar Pengadaan Barang</h3>
+            <p class="text-xs text-on-surface-variant">Pantau pengadaan, estimasi biaya, status pengiriman, dan perubahan stok</p>
         </div>
 
-        <!-- Tombol Buat Pemesanan Baru (Sesuai Diagram 3) -->
+        <!-- Tombol Buat Pengadaan Baru -->
         <a href="{{ route('admin.pemesanan.create') }}" class="px-5 h-10 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint transition-all flex items-center justify-center gap-2 shadow-xs shrink-0">
             <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-            <span>Buat Pemesanan ke Pemasok</span>
+            <span>Buat Pengadaan Barang</span>
         </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container">
+            <div class="text-xs text-outline">Pengadaan bulan ini</div>
+            <div class="text-xl font-bold text-on-surface mt-1">{{ $currentMonthCount }} kali</div>
+        </div>
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container">
+            <div class="text-xs text-outline">Pengadaan periode dipilih</div>
+            <div class="text-xl font-bold text-on-surface mt-1">{{ $selectedMonthCount }} kali</div>
+        </div>
+        <form method="GET" action="{{ route('admin.pemesanan.index') }}" class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container">
+            <label class="text-xs text-outline">Filter bulan</label>
+            <div class="flex gap-2 mt-1">
+                <input type="month" name="month" value="{{ $month }}" class="h-9 flex-1 rounded-lg bg-surface-container-low px-3 text-xs">
+                <button class="h-9 px-3 rounded-lg bg-primary text-on-primary text-xs">Tampilkan</button>
+            </div>
+            <div class="text-[11px] text-outline mt-1">{{ $selectedMonthLabel }}</div>
+        </form>
     </div>
 
     <!-- TABEL DAFTAR CATATAN PEMESANAN (Diagram 3) -->
@@ -47,7 +66,7 @@
                         </td>
                         <td class="py-3.5 px-4 text-on-surface-variant">
                             <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface text-[10px] font-medium">
-                                {{ $order->targetLocation->name ?? 'Gudang Pusat' }}
+                                {{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-on-surface-variant">{{ date('d M Y', strtotime($order->order_date)) }}</td>
@@ -78,7 +97,7 @@
                     <tr>
                         <td colspan="8" class="py-12 text-center text-outline">
                             <span class="material-symbols-outlined text-4xl mb-2 text-outline/50 block">local_shipping</span>
-                            Belum ada catatan pemesanan barang ke pemasok.
+                            Belum ada catatan pengadaan barang pada periode ini.
                         </td>
                     </tr>
                     @endforelse

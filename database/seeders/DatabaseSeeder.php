@@ -47,31 +47,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Data Lokasi Toko & Gudang (Fitur 9)
+        // 2. Titik stok tunggal untuk usaha tanpa toko fisik tetap maupun gudang.
+        Location::where('type', 'gudang')->delete();
         $tokoUtama = Location::updateOrCreate(
             ['code' => 'TKO-01'],
             [
-                'name' => 'Toko Utama (Etalase)',
+                'name' => 'Stok Usaha Pakaian Bayi',
                 'type' => 'toko',
-                'address' => 'Jl. Boulevard Raya No. 12, Jakarta',
-            ]
-        );
-
-        $gudangPusat = Location::updateOrCreate(
-            ['code' => 'GDG-01'],
-            [
-                'name' => 'Gudang Pusat Sentral',
-                'type' => 'gudang',
-                'address' => 'Kawasan Industri Pergudangan Blok B3, Tangerang',
-            ]
-        );
-
-        $gudangCadangan = Location::updateOrCreate(
-            ['code' => 'GDG-02'],
-            [
-                'name' => 'Gudang Cadangan Timur',
-                'type' => 'gudang',
-                'address' => 'Jl. Logistik Timur No. 45, Bekasi',
+                'address' => 'Tanpa toko fisik tetap; dibawa ke pasar malam/pasar/tempat kosong saat berjualan',
             ]
         );
 
@@ -161,45 +144,28 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Pemisahan Stok Produk di Toko vs Gudang (Fitur 8 & 9)
-        // p1: Stok sehat (15 toko, 30 gudang) = total 45
+        // 5. Satu stok usaha mingguan; tidak ada pemisahan gudang/cabang.
         ProductStock::updateOrCreate(
             ['product_id' => $p1->id, 'location_id' => $tokoUtama->id],
-            ['quantity' => 15]
-        );
-        ProductStock::updateOrCreate(
-            ['product_id' => $p1->id, 'location_id' => $gudangPusat->id],
-            ['quantity' => 30]
+            ['quantity' => 45]
         );
 
-        // p2: Stok Menipis (Fitur 11 Alert Testing) -> 4 di toko, 2 di gudang = total 6 (min_stock = 8)
+        // p2: stok menipis
         ProductStock::updateOrCreate(
             ['product_id' => $p2->id, 'location_id' => $tokoUtama->id],
-            ['quantity' => 4]
-        );
-        ProductStock::updateOrCreate(
-            ['product_id' => $p2->id, 'location_id' => $gudangPusat->id],
-            ['quantity' => 2]
+            ['quantity' => 6]
         );
 
-        // p3: Stok Habis (Fitur 11 Alert Testing) -> 0 di toko, 0 di gudang = total 0
+        // p3: stok habis
         ProductStock::updateOrCreate(
             ['product_id' => $p3->id, 'location_id' => $tokoUtama->id],
             ['quantity' => 0]
         );
-        ProductStock::updateOrCreate(
-            ['product_id' => $p3->id, 'location_id' => $gudangPusat->id],
-            ['quantity' => 0]
-        );
 
-        // p4: Stok 12 (5 di toko, 7 di gudang cadangan)
+        // p4: stok sehat
         ProductStock::updateOrCreate(
             ['product_id' => $p4->id, 'location_id' => $tokoUtama->id],
-            ['quantity' => 5]
-        );
-        ProductStock::updateOrCreate(
-            ['product_id' => $p4->id, 'location_id' => $gudangCadangan->id],
-            ['quantity' => 7]
+            ['quantity' => 12]
         );
 
         // 6. Data Pemesanan Barang ke Pemasok (PO) untuk Uji Coba Penerimaan (Fitur 10 & 11)
@@ -207,7 +173,7 @@ class DatabaseSeeder extends Seeder
             ['po_number' => 'PO-202611-001'],
             [
                 'supplier_id' => $supplier1->id,
-                'target_location_id' => $gudangPusat->id,
+                'target_location_id' => $tokoUtama->id,
                 'order_date' => now()->subDays(3)->toDateString(),
                 'status' => 'pending', // Menunggu barang datang untuk diuji di Fitur 11
                 'notes' => 'Restock pesanan bahan katun organik warna sage & romper',

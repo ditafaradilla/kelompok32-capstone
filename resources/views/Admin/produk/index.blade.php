@@ -2,10 +2,19 @@
 
 @section('title', 'Kelola Produk & Stok')
 @section('page-title', 'Kelola Produk & Pemisahan Stok Toko')
-@section('page-subtitle', 'Katalog busana bayi, pemisahan alokasi stok di toko fisik vs gudang, dan status ketersediaan')
+@section('page-subtitle', 'Katalog busana bayi, stok usaha mingguan untuk event/pasar, dan status ketersediaan')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
+
+    <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container">
+        <div class="text-sm font-bold text-on-surface">Aturan Peringatan Stok Menipis</div>
+        <p class="text-xs text-on-surface-variant mt-1">
+            Status menipis jika stok mencapai batas minimum produk atau stok berada 50% di bawah rata-rata stok seluruh produk.
+            Rata-rata stok saat ini <strong>{{ number_format($averageStock, 1, ',', '.') }} pcs</strong>;
+            ambang aturan otomatis <strong>{{ $lowStockRuleThreshold }} pcs</strong>.
+        </p>
+    </div>
 
     <!-- ACTION HEADER & FILTER -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs">
@@ -39,8 +48,8 @@
     <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs overflow-hidden">
         <div class="p-5 border-b border-surface-container flex items-center justify-between">
             <div class="space-y-0.5">
-                <h3 class="text-sm font-bold text-on-surface">Daftar Produk & Rincian Stok Lokasi</h3>
-                <p class="text-xs text-on-surface-variant">Pemisahan alokasi stok di toko (etalase) dan gudang penyimpanan</p>
+                <h3 class="text-sm font-bold text-on-surface">Daftar Produk &amp; Stok Usaha</h3>
+                <p class="text-xs text-on-surface-variant">Usaha tidak memiliki toko fisik tetap atau gudang; stok dipakai untuk semua event/pasar</p>
             </div>
             <span class="text-xs text-outline">Total: <strong>{{ $products->total() }}</strong> Produk</span>
         </div>
@@ -53,7 +62,7 @@
                         <th class="py-3.5 px-4">Kategori & Varian</th>
                         <th class="py-3.5 px-4">Harga Jual</th>
                         <!-- Kolom Pemisahan Stok per Lokasi (Fitur 8 & 9) -->
-                        <th class="py-3.5 px-4">Rincian Stok Toko vs Gudang</th>
+                        <th class="py-3.5 px-4">Rincian Stok Usaha</th>
                         <th class="py-3.5 px-4 text-center">Total Stok</th>
                         <th class="py-3.5 px-4 text-center">Status</th>
                         <th class="py-3.5 px-4 text-right">Aksi</th>
@@ -122,9 +131,14 @@
 
                         <!-- Status Badge (Fitur 11 Peringatan Stok) -->
                         <td class="py-3.5 px-4 text-center">
+                            @php
+                                $lowByRule = $product->total_stock > 0
+                                    && ($product->total_stock <= $product->min_stock
+                                        || $product->total_stock <= $lowStockRuleThreshold);
+                            @endphp
                             @if($product->is_out_of_stock)
                                 <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">Stok Habis</span>
-                            @elseif($product->is_low_stock)
+                            @elseif($lowByRule)
                                 <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Stok Menipis</span>
                             @else
                                 <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-800 font-semibold text-[10px]">Aman</span>

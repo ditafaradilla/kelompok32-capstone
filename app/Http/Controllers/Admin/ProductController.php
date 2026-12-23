@@ -34,7 +34,7 @@ class ProductController extends Controller
         }
 
         $products = $query->latest()->paginate(10);
-        $locations = Location::all();
+        $locations = Location::where('type', 'toko')->get();
         $categories = Product::select('category')->distinct()->pluck('category');
 
         // Statistik Stok untuk Banner Ringkasan
@@ -42,6 +42,10 @@ class ProductController extends Controller
         $allProducts = Product::with('stocks')->get();
         $lowStockCount = $allProducts->filter->is_low_stock->count();
         $outOfStockCount = $allProducts->filter->is_out_of_stock->count();
+        $averageStock = $allProducts->count()
+            ? (float) $allProducts->avg(fn ($product) => $product->total_stock)
+            : 0;
+        $lowStockRuleThreshold = (int) floor($averageStock * 0.5);
 
         return view('Admin.produk.index', compact(
             'products',
@@ -49,7 +53,9 @@ class ProductController extends Controller
             'categories',
             'totalProducts',
             'lowStockCount',
-            'outOfStockCount'
+            'outOfStockCount',
+            'averageStock',
+            'lowStockRuleThreshold'
         ));
     }
 
@@ -58,7 +64,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $locations = Location::all();
+        $locations = Location::where('type', 'toko')->get();
         return view('Admin.produk.create', compact('locations'));
     }
 

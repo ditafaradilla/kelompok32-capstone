@@ -70,16 +70,16 @@
                    href="{{ route('admin.lokasi.index') }}">
 
                     <span class="material-symbols-outlined text-[20px]">warehouse</span>
-                    <span>Lokasi &amp; Stok Toko</span>
+                    <span>Stok Usaha &amp; Penjualan</span>
                 </a>
 
-                {{-- 4. PEMESANAN PEMASOK --}}
+                {{-- 4. PENGADAAN BARANG --}}
                 <a class="{{ $item }} {{ request()->routeIs('admin.pemesanan.*') ? $active : $idle }}"
                    data-path="pemesanan-pemasok"
                    href="{{ route('admin.pemesanan.index') }}">
 
                     <span class="material-symbols-outlined text-[20px]">local_shipping</span>
-                    <span>Pemesanan Pemasok</span>
+                    <span>Pengadaan Barang</span>
                 </a>
 
                 {{-- 5. PENERIMAAN BARANG --}}
@@ -92,12 +92,12 @@
                 </a>
 
                 {{-- 6. PESANAN & TRANSAKSI --}}
-                <a class="{{ $item }} {{ $idle }}"
+                <a class="{{ $item }} {{ request()->routeIs('admin.keuangan.*') ? $active : $idle }}"
                    data-path="pesanan-dan-transaksi"
-                   href="#">
+                   href="{{ route('admin.keuangan.index') }}">
 
                     <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                    <span>Pesanan &amp; Transaksi</span>
+                    <span>Pelacakan Pesanan &amp; Transaksi</span>
                 </a>
 
                 {{-- 7. PELANGGAN --}}

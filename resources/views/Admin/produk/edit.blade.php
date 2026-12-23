@@ -2,7 +2,7 @@
 
 @section('title', 'Edit Produk')
 @section('page-title', 'Edit Produk: ' . $product->name)
-@section('page-subtitle', 'Sesuai Diagram Alir: Ubah data baju bayi, varian ukuran/warna, harga, dan perbarui jumlah stok per lokasi')
+@section('page-subtitle', 'Ubah data baju bayi, varian ukuran/warna, harga, dan perbarui stok usaha untuk event/pasar')
 
 @section('content')
 <div class="max-w-4xl mx-auto">
