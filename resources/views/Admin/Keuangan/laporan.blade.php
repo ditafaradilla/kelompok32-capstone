@@ -1,3 +1,4 @@
+
 @extends('Admin.keuangan.layout')
 @section('title', 'Laporan Keuangan')
 
@@ -5,9 +6,6 @@
 @php
     $rp = fn ($n) => \App\Models\Transaction::rupiah($n);
     $field = 'h-10 px-3 rounded-xl bg-surface-container-low text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/40';
-    $max = max(1, $timeline->max('income') ?? 0, $timeline->max('expense') ?? 0);
-    $totalIncomeCat = max(1, $incomeCats->sum('total'));
-    $totalExpenseCat = max(1, $expenseCats->sum('total'));
     $periodLabel = \Carbon\Carbon::parse($from)->format('d/m/Y') . ' - ' . \Carbon\Carbon::parse($to)->format('d/m/Y');
 @endphp
 
@@ -74,7 +72,6 @@
             <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
                 <tr>
                     <th class="px-4 py-3">Tanggal</th>
-                    <th class="px-4 py-3 w-1/3">Pemasukan dan pengeluaran</th>
                     <th class="px-4 py-3 text-right">Pemasukan</th>
                     <th class="px-4 py-3 text-right">Pengeluaran</th>
                     <th class="px-4 py-3 text-right">Laba</th>
@@ -84,34 +81,36 @@
             @forelse ($timeline as $row)
                 <tr class="border-t border-surface-container">
                     <td class="px-4 py-3 whitespace-nowrap">{{ $row['label'] }}</td>
-                    <td class="px-4 py-3">
-                        <div class="h-2 rounded-full bg-secondary mb-1" style="width: {{ round($row['income'] / $max * 100) }}%"></div>
-                        <div class="h-2 rounded-full bg-error" style="width: {{ round($row['expense'] / $max * 100) }}%"></div>
-                    </td>
                     <td class="px-4 py-3 text-right text-secondary">{{ $rp($row['income']) }}</td>
                     <td class="px-4 py-3 text-right text-error">{{ $rp($row['expense']) }}</td>
                     <td class="px-4 py-3 text-right font-semibold {{ $row['profit'] >= 0 ? 'text-secondary' : 'text-error' }}">{{ $rp($row['profit']) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="px-4 py-10 text-center text-on-surface-variant">Belum ada transaksi lunas pada periode ini.</td></tr>
+                <tr><td colspan="4" class="px-4 py-10 text-center text-on-surface-variant">Belum ada transaksi lunas pada periode ini.</td></tr>
             @endforelse
             </tbody>
         </table>
     </div>
 
+
     {{-- Per kategori --}}
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        @foreach ([['Pemasukan per kategori', $incomeCats, $totalIncomeCat, 'bg-secondary'], ['Pengeluaran per kategori', $expenseCats, $totalExpenseCat, 'bg-error']] as [$title, $cats, $total, $bar])
+        @foreach ([
+            ['Pemasukan per kategori', $incomeCats, max(1, $incomeCats->sum('total')), 'bg-secondary'],
+            ['Pengeluaran per kategori', $expenseCats, max(1, $expenseCats->sum('total')), 'bg-error']
+        ] as [$title, $cats, $total, $bar])
             <div class="bg-surface-container-lowest rounded-xl border border-surface-container p-5">
                 <div class="text-title-md mb-4">{{ $title }}</div>
                 @forelse ($cats as $c)
                     <div class="mb-4">
                         <div class="flex justify-between text-body-md">
                             <span>{{ $c->category }}</span>
-                            <span class="font-semibold">{{ $rp($c->total) }} <span class="text-outline font-normal">({{ round($c->total / $total * 100) }}%)</span></span>
+                            <span class="font-semibold">{{ $rp($c->total) }}</span>
                         </div>
                         <div class="h-2 rounded-full bg-surface-container mt-1">
-                            <div class="h-2 rounded-full {{ $bar }}" style="width: {{ round($c->total / $total * 100) }}%"></div>
+                            <div class="h-2 rounded-full {{ $bar }}"
+                                 style="width: {{ round($c->total / $total * 100) }}%">
+                            </div>
                         </div>
                     </div>
                 @empty
