@@ -124,35 +124,36 @@
     <div class="pl-72 flex flex-col min-h-screen">
         
         <!-- HEADER -->
-        <header class="fixed top-0 left-72 right-0 h-20 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-            <div class="h-20 w-full px-8 flex items-center justify-between gap-space-lg">
-                <div class="flex-1 max-w-lg">
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-4 text-outline text-[20px]">search</span>
-                        <input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/40 transition-all" placeholder="Cari pesanan, nama pakaian bayi, atau SKU..." type="search">
-                    </div>
+         <header class="fixed top-0 left-72 right-0 h-20 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 w-full px-8 flex items-center justify-end gap-space-lg">
+
+        <div class="flex items-center gap-space-md">
+
+            <button aria-label="Notifikasi Pesanan"
+                    class="relative w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"
+                    type="button">
+                <span class="material-symbols-outlined text-[20px]">notifications</span>
+                <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary-container"></span>
+            </button>
+
+            <div class="flex items-center gap-3 pl-2">
+                <div class="flex flex-col text-right">
+                    <span class="font-label-md text-label-md font-semibold text-on-surface">
+                        {{ Auth::user()->name ?? 'Bunda Sarah' }}
+                    </span>
+                    <span class="font-label-sm text-label-sm text-outline uppercase">
+                        Admin Baby Corner
+                    </span>
                 </div>
-                <div class="flex items-center gap-space-md">
-                    <button class="flex items-center gap-2 px-space-md h-10 rounded-full bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-[0_2px_8px_-2px_rgba(74,85,104,0.04)]" type="button">
-                        <span class="material-symbols-outlined text-[18px]">add</span>
-                        <span>Tambah Produk</span>
-                    </button>
-                    <button aria-label="Notifikasi Pesanan" class="relative w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" type="button">
-                        <span class="material-symbols-outlined text-[20px]">notifications</span>
-                        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary-container"></span>
-                    </button>
-                    <div class="flex items-center gap-3 pl-2">
-                        <div class="flex flex-col text-right">
-                            <span class="font-label-md text-label-md font-semibold text-on-surface">{{ Auth::user()->name ?? 'Bunda Sarah' }}</span>
-                            <span class="font-label-sm text-label-sm text-outline uppercase">Admin Baby Corner</span>
-                        </div>
-                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-                        </div>
-                    </div>
+
+                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
                 </div>
             </div>
-        </header>
+
+        </div>
+    </div>
+</header>
 
         <!-- MAIN CONTENT AREA -->
         <main class="flex-1 w-full pt-28 bg-surface px-8 pb-12">
