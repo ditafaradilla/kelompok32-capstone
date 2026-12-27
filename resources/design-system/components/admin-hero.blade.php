@@ -3,15 +3,15 @@
 @php
     $angka = [
         ['Produk di katalog', $products, 'styler', route('admin.produk.index')],
-        ['Lokasi toko & gudang', $locations, 'warehouse', route('admin.lokasi.index')],
+        ['Titik stok usaha', $locations, 'warehouse', route('admin.lokasi.index')],
         ['Stok menipis', $low, 'warning', route('admin.produk.index')],
         ['Stok habis', $out, 'inventory', route('admin.produk.index')],
     ];
     $pintasan = [
         ['Produk & Stok', 'rak.jpg', route('admin.produk.index'), 'Katalog, varian, dan harga'],
         ['Pesanan', 'kartu-pesanan.jpg', route('admin.pesanan.index'), 'Pengemasan dan pengiriman'],
-        ['Lokasi Stok', 'kartu-lokasi.jpg', route('admin.lokasi.index'), 'Toko dan gudang'],
-        ['Pemesanan Pemasok', 'kartu-pemasok.jpg', route('admin.pemesanan.index'), 'Pesan ulang barang'],
+        ['Stok Usaha', 'kartu-lokasi.jpg', route('admin.lokasi.index'), 'Stok untuk event dan pasar'],
+        ['Pengadaan Barang', 'kartu-pemasok.jpg', route('admin.pemesanan.index'), 'Pesan ulang barang'],
         ['Pembukuan', 'kartu-pembukuan.jpg', route('admin.keuangan.index'), 'Pemasukan dan pengeluaran'],
         ['Forecasting', 'kartu-forecasting.jpg', route('admin.bi.forecast'), 'Perkiraan penjualan dan stok'],
     ];

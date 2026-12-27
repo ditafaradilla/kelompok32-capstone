@@ -37,7 +37,7 @@
                 </p>
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $order->status_label }}</h1>
                 <p class="text-ui-body text-ui-secondary">
-                    {{ $batal ? 'Proses transaksi dihentikan. Seluruh alokasi stok produk telah dikembalikan ke toko.' : $steps[$currentRank][3] }}
+                    {{ $batal ? 'Proses transaksi dihentikan. Seluruh alokasi stok produk telah dikembalikan.' : $steps[$currentRank][3] }}
                 </p>
             </div>
 
@@ -280,7 +280,7 @@
 
                         <form action="{{ route('pesanan.cancel', $order) }}" 
                               method="POST" 
-                              onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok produk akan dikembalikan ke toko.');">
+                              onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok produk akan dikembalikan.');">
                             @csrf
                             <button type="submit" 
                                     class="w-full h-10 rounded-xl bg-surface-container-low text-error text-xs font-bold hover:bg-rose-50 transition-colors flex items-center justify-center gap-1.5 border border-error/20 cursor-pointer">

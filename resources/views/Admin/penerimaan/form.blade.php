@@ -51,8 +51,7 @@
 
             <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container space-y-1">
                 <div class="text-[10px] font-bold text-outline">Tujuan Alokasi Stok Masuk:</div>
-                <div class="font-bold text-on-surface">{{ $order->targetLocation->name ?? 'Gudang Pusat' }}</div>
-                <div class="text-on-surface-variant">Tipe: {{ ucfirst($order->targetLocation->type ?? 'Gudang') }}</div>
+                <div class="font-bold text-on-surface">{{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}</div>
             </div>
         </div>
     </div>
@@ -124,7 +123,7 @@
                 <span class="material-symbols-outlined text-secondary text-lg shrink-0">info</span>
                 <div>
                     <span class="font-bold">Setelah disimpan:</span>
-                    Saat Anda menekan <strong>Simpan Penerimaan Barang</strong>, stok produk akan <strong>otomatis bertambah</strong> pada lokasi <strong>{{ $order->targetLocation->name ?? 'Gudang Pusat' }}</strong> dan sistem akan mengecek apakah stok telah melewati batas minimum.
+                    Saat Anda menekan <strong>Simpan Penerimaan Barang</strong>, stok produk akan <strong>otomatis bertambah</strong> pada lokasi <strong>{{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}</strong> dan sistem akan mengecek apakah stok telah melewati batas minimum.
                 </div>
             </div>
 

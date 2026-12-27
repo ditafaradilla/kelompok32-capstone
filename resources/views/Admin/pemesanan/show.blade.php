@@ -71,8 +71,7 @@
                     <span class="material-symbols-outlined text-sm text-secondary">warehouse</span>
                     <span>Lokasi Alokasi Stok Masuk</span>
                 </div>
-                <div class="font-bold text-sm text-on-surface">{{ $order->targetLocation->name ?? 'Gudang Pusat' }}</div>
-                <div class="text-on-surface-variant">Tipe: {{ ucfirst($order->targetLocation->type ?? 'Gudang') }} ({{ $order->targetLocation->code ?? '-' }})</div>
+                <div class="font-bold text-sm text-on-surface">{{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}</div>
                 <div class="text-on-surface-variant">Alamat: {{ $order->targetLocation->address ?? '-' }}</div>
             </div>
         </div>
