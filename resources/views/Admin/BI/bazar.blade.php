@@ -21,7 +21,7 @@
     </div>
 
     {{-- Filter periode --}}
-    @include('Admin.BI.period', [
+    @include('Admin.BI._period', [
         'action' => route('admin.bi.bazar'),
         'from' => $from,
         'to' => $to,
