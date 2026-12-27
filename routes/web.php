@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\CatalogReviewController;
 use App\Http\Controllers\Admin\LocationStockController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\ReceivingController;
@@ -15,6 +16,16 @@ use App\Http\Controllers\Admin\FinanceReportController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\ForecastController;
 use App\Http\Controllers\Admin\SalesDashboardController;
+use App\Http\Controllers\Admin\OrderManagementController;
+use App\Http\Controllers\User\CatalogController;
+use App\Http\Controllers\User\SizeGuideController;
+use App\Http\Controllers\User\ProfileController;
+use App\Http\Controllers\User\BabyController;
+use App\Http\Controllers\User\CartController;
+use App\Http\Controllers\User\CheckoutController;
+use App\Http\Controllers\User\OrderController;
+use App\Http\Controllers\User\OrderHistoryController;
+use App\Http\Controllers\User\ReviewController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 /*
@@ -84,25 +95,44 @@ Route::post('/register', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| 2. USER DASHBOARD ROUTES
+| 2. USER DASHBOARD & CATALOG ROUTES (Persiapan B)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard', function () {
-    $products = \App\Models\Product::with('stocks.location')
-        ->latest()
-        ->get();
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [CatalogController::class, 'home'])->name('dashboard');
+    Route::get('/produk', [CatalogController::class, 'index'])->name('produk.index');
+    Route::get('/produk/{product}', [CatalogController::class, 'show'])->name('produk.show');
+    Route::get('/panduan-ukuran', [SizeGuideController::class, 'index'])->name('panduan.ukuran');
 
-    $babyNeedsUpdate = false;
-    $babyUpdatedAt = Auth::user()->updated_at;
-    if ($babyUpdatedAt) {
-        $babyNeedsUpdate = $babyUpdatedAt->lt(now()->subDays(30));
-    } else {
-        $babyNeedsUpdate = true;
-    }
+    // Keranjang Belanja (FRI-03)
+    Route::get('/keranjang', [CartController::class, 'index'])->name('keranjang.index');
+    Route::post('/keranjang', [CartController::class, 'store'])->name('keranjang.store');
+    Route::delete('/keranjang', [CartController::class, 'clear'])->name('keranjang.clear');
+    Route::patch('/keranjang/{item}', [CartController::class, 'update'])->name('keranjang.update');
+    Route::delete('/keranjang/{item}', [CartController::class, 'destroy'])->name('keranjang.destroy');
 
-    return view('User.beranda-user', compact('products', 'babyNeedsUpdate', 'babyUpdatedAt'));
-})->name('dashboard')->middleware('auth');
+    // Checkout & Pemesanan Pelanggan (FRI-04 & FRI-05)
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    // Riwayat Pembelian & Detail Pesanan (FRI-04, FRI-05, & FRI-06)
+    Route::get('/riwayat-pembelian', [OrderHistoryController::class, 'index'])->name('riwayat.index');
+    Route::get('/pesanan/{order}/pembayaran', [OrderController::class, 'pembayaran'])->name('pesanan.pembayaran');
+    Route::post('/pesanan/{order}/pembayaran/simulasi', [OrderController::class, 'simulasiBayar'])->name('pesanan.simulasiBayar');
+    Route::get('/pesanan/{order}/pembayaran/status', [OrderController::class, 'statusPembayaran'])->name('pesanan.statusPembayaran')->middleware('throttle:60,1');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('pesanan.show');
+    Route::get('/pesanan/{order}/nota', [OrderController::class, 'nota'])->name('pesanan.nota');
+    Route::get('/pesanan/{order}/lacak', [OrderController::class, 'lacak'])->name('pesanan.lacak');
+    Route::post('/pesanan/{order}/terima', [OrderController::class, 'terima'])->name('pesanan.terima');
+    Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('pesanan.cancel');
+
+    // Rating & Ulasan Produk (FRI-07)
+    Route::get('/produk/{product}/ulasan/buat', [ReviewController::class, 'create'])->name('ulasan.create');
+    Route::post('/produk/{product}/ulasan', [ReviewController::class, 'store'])->name('ulasan.store')->middleware('throttle:30,1');
+    Route::get('/ulasan/{review}/ubah', [ReviewController::class, 'edit'])->name('ulasan.edit');
+    Route::put('/ulasan/{review}', [ReviewController::class, 'update'])->name('ulasan.update');
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('ulasan.destroy');
+});
 
 
 /*
@@ -125,7 +155,12 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
     ])->name('dashboard');
 
     // Fitur 8: Kelola Produk dan Pemisahan Stok Toko
-    Route::resource('produk', ProductController::class);
+    Route::resource('produk', ProductController::class)->except('show');
+
+    // Katalog admin & balasan ulasan pelanggan
+    Route::get('/katalog', [CatalogReviewController::class, 'index'])->name('katalog.index');
+    Route::get('/katalog/{product}', [CatalogReviewController::class, 'show'])->name('katalog.show');
+    Route::put('/ulasan/{review}/balasan', [CatalogReviewController::class, 'reply'])->name('ulasan.balas');
 
     // Fitur 9: Pencatatan Lokasi dan Stok
     Route::get('/lokasi-stok', [LocationStockController::class, 'index'])->name('lokasi.index');
@@ -142,58 +177,33 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
     Route::get('/penerimaan-barang', [ReceivingController::class, 'index'])->name('penerimaan.index');
     Route::get('/penerimaan-barang/{id}', [ReceivingController::class, 'show'])->name('penerimaan.show');
     Route::post('/penerimaan-barang/{id}', [ReceivingController::class, 'store'])->name('penerimaan.store');
+
+    // Fitur FRI-04 & FRI-05: Pengelolaan Pesanan Pelanggan & Verifikasi Pembayaran
+    Route::get('/pesanan', [OrderManagementController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/notifikasi', [OrderManagementController::class, 'notifikasi'])->name('pesanan.notifikasi');
+    Route::get('/pesanan/{order}', [OrderManagementController::class, 'show'])->name('pesanan.show');
+    Route::get('/pesanan/{order}/nota', [OrderManagementController::class, 'nota'])->name('pesanan.nota');
+    Route::patch('/pesanan/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('pesanan.status');
 });
 
 
 /*
 |--------------------------------------------------------------------------
-| 4. EDIT PROFILE ROUTES
+| 4. PROFILE & BABY ROUTES (FRI-02)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard/edit-profil', function () {
-    return view('User.edit-profil');
-})->name('profile.edit')->middleware('auth');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard/edit-profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/dashboard/edit-profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/dashboard/edit-profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-Route::post('/dashboard/edit-profil', function (Request $request) {
-    $request->validate([
-        'name'        => 'required|string|max:255',
-        'email'       => 'required|string|email|max:255|unique:users,email,' . Auth::id(),
-        'phone'       => 'nullable|string|max:20',
-        'address'     => 'nullable|string',
-        'baby_name'   => 'nullable|string|max:255',
-        'gender'      => 'nullable|string|in:laki-laki,perempuan',
-        'baby_age'    => 'nullable|string|max:50',
-        'baby_weight' => 'nullable|string|max:50',
-        'baby_height' => 'nullable|string|max:50',
-        'photo'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-    ]);
-
-    $user = Auth::user();
-
-    if ($request->hasFile('photo')) {
-        if (!empty($user->photo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->photo)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->photo);
-        }
-
-        $path = $request->file('photo')->store('profiles', 'public');
-        $user->photo = $path;
-    }
-
-    $user->name        = $request->name;
-    $user->email       = $request->email;
-    $user->phone       = $request->phone;
-    $user->address     = $request->address;
-    $user->baby_name   = $request->baby_name;
-    $user->gender      = $request->gender;
-    $user->baby_age    = $request->baby_age;
-    $user->baby_weight = $request->baby_weight;
-    $user->baby_height = $request->baby_height;
-
-    $user->save();
-
-    return redirect()->route('profile.edit')->with('success', 'Perubahan profil berhasil disimpan!');
-})->name('profile.update')->middleware('auth');
+    // Data Bayi
+    Route::post('/bayi', [BabyController::class, 'store'])->name('bayi.store');
+    Route::put('/bayi/{baby}', [BabyController::class, 'update'])->name('bayi.update');
+    Route::post('/bayi/{baby}/ingatkan-nanti', [BabyController::class, 'ingatkanNanti'])->name('bayi.snooze');
+    Route::delete('/bayi/{baby}', [BabyController::class, 'destroy'])->name('bayi.destroy');
+});
 
 
 /*
@@ -250,7 +260,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
             'index'
         ])->name('bazar');
 
-        // Analisis Forecast
+        // Analisis Forecast & Prediksi Stok
         Route::get('/forecast', [
             ForecastController::class,
             'index'
@@ -258,19 +268,5 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
 
     });
 
-/*
-|--------------------------------------------------------------------------
-| 7. PREDIKSI PENJUALAN & STOK (Anggota 3)
-|--------------------------------------------------------------------------
-| Tempel di PALING BAWAH routes/web.php, SETELAH blok keuangan.
-| Dashboard Penjualan dan Analisis Bazar sekarang ada di halaman Beranda
-| (komponen <x-bi.beranda-analytics />), jadi tidak butuh route sendiri.
-| Jika sebelumnya sudah menempel blok "admin/analisis" yang lama, GANTI blok itu dengan ini.
-*/
-
-Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])
-    ->prefix('admin/analisis')
-    ->name('admin.bi.')
-    ->group(function () {
-        Route::get('/forecast', [\App\Http\Controllers\Admin\ForecastController::class, 'index'])->name('forecast');
-    });
+// Webhook Midtrans (tanpa login dan CSRF, diamankan dengan signature_key)
+Route::post('/midtrans/notifikasi', \App\Http\Controllers\MidtransNotificationController::class)->name('midtrans.notifikasi');

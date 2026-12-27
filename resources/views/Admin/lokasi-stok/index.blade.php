@@ -30,32 +30,36 @@
         <form action="{{ route('admin.lokasi.updateStock') }}" method="POST" class="mt-5">
             @csrf
             <input type="hidden" name="location_id" value="{{ $selectedLocation->id }}">
-            @php $stocks = $selectedLocation->stocks->pluck('quantity', 'product_id')->toArray(); @endphp
+            @php $stocks = $selectedLocation->stocks->pluck('quantity', 'product_variant_id')->toArray(); @endphp
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-surface-container-low text-outline border-b border-surface-container">
-                            <th class="py-3 px-4">Produk</th>
-                            <th class="py-3 px-4">Kategori &amp; Varian</th>
+                            <th class="py-3 px-4">Produk &amp; Varian</th>
+                            <th class="py-3 px-4">Kategori</th>
                             <th class="py-3 px-4 text-right">Minimum</th>
                             <th class="py-3 px-4 text-right">Jumlah Stok (pcs)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-surface-container-low">
-                        @foreach($allProducts as $product)
+                        @forelse($allVariants as $variant)
                             <tr>
                                 <td class="py-3 px-4">
-                                    <div class="font-bold text-on-surface">{{ $product->name }}</div>
-                                    <div class="text-[11px] text-outline">{{ $product->sku }}</div>
+                                    <div class="font-bold text-on-surface">{{ $variant->nama_lengkap }}</div>
+                                    <div class="text-[11px] text-outline">{{ $variant->sku ?? '-' }}</div>
                                 </td>
-                                <td class="py-3 px-4">{{ $product->category }} · {{ $product->variants ?: '-' }}</td>
-                                <td class="py-3 px-4 text-right">{{ $product->min_stock }} pcs</td>
+                                <td class="py-3 px-4">{{ $variant->product->category ?? 'Pakaian' }}</td>
+                                <td class="py-3 px-4 text-right">{{ $variant->product->min_stock ?? 5 }} pcs</td>
                                 <td class="py-3 px-4 text-right">
-                                    <input type="number" name="stocks[{{ $product->id }}]" value="{{ $stocks[$product->id] ?? 0 }}" min="0"
+                                    <input type="number" name="stocks[{{ $variant->id }}]" value="{{ $stocks[$variant->id] ?? 0 }}" min="0"
                                         class="w-24 h-9 px-3 text-xs bg-surface-container-low rounded-lg border border-surface-container text-right font-bold">
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-6 text-center text-outline italic">Belum ada varian produk di sistem</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

@@ -2,7 +2,7 @@
 
 @section('title', 'Penerimaan Barang Masuk')
 @section('page-title', 'Penerimaan Barang & Peringatan Stok Habis')
-@section('page-subtitle', 'Sesuai Diagram Alir 4: Pilih catatan pesanan yang barangnya tiba, konfirmasi jumlah fisik yang diterima, dan tambah stok')
+@section('page-subtitle', 'Pilih pesanan yang barangnya sudah tiba')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
@@ -10,7 +10,7 @@
     <!-- ACTION HEADER -->
     <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs space-y-1">
         <h3 class="text-sm font-bold text-on-surface">Pilih Catatan Pesanan ke Pemasok (Penerimaan Barang)</h3>
-        <p class="text-xs text-on-surface-variant">Sesuai Diagram Alir 4: Pilih pesanan yang kirimannya telah sampai di toko atau gudang untuk diproses penerimaan fisiknya</p>
+        <p class="text-xs text-on-surface-variant">Pesanan yang kirimannya sudah sampai</p>
     </div>
 
     <!-- TABEL DAFTAR PESANAN UNTUK PENERIMAAN (Diagram 4) -->
@@ -21,7 +21,7 @@
                     <tr class="bg-surface-container-low/60 text-outline font-semibold border-b border-surface-container">
                         <th class="py-3.5 px-4">No. PO</th>
                         <th class="py-3.5 px-4">Pemasok</th>
-                        <th class="py-3.5 px-4">Tujuan Gudang/Toko</th>
+                        <th class="py-3.5 px-4">Tujuan Stok</th>
                         <th class="py-3.5 px-4">Tanggal Pesan</th>
                         <th class="py-3.5 px-4">Rincian Barang</th>
                         <th class="py-3.5 px-4 text-center">Status Barang</th>
@@ -37,7 +37,7 @@
                         </td>
                         <td class="py-3.5 px-4 text-on-surface-variant">
                             <span class="px-2 py-0.5 rounded bg-surface-container text-on-surface text-[10px] font-medium">
-                                {{ $order->targetLocation->name ?? 'Gudang Pusat' }}
+                                {{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-on-surface-variant">{{ date('d M Y', strtotime($order->order_date)) }}</td>

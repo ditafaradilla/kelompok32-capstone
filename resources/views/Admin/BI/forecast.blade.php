@@ -1,5 +1,5 @@
 
-@extends('Admin.keuangan.layout')
+@extends('Admin.Keuangan.layout')
 @section('title', 'Prediksi Penjualan & Stok')
 
 @section('content')
@@ -15,10 +15,7 @@
     <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
         <h1 class="text-headline-md">Prediksi Penjualan &amp; Stok</h1>
         <p class="text-on-surface-variant">
-            Halaman ini memperkirakan total penjualan toko beberapa minggu ke depan
-            dan stok yang perlu disiapkan untuk bazar berikutnya. Semua berdasarkan
-            riwayat penjualan yang sudah dicatat. Hasilnya merupakan <b>perkiraan</b>,
-            bukan angka pasti.
+            Perkiraan penjualan dan stok bazar dari riwayat penjualan. Angkanya <b>perkiraan</b>, bukan kepastian.
         </p>
     </div>
 
@@ -26,7 +23,7 @@
     <form method="GET" action="{{ route('admin.bi.forecast') }}"
         class="flex flex-wrap items-end gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
 
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">
+        <label class="flex flex-col gap-1 text-label-sm text-outline">
             Penjualan bazar
             <select name="bazar_ikut" class="{{ $field }}">
                 <option value="1" @selected($includeBazaar)>
@@ -111,7 +108,7 @@
             <b>{{ $history['count'] }} minggu</b>.
 
             Prediksi tidak ditampilkan supaya tidak menyesatkan.
-            Teruslah mencatat penjualan di Pembukuan.
+            Catat penjualan di Pembukuan.
         </div>
     @else
         @php
@@ -136,7 +133,7 @@
                 @endphp
 
                 <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
-                    <div class="text-label-sm uppercase text-outline">
+                    <div class="text-label-sm text-outline">
                         {{ $h }} minggu ke depan
                     </div>
 
@@ -335,7 +332,7 @@
 
         <input type="hidden" name="bazar_ikut" value="{{ $includeBazaar ? '1' : '0' }}">
 
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">
+        <label class="flex flex-col gap-1 text-label-sm text-outline">
             Lokasi bazar berikutnya
 
             <select name="lokasi" class="{{ $field }}">
@@ -351,7 +348,7 @@
             </select>
         </label>
 
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">
+        <label class="flex flex-col gap-1 text-label-sm text-outline">
             Lama bazar (hari)
 
             <input type="number" name="hari" min="1" max="14"
@@ -390,7 +387,7 @@
 
             {{-- PERKIRAAN PENJUALAN --}}
             <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-                <div class="text-label-sm uppercase text-outline">
+                <div class="text-label-sm text-outline">
                     Perkiraan penjualan
                 </div>
 
@@ -405,7 +402,7 @@
 
             {{-- TARGET PENJUALAN --}}
             <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-                <div class="text-label-sm uppercase text-outline">
+                <div class="text-label-sm text-outline">
                     Target penjualan termasuk cadangan
                 </div>
 
@@ -420,7 +417,7 @@
 
             {{-- ESTIMASI JUMLAH BARANG --}}
             <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-                <div class="text-label-sm uppercase text-outline">
+                <div class="text-label-sm text-outline">
                     Estimasi total barang yang perlu disiapkan
                 </div>
 
@@ -496,7 +493,7 @@
         </div>
 
         <table class="w-full text-body-md">
-            <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+            <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                 <tr>
                     <th class="px-4 py-3">Bazar</th>
                     <th class="px-4 py-3">Lokasi</th>
@@ -572,7 +569,7 @@
                     {
                         label: 'Penjualan sebenarnya',
                         data: @json($chart['history']),
-                        borderColor: '#216586',
+                        borderColor: '#23456f',
                         backgroundColor: 'rgba(106,166,202,0.2)',
                         fill: true,
                         tension: 0.25,

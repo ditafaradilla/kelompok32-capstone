@@ -1,4 +1,4 @@
-@extends('Admin.keuangan.layout')
+@extends('Admin.Keuangan.layout')
 @section('title', 'Pembukuan')
 
 @section('content')
@@ -23,28 +23,28 @@
 
     {{-- Filter --}}
     <form method="GET" action="{{ route('admin.keuangan.index') }}"
-          class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Dari
+          class="grid grid-cols-1 md:grid-cols-3 2xl:grid-cols-6 gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Dari
             <input type="date" name="from" value="{{ $from }}" class="{{ $field }}">
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Sampai
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Sampai
             <input type="date" name="to" value="{{ $to }}" class="{{ $field }}">
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Jenis
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Jenis
             <select name="type" class="{{ $field }}">
                 <option value="">Semua</option>
                 <option value="income" @selected(request('type') === 'income')>Pemasukan</option>
                 <option value="expense" @selected(request('type') === 'expense')>Pengeluaran</option>
             </select>
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Status
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Status
             <select name="status" class="{{ $field }}">
                 <option value="">Semua</option>
                 <option value="lunas" @selected(request('status') === 'lunas')>Lunas</option>
                 <option value="belum_lunas" @selected(request('status') === 'belum_lunas')>Belum lunas</option>
             </select>
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Kategori
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Kategori
             <select name="category" class="{{ $field }}">
                 <option value="">Semua</option>
                 @foreach ($allCategories as $c)
@@ -52,10 +52,10 @@
                 @endforeach
             </select>
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Cari
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Cari
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Keterangan / nota / bazar" class="{{ $field }}">
         </label>
-        <div class="md:col-span-3 lg:col-span-6 flex gap-2">
+        <div class="md:col-span-3 2xl:col-span-6 flex gap-2">
             <button class="px-5 h-10 rounded-full bg-primary text-on-primary text-label-md hover:opacity-90">Terapkan</button>
             <a href="{{ route('admin.keuangan.index') }}" class="px-5 h-10 inline-flex items-center rounded-full bg-surface-container text-on-surface text-label-md">Reset</a>
         </div>
@@ -86,10 +86,10 @@
                 <input type="radio" name="scope" value="period"> Pilih periode sendiri
             </label>
             <div class="flex flex-wrap items-end gap-3 pl-6">
-                <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Dari
+                <label class="flex flex-col gap-1 text-label-sm text-outline">Dari
                     <input type="date" name="export_from" value="{{ $from }}" class="{{ $field }}">
                 </label>
-                <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Sampai
+                <label class="flex flex-col gap-1 text-label-sm text-outline">Sampai
                     <input type="date" name="export_to" value="{{ $to }}" class="{{ $field }}">
                 </label>
             </div>
@@ -122,20 +122,20 @@
     {{-- Ringkasan --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Pemasukan (lunas)</div>
+            <div class="text-label-sm text-outline">Pemasukan (lunas)</div>
             <div class="text-headline-sm text-secondary mt-1">{{ $rp($summary['income']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Pengeluaran (lunas)</div>
+            <div class="text-label-sm text-outline">Pengeluaran (lunas)</div>
             <div class="text-headline-sm text-error mt-1">{{ $rp($summary['expense']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Laba</div>
+            <div class="text-label-sm text-outline">Laba</div>
             <div class="text-headline-sm mt-1 {{ $summary['profit'] >= 0 ? 'text-secondary' : 'text-error' }}">{{ $rp($summary['profit']) }}</div>
             <div class="text-label-sm text-outline mt-1">Pemasukan &minus; Pengeluaran{{ $summary['profit'] < 0 ? ' (rugi)' : '' }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Belum lunas</div>
+            <div class="text-label-sm text-outline">Belum lunas</div>
             <div class="text-body-md mt-1">Piutang: <strong>{{ $rp($summary['receivable']) }}</strong></div>
             <div class="text-body-md">Utang: <strong>{{ $rp($summary['payable']) }}</strong></div>
         </div>
@@ -144,7 +144,7 @@
     {{-- Riwayat --}}
     <div class="bg-surface-container-lowest rounded-xl border border-surface-container overflow-x-auto">
         <table class="w-full text-body-md">
-            <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+            <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                 <tr>
                     <th class="px-4 py-3">Tanggal</th>
                     <th class="px-4 py-3">Kategori</th>

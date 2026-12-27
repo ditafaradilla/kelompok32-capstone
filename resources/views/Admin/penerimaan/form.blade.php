@@ -2,7 +2,7 @@
 
 @section('title', 'Form Penerimaan Barang ' . $order->po_number)
 @section('page-title', 'Penerimaan Barang Datang: ' . $order->po_number)
-@section('page-subtitle', 'Sesuai Diagram Alir 4: Detail pesanan dan form penerimaan barang di bawahnya, penambahan stok otomatis, dan deteksi peringatan stok minimum')
+@section('page-subtitle', 'Cocokkan barang yang datang, lalu tambahkan ke stok')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -18,7 +18,7 @@
     <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs p-6 space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-surface-container">
             <div class="space-y-0.5">
-                <span class="text-[11px] text-outline font-semibold uppercase">Detail Catatan Pesanan ke Pemasok</span>
+                <span class="text-[11px] text-outline font-semibold">Detail Catatan Pesanan ke Pemasok</span>
                 <h3 class="text-lg font-bold text-primary font-mono">{{ $order->po_number }}</h3>
             </div>
             <div>
@@ -38,21 +38,20 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container space-y-1">
-                <div class="text-[10px] uppercase font-bold text-outline">Pemasok (Supplier):</div>
+                <div class="text-[10px] font-bold text-outline">Pemasok (Supplier):</div>
                 <div class="font-bold text-on-surface">{{ $order->supplier->name }}</div>
                 <div class="text-on-surface-variant">{{ $order->supplier->contact_person }} ({{ $order->supplier->phone }})</div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container space-y-1">
-                <div class="text-[10px] uppercase font-bold text-outline">Tanggal Pemesanan:</div>
+                <div class="text-[10px] font-bold text-outline">Tanggal Pemesanan:</div>
                 <div class="font-bold text-on-surface">{{ date('d F Y', strtotime($order->order_date)) }}</div>
                 <div class="text-on-surface-variant">Total Biaya: Rp {{ number_format($order->total_amount, 0, ',', '.') }}</div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container space-y-1">
-                <div class="text-[10px] uppercase font-bold text-outline">Tujuan Alokasi Stok Masuk:</div>
-                <div class="font-bold text-on-surface">{{ $order->targetLocation->name ?? 'Gudang Pusat' }}</div>
-                <div class="text-on-surface-variant">Tipe: {{ ucfirst($order->targetLocation->type ?? 'Gudang') }}</div>
+                <div class="text-[10px] font-bold text-outline">Tujuan Alokasi Stok Masuk:</div>
+                <div class="font-bold text-on-surface">{{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}</div>
             </div>
         </div>
     </div>
@@ -64,7 +63,7 @@
                 <span class="material-symbols-outlined text-primary text-xl">inventory</span>
                 <span>Form Penerimaan Barang Masuk</span>
             </h3>
-            <p class="text-xs text-on-surface-variant">Sesuai Diagram 4: Periksa barang yang datang dari pemasok, isi jumlah barang yang diterima secara fisik, lalu tekan "Simpan"</p>
+            <p class="text-xs text-on-surface-variant">Hitung barang yang datang, isi jumlahnya, lalu tekan Simpan</p>
         </div>
 
         <form action="{{ route('admin.penerimaan.store', $order->id) }}" method="POST" class="space-y-6">
@@ -95,8 +94,8 @@
                         @endphp
                         <tr class="hover:bg-surface-container-low/30 transition-colors">
                             <td class="py-3 px-4">
-                                <div class="font-bold text-on-surface">{{ $item->product->name }}</div>
-                                <div class="text-[11px] text-outline">SKU: {{ $item->product->sku }} • Varian: {{ $item->product->variants ?? '-' }}</div>
+                                <div class="font-bold text-on-surface">{{ $item->variant ? $item->variant->nama_lengkap : ($item->product->name ?? 'Produk') }}</div>
+                                <div class="text-[11px] text-outline">SKU: {{ $item->variant->sku ?? $item->product->sku ?? '-' }}</div>
                             </td>
                             <td class="py-3 px-4 text-center font-bold text-on-surface">{{ $item->quantity_ordered }} pcs</td>
                             <td class="py-3 px-4 text-center">
@@ -123,8 +122,8 @@
             <div class="p-4 rounded-xl bg-secondary-container/30 border border-secondary/40 text-xs text-on-secondary-container flex items-start gap-2.5">
                 <span class="material-symbols-outlined text-secondary text-lg shrink-0">info</span>
                 <div>
-                    <span class="font-bold">Otomatisasi Sistem (Diagram 4):</span>
-                    Saat Anda menekan <strong>Simpan Penerimaan Barang</strong>, stok produk akan <strong>otomatis bertambah</strong> pada lokasi <strong>{{ $order->targetLocation->name ?? 'Gudang Pusat' }}</strong> dan sistem akan mengecek apakah stok telah melewati batas minimum.
+                    <span class="font-bold">Setelah disimpan:</span>
+                    Saat Anda menekan <strong>Simpan Penerimaan Barang</strong>, stok produk akan <strong>otomatis bertambah</strong> pada lokasi <strong>{{ $order->targetLocation->name ?? 'Stok Usaha Pakaian Bayi' }}</strong> dan sistem akan mengecek apakah stok telah melewati batas minimum.
                 </div>
             </div>
 

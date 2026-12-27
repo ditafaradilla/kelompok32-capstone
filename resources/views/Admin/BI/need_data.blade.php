@@ -7,7 +7,7 @@
     @if (! empty($error))
         <p class="mt-2 text-on-error-container bg-error-container rounded-lg px-3 py-2 text-label-md">{{ $error }}</p>
     @else
-        <p class="mt-2 text-on-surface-variant">Bagian ini belum aktif karena membutuhkan data pesanan, item pesanan, dan produk dari anggota lain. Data tidak diisi dengan angka karangan.</p>
+        <p class="mt-2 text-on-surface-variant">Bagian ini tampil setelah data pesanan dan produk tersedia</p>
     @endif
 
     <div class="mt-3 text-body-md">
@@ -20,7 +20,7 @@
         </ul>
         <div class="font-semibold mt-3">Cara mengaktifkan:</div>
         <ol class="list-decimal pl-5 text-on-surface-variant">
-            <li>Sesuaikan nama tabel dan kolom di <code>config/bi.php</code> dengan migration kelompok.</li>
+            <li>Sesuaikan nama tabel dan kolom di <code>config/bi.php</code> dengan struktur database.</li>
             <li>Tambahkan <code>BI_PRODUCT_SALES=true</code> di file <code>.env</code>.</li>
             <li>Jalankan <code>php artisan config:clear</code>, lalu muat ulang halaman ini.</li>
         </ol>

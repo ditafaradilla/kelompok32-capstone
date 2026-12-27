@@ -1,14 +1,14 @@
 {{-- Form pilih periode + tombol periode cepat. Variabel: $action, $from, $to, $presets, (opsional) $group, $periodError --}}
 @php $field = 'h-10 px-3 rounded-xl bg-surface-container-low text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/40'; @endphp
 <form method="GET" action="{{ $action }}" class="flex flex-wrap items-end gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
-    <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Dari
+    <label class="flex flex-col gap-1 text-label-sm text-outline">Dari
         <input type="date" name="from" value="{{ $from }}" class="{{ $field }}">
     </label>
-    <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Sampai
+    <label class="flex flex-col gap-1 text-label-sm text-outline">Sampai
         <input type="date" name="to" value="{{ $to }}" class="{{ $field }}">
     </label>
     @isset($group)
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Rincian grafik
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Rincian grafik
             <select name="group" class="{{ $field }}">
                 <option value="harian" @selected($group === 'harian')>Per hari</option>
                 <option value="mingguan" @selected($group === 'mingguan')>Per minggu</option>

@@ -1,4 +1,4 @@
-@extends('Admin.keuangan.layout')
+@extends('Admin.Keuangan.layout')
 @section('title', $transaction->exists ? 'Ubah Transaksi' : 'Catat Transaksi')
 
 @section('content')

@@ -38,7 +38,7 @@ class TransactionController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('Admin.keuangan.index', [
+        return view('Admin.Keuangan.index', [
             'transactions'  => $transactions,
             'summary'       => $summary,
             'from'          => $from,
@@ -155,7 +155,7 @@ class TransactionController extends Controller
             'payment_status'   => Transaction::STATUS_PAID,
         ]);
 
-        return view('Admin.keuangan.form', $this->formData($transaction));
+        return view('Admin.Keuangan.form', $this->formData($transaction));
     }
 
     public function store(Request $request)
@@ -171,7 +171,7 @@ class TransactionController extends Controller
 
     public function edit(Transaction $transaction)
     {
-        return view('Admin.keuangan.form', $this->formData($transaction));
+        return view('Admin.Keuangan.form', $this->formData($transaction));
     }
 
     public function update(Request $request, Transaction $transaction)

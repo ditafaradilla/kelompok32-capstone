@@ -49,7 +49,7 @@
         <div class="p-5 border-b border-surface-container flex items-center justify-between">
             <div class="space-y-0.5">
                 <h3 class="text-sm font-bold text-on-surface">Daftar Produk &amp; Stok Usaha</h3>
-                <p class="text-xs text-on-surface-variant">Usaha tidak memiliki toko fisik tetap atau gudang; stok dipakai untuk semua event/pasar</p>
+                <p class="text-xs text-on-surface-variant">Satu stok usaha yang dipakai untuk semua event/pasar</p>
             </div>
             <span class="text-xs text-outline">Total: <strong>{{ $products->total() }}</strong> Produk</span>
         </div>
@@ -58,21 +58,21 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-surface-container-low/60 text-outline font-semibold border-b border-surface-container">
-                        <th class="py-3.5 px-4">Produk</th>
-                        <th class="py-3.5 px-4">Kategori & Varian</th>
-                        <th class="py-3.5 px-4">Harga Jual</th>
+                        <th class="py-3 px-3">Produk</th>
+                        <th class="py-3 px-3">Kategori</th>
+                        <th class="py-3 px-3">Harga Jual</th>
                         <!-- Kolom Pemisahan Stok per Lokasi (Fitur 8 & 9) -->
-                        <th class="py-3.5 px-4">Rincian Stok Usaha</th>
-                        <th class="py-3.5 px-4 text-center">Total Stok</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                        <th class="py-3 px-3">Rincian Stok Usaha</th>
+                        <th class="py-3 px-3 text-center">Total Stok</th>
+                        <th class="py-3 px-3 text-center">Status</th>
+                        <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-container-low">
                     @forelse($products as $product)
                     <tr class="hover:bg-surface-container-low/40 transition-colors">
                         <!-- Info Produk -->
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden shrink-0 border border-surface-container">
                                     @if($product->photo)
@@ -89,31 +89,44 @@
                         </td>
 
                         <!-- Kategori & Varian -->
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-3">
                             <div class="space-y-1">
                                 <span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface text-[10px] font-semibold">{{ $product->category }}</span>
-                                <div class="text-[11px] text-on-surface-variant">
-                                    {{ $product->variants ?? ($product->size . ' ' . $product->color) ?: '-' }}
+                                <div class="text-[11px] text-on-surface-variant mt-1">
+                                    {{ $product->variants->count() }} varian{{ $product->variants->isNotEmpty() ? ': ' . $product->variants->pluck('ukuran')->filter()->unique()->implode(', ') : '' }}
                                 </div>
                             </div>
                         </td>
 
                         <!-- Harga -->
-                        <td class="py-3.5 px-4">
-                            <div class="font-bold text-on-surface">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
-                            <div class="text-[10px] text-outline">Modal: Rp {{ number_format($product->cost_price, 0, ',', '.') }}</div>
+                        <td class="py-3 px-3">
+                            <div class="font-bold text-on-surface">{{ rupiah($product->price) }}</div>
+                            <div class="text-[10px] text-outline">Modal: {{ rupiah($product->cost_price) }}</div>
                         </td>
 
                         <!-- Pemisahan Stok Toko vs Gudang (Fitur 8) -->
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-3">
                             <div class="flex flex-col gap-1 max-w-xs">
-                                @forelse($product->stocks as $stock)
-                                    <div class="flex items-center justify-between text-[11px] px-2 py-0.5 rounded bg-surface-container-low">
+                                @php
+                                    $stocksByLoc = [];
+                                    foreach($product->variants as $v) {
+                                        foreach($v->stocks as $s) {
+                                            $locName = $s->location->name ?? 'Lokasi';
+                                            $locType = $s->location->type ?? 'toko';
+                                            if (!isset($stocksByLoc[$locName])) {
+                                                $stocksByLoc[$locName] = ['type' => $locType, 'qty' => 0];
+                                            }
+                                            $stocksByLoc[$locName]['qty'] += $s->quantity;
+                                        }
+                                    }
+                                @endphp
+                                @forelse($stocksByLoc as $locName => $info)
+                                    <div title="{{ $locName }}" class="flex items-center justify-between gap-3 whitespace-nowrap text-[11px] px-2 py-0.5 rounded bg-surface-container-low">
                                         <span class="text-on-surface-variant flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-xs text-outline">{{ $stock->location->type === 'toko' ? 'storefront' : 'warehouse' }}</span>
-                                            {{ $stock->location->name ?? 'Lokasi' }}:
+                                            <span class="material-symbols-outlined text-xs text-outline">{{ $info['type'] === 'toko' ? 'storefront' : 'warehouse' }}</span>
+                                            {{ $info['type'] === 'toko' ? 'Toko' : 'Gudang' }}
                                         </span>
-                                        <span class="font-bold text-on-surface">{{ $stock->quantity }} pcs</span>
+                                        <span class="font-bold text-on-surface">{{ $info['qty'] }} pcs</span>
                                     </div>
                                 @empty
                                     <span class="text-[11px] text-outline italic">Belum ada alokasi stok</span>
@@ -122,15 +135,15 @@
                         </td>
 
                         <!-- Total Stok -->
-                        <td class="py-3.5 px-4 text-center">
-                            <span class="text-sm font-extrabold {{ $product->is_out_of_stock ? 'text-red-600' : ($product->is_low_stock ? 'text-amber-600' : 'text-on-surface') }}">
+                        <td class="py-3 px-3 text-center">
+                            <span class="text-sm font-bold {{ $product->is_out_of_stock ? 'text-red-600' : ($product->is_low_stock ? 'text-amber-600' : 'text-on-surface') }}">
                                 {{ $product->total_stock }}
                             </span>
                             <div class="text-[10px] text-outline">Min: {{ $product->min_stock }}</div>
                         </td>
 
                         <!-- Status Badge (Fitur 11 Peringatan Stok) -->
-                        <td class="py-3.5 px-4 text-center">
+                        <td class="py-3 px-3 text-center">
                             @php
                                 $lowByRule = $product->total_stock > 0
                                     && ($product->total_stock <= $product->min_stock
@@ -146,7 +159,7 @@
                         </td>
 
                         <!-- Aksi (Edit & Hapus dengan Konfirmasi Sesuai Diagram 1) -->
-                        <td class="py-3.5 px-4 text-right">
+                        <td class="py-3 px-3 text-right">
                             <div class="flex items-center justify-end gap-1.5">
                                 <a href="{{ route('admin.produk.edit', $product->id) }}" class="w-8 h-8 rounded-lg bg-surface-container text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-all shadow-xs" title="Edit Produk">
                                     <span class="material-symbols-outlined text-[16px]">edit</span>

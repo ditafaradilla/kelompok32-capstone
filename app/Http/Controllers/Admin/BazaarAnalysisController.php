@@ -25,7 +25,7 @@ class BazaarAnalysisController extends BiController
             );
         }
 
-        return view('Admin.bi.bazar', [
+        return view('Admin.BI.bazar', [
             'from'         => $from,
             'to'           => $to,
             'events'       => $events,

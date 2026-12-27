@@ -7,7 +7,7 @@
     $periodLabel = \Carbon\Carbon::parse($from)->format('d/m/Y') . ' - ' . \Carbon\Carbon::parse($to)->format('d/m/Y');
 
     $channelColors = [
-    'Penjualan Online' => '#216586',  // Biru tua
+    'Penjualan Online' => '#23456f',  // Biru tua
     'Penjualan Bazar' => '#609BC5',   // Biru sedang
     'Penjualan Offline' => '#A5CBE3', // Biru muda
     ];
@@ -20,12 +20,12 @@
         <p class="text-on-surface-variant">Angka diambil dari catatan Pembukuan (penjualan yang sudah lunas) untuk periode <b>{{ $periodLabel }}</b>.</p>
     </div>
 
-    @include('Admin.bi._period', ['action' => route('admin.dashboard'), 'from' => $from, 'to' => $to, 'group' => $group, 'presets' => $presets, 'periodError' => $periodError])
+    @include('Admin.BI._period', ['action' => route('admin.dashboard'), 'from' => $from, 'to' => $to, 'group' => $group, 'presets' => $presets, 'periodError' => $periodError])
 
     {{-- Angka utama --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Total penjualan</div>
+            <div class="text-label-sm text-outline">Total penjualan</div>
             <div class="text-headline-sm text-primary mt-1">{{ $rp($kpi['total']) }}</div>
             <div class="text-label-sm mt-1 {{ ($kpi['growth'] ?? 0) >= 0 ? 'text-secondary' : 'text-error' }}">
                 @if ($kpi['growth'] === null)
@@ -37,18 +37,18 @@
         </div>
 
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">{{ $orderCount !== null ? 'Jumlah pesanan' : 'Jumlah transaksi penjualan' }}</div>
+            <div class="text-label-sm text-outline">{{ $orderCount !== null ? 'Jumlah pesanan' : 'Jumlah transaksi penjualan' }}</div>
             <div class="text-headline-sm mt-1">{{ number_format($orderCount ?? $kpi['count'], 0, ',', '.') }}</div>
             <div class="text-label-sm text-outline mt-1">{{ $orderCount !== null ? 'Dari data pesanan' : 'Dari catatan Pembukuan' }}</div>
         </div>
 
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Rata-rata per transaksi</div>
+            <div class="text-label-sm text-outline">Rata-rata per transaksi</div>
             <div class="text-headline-sm mt-1">{{ $rp($kpi['average']) }}</div>
         </div>
 
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Penjualan terbanyak dari</div>
+            <div class="text-label-sm text-outline">Penjualan terbanyak dari</div>
             @if ($kpi['total'] > 0)
                 <div class="text-title-md mt-1">{{ array_search(max($channel), $channel) }}</div>
                 <div class="text-label-sm text-outline mt-1">{{ round(max($channel) / $kpi['total'] * 100) }}% dari total penjualan</div>
@@ -109,7 +109,7 @@
                     @endif
                 </div>
             @else
-                @include('Admin.bi._need-data', ['title' => 'Produk terlaris', 'error' => $productError])
+                @include('Admin.BI._need-data', ['title' => 'Produk terlaris', 'error' => $productError])
             @endif
         </div>
     </div>
@@ -133,7 +133,7 @@
             @endif
 
             <table class="w-full text-body-md">
-                <thead class="bg-surface-container-low text-label-sm uppercase text-outline">
+                <thead class="bg-surface-container-low text-label-sm text-outline">
                     <tr>
                         <th class="px-4 py-3 text-center">Bazar</th>
                         <th class="px-4 py-3 text-center">Tanggal</th>
@@ -199,7 +199,7 @@
                         datasets: [{
                             label: 'Penjualan',
                             data: @json($trend['values']),
-                            borderColor: '#216586',
+                            borderColor: '#23456f',
                             backgroundColor: 'rgba(106,166,202,0.25)',
                             fill: true,
                             tension: 0.3,
