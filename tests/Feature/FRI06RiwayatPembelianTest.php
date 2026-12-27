@@ -22,7 +22,7 @@ class FRI06RiwayatPembelianTest extends TestCase
     {
         $location = Location::create([
             'name' => 'Toko Utama ' . uniqid(),
-            'code' => 'TKO-' . rand(100, 999),
+            'code' => 'TKO-' . uniqid(),
             'type' => 'toko',
         ]);
 
