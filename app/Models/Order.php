@@ -340,7 +340,14 @@ class Order extends Model
                 'amount'           => $order->total_harga,
                 'payment_status'   => Transaction::STATUS_PAID,
                 'payment_method'   => $payment->metode_pembayaran === Payment::METODE_QRIS ? 'QRIS' : 'Transfer Bank',
-                'description'      => "Penjualan online pesanan #{$order->nomor_pesanan} ({$order->nama_penerima})",
+                'description'      => "Penjualan online pesanan #{$order->nomor_pesanan} ({$order->nama_penerima})\n"
+                    . $order->items->map(fn ($item) => sprintf(
+                        '- %d x %s @Rp%s = Rp%s',
+                        $item->jumlah,
+                        $item->nama_produk,
+                        number_format($item->harga_satuan, 0, ',', '.'),
+                        number_format($item->jumlah * $item->harga_satuan, 0, ',', '.')
+                    ))->implode("\n"),
                 'created_by'       => $userId,
             ]);
         });

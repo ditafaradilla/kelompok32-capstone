@@ -16,7 +16,9 @@ class LocationStockController extends Controller
      */
     public function index(Request $request)
     {
-        $locations = Location::with(['stocks.variant.product'])->get();
+        $locations = Location::where('type', 'toko')
+                             ->with(['stocks.variant.product'])
+                             ->get();
 
         // Lokasi yang sedang dipilih untuk "Kelola Stok"
         $selectedLocationId = $request->get('location_id', $locations->first()->id ?? null);

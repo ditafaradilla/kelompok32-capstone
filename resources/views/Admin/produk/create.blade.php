@@ -2,7 +2,7 @@
 
 @section('title', 'Tambah Produk Baru')
 @section('page-title', 'Tambah Produk Baru & Varian Stok')
-@section('page-subtitle', 'Isi data pakaian bayi, varian ukuran/warna, harga, dan alokasikan stok awal ke toko/gudang')
+@section('page-subtitle', 'Isi data pakaian bayi, varian ukuran/warna, harga, dan stok awal usaha')
 
 @section('content')
 <div class="max-w-5xl mx-auto">
@@ -96,8 +96,8 @@
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-secondary text-xl">palette</span>
                     <div>
-                        <h3 class="text-sm font-bold text-on-surface">2. Daftar Varian & Stok per Lokasi</h3>
-                        <p class="text-[11px] text-on-surface-variant">Tambahkan ukuran, warna, dan alokasikan stok awal untuk masing-masing varian ke toko fisik / gudang</p>
+                        <h3 class="text-sm font-bold text-on-surface">2. Daftar Varian & Stok</h3>
+                        <p class="text-[11px] text-on-surface-variant">Tambahkan ukuran, warna, dan isi stok awal untuk masing-masing varian</p>
                     </div>
                 </div>
                 <button type="button" onclick="addVariantRow()" class="px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container text-xs font-semibold hover:opacity-90 flex items-center gap-1 cursor-pointer">
@@ -143,7 +143,7 @@
 
                     <!-- Stok per Lokasi untuk varian ini -->
                     <div class="pt-2">
-                        <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Alokasi Stok di Lokasi Toko & Gudang (pcs):</label>
+                        <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Stok Usaha (pcs):</label>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                             @foreach($locations as $loc)
                                 <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
@@ -228,7 +228,7 @@
             </div>
 
             <div class="pt-2">
-                <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Alokasi Stok di Lokasi Toko & Gudang (pcs):</label>
+                <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Stok Usaha (pcs):</label>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                     @foreach($locations as $loc)
                         <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">

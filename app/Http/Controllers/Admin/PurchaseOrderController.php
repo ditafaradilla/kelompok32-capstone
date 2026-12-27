@@ -10,19 +10,42 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Location;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class PurchaseOrderController extends Controller
 {
     /**
      * Tampilkan Daftar Catatan Pemesanan Barang ke Pemasok (Fitur 10)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $orders = PurchaseOrder::with(['supplier', 'targetLocation', 'items.variant.product', 'items.product'])
-                               ->latest()
-                               ->paginate(10);
+        $month = $request->input('month', now()->format('Y-m'));
+        if (! preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = now()->format('Y-m');
+        }
 
-        return view('Admin.pemesanan.index', compact('orders'));
+        $ordersQuery = PurchaseOrder::with(['supplier', 'targetLocation', 'items.variant.product', 'items.product'])
+            ->latest();
+
+        $ordersQuery->whereYear('order_date', substr($month, 0, 4))
+            ->whereMonth('order_date', substr($month, 5, 2));
+
+        $orders = $ordersQuery->paginate(10)->withQueryString();
+        $currentMonthCount = PurchaseOrder::whereYear('order_date', now()->year)
+            ->whereMonth('order_date', now()->month)
+            ->count();
+        $selectedMonthCount = PurchaseOrder::whereYear('order_date', substr($month, 0, 4))
+            ->whereMonth('order_date', substr($month, 5, 2))
+            ->count();
+        $selectedMonthLabel = Carbon::createFromFormat('Y-m', $month)->locale('id')->translatedFormat('F Y');
+
+        return view('Admin.pemesanan.index', compact(
+            'orders',
+            'month',
+            'currentMonthCount',
+            'selectedMonthCount',
+            'selectedMonthLabel'
+        ));
     }
 
     /**
@@ -32,7 +55,7 @@ class PurchaseOrderController extends Controller
     {
         $suppliers = Supplier::all();
         $variants = ProductVariant::with('product')->get();
-        $locations = Location::all();
+        $locations = Location::where('type', 'toko')->get();
 
         return view('Admin.pemesanan.create', compact('suppliers', 'variants', 'locations'));
     }

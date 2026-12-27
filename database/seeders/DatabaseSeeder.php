@@ -79,31 +79,14 @@ class DatabaseSeeder extends Seeder
             ])->saveQuietly();
         });
 
-        // 3. Data Titik Lokasi: Toko Fisik vs Gudang (Fitur 9)
+        // 3. Titik stok tunggal: usaha tanpa toko fisik tetap maupun gudang.
+        Location::where('type', 'gudang')->delete();
         $tokoUtama = Location::updateOrCreate(
             ['code' => 'TKO-01'],
             [
-                'name' => 'Toko Utama (Etalase)',
+                'name' => 'Stok Usaha Pakaian Bayi',
                 'type' => 'toko',
-                'address' => 'Jl. Boulevard Raya No. 12, Jakarta',
-            ]
-        );
-
-        $gudangPusat = Location::updateOrCreate(
-            ['code' => 'GDG-01'],
-            [
-                'name' => 'Gudang Pusat Sentral',
-                'type' => 'gudang',
-                'address' => 'Kawasan Industri Pergudangan Blok B3, Tangerang',
-            ]
-        );
-
-        $gudangCadangan = Location::updateOrCreate(
-            ['code' => 'GDG-02'],
-            [
-                'name' => 'Gudang Cadangan Timur',
-                'type' => 'gudang',
-                'address' => 'Jl. Logistik Timur No. 45, Bekasi',
+                'address' => 'Tanpa toko fisik tetap; dibawa ke pasar malam/pasar/tempat kosong saat berjualan',
             ]
         );
 
@@ -239,20 +222,11 @@ class DatabaseSeeder extends Seeder
                     $secondVariantSample = $variant;
                 }
 
-                // Alokasikan stok ke Toko dan Gudang
-                if (isset($vData['toko'])) {
-                    ProductStock::updateOrCreate(
-                        ['product_variant_id' => $variant->id, 'location_id' => $tokoUtama->id],
-                        ['quantity' => $vData['toko']]
-                    );
-                }
-
-                if (isset($vData['gudang'])) {
-                    ProductStock::updateOrCreate(
-                        ['product_variant_id' => $variant->id, 'location_id' => $gudangPusat->id],
-                        ['quantity' => $vData['gudang']]
-                    );
-                }
+                // Stok usaha (satu titik)
+                ProductStock::updateOrCreate(
+                    ['product_variant_id' => $variant->id, 'location_id' => $tokoUtama->id],
+                    ['quantity' => ($vData['toko'] ?? 0) + ($vData['gudang'] ?? 0)]
+                );
             }
         }
 
@@ -262,7 +236,7 @@ class DatabaseSeeder extends Seeder
                 ['po_number' => 'PO-202611-001'],
                 [
                     'supplier_id'        => $supplier1->id,
-                    'target_location_id' => $gudangPusat->id,
+                    'target_location_id' => $tokoUtama->id,
                     'order_date'         => now()->subDays(3)->toDateString(),
                     'status'             => 'pending',
                     'notes'              => 'Restock pesanan katun combed dan jumper bayi',

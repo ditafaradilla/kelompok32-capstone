@@ -2,26 +2,16 @@
 
 namespace App\Services;
 
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 
-/**
- * Membaca penjualan per produk dari tabel pesanan milik anggota lain.
- * Nama tabel/kolom diambil dari config/bi.php. Mati bila 'enabled' = false.
- */
 class ProductSalesRepository
 {
     public function enabled(): bool
     {
-        return (bool) config('bi.product_sales.enabled');
+        return (bool) config('bi.product_sales.enabled', true);
     }
 
-    /**
-     * Menjalankan pembacaan data produk dengan aman: bila config/bi.php belum cocok dengan
-     * database, kembalikan pesan (bukan error 500). @return array{0:mixed,1:?string}
-     */
     public static function attempt(callable $fn): array
     {
         try {
@@ -29,76 +19,79 @@ class ProductSalesRepository
         } catch (\Throwable $e) {
             report($e);
 
-            return [null, 'Pengaturan config/bi.php belum sesuai dengan database: ' . $e->getMessage()];
+            return [
+                null,
+                'Gagal membaca detail produk dari Pembukuan: ' . $e->getMessage()
+            ];
         }
-    }
-
-    /** Jumlah pesanan pada periode. */
-    public function orderCount(string $from, string $to): int
-    {
-        $c = config('bi.product_sales');
-
-        $query = DB::table($this->col($c['orders_table']) . ' as o');
-        $this->filterOrders($query, $c, $from, $to);
-
-        return (int) $query->count();
     }
 
     /**
-     * Penjualan per produk pada periode.
-     * @return Collection<int, object{product_id:mixed,name:string,stock:?int,qty:int,revenue:int}>
+     * Menghitung jumlah transaksi penjualan lunas.
+     */
+    public function orderCount(string $from, string $to): int
+    {
+        return DB::table('transactions')
+            ->where('type', 'income')
+            ->where('payment_status', 'lunas')
+            ->whereDate('transaction_date', '>=', $from)
+            ->whereDate('transaction_date', '<=', $to)
+            ->count();
+    }
+
+    /**
+     * Membaca detail produk dari kolom description transaksi.
      */
     public function productSales(string $from, string $to): Collection
     {
-        $c = config('bi.product_sales');
+        $transactions = DB::table('transactions')
+            ->select('description')
+            ->where('type', 'income')
+            ->where('payment_status', 'lunas')
+            ->whereDate('transaction_date', '>=', $from)
+            ->whereDate('transaction_date', '<=', $to)
+            ->get();
 
-        $pk    = 'p.' . $this->col($c['products_pk']);
-        $name  = 'p.' . $this->col($c['product_name']);
-        $stock = $c['product_stock'] ? 'p.' . $this->col($c['product_stock']) : null;
-        $qty   = 'i.' . $this->col($c['item_qty']);
-        $price = 'i.' . $this->col($c['item_price']);
+        $sales = [];
 
-        $query = DB::table($this->col($c['items_table']) . ' as i')
-            ->join($this->col($c['orders_table']) . ' as o', 'o.' . $this->col($c['orders_pk']), '=', 'i.' . $this->col($c['item_order_fk']))
-            ->join($this->col($c['products_table']) . ' as p', $pk, '=', 'i.' . $this->col($c['item_product_fk']));
+        foreach ($transactions as $transaction) {
+            $lines = preg_split('/\r\n|\r|\n/', $transaction->description ?? '');
 
-        $this->filterOrders($query, $c, $from, $to);
+            foreach ($lines as $line) {
+                if (! preg_match(
+                    '/^\s*-\s*(\d+)\s*x\s*(.+?)\s*@Rp([\d.]+)\s*=\s*Rp([\d.]+)\s*$/u',
+                    $line,
+                    $matches
+                )) {
+                    continue;
+                }
 
-        $query->selectRaw(
-            "{$pk} AS product_id, {$name} AS name, " . ($stock ?? 'NULL') . " AS stock, "
-            . "SUM({$qty}) AS qty, SUM({$qty} * {$price}) AS revenue"
-        )->groupBy($pk, $name);
+                $qty = (int) $matches[1];
+                $name = trim($matches[2]);
+                $unitPrice = (int) str_replace('.', '', $matches[3]);
+                $revenue = (int) str_replace('.', '', $matches[4]);
 
-        if ($stock) {
-            $query->groupBy($stock);
+                if ($qty <= 0 || $name === '') {
+                    continue;
+                }
+
+                if (! isset($sales[$name])) {
+                    $sales[$name] = [
+                        'product_id' => null,
+                        'name' => $name,
+                        'stock' => null,
+                        'qty' => 0,
+                        'revenue' => 0,
+                    ];
+                }
+
+                $sales[$name]['qty'] += $qty;
+                $sales[$name]['revenue'] += $revenue;
+            }
         }
 
-        return $query->get()->map(fn ($r) => (object) [
-            'product_id' => $r->product_id,
-            'name'       => $r->name,
-            'stock'      => $r->stock !== null ? (int) $r->stock : null,
-            'qty'        => (int) $r->qty,
-            'revenue'    => (int) round((float) $r->revenue),
-        ]);
-    }
-
-    private function filterOrders(Builder $query, array $c, string $from, string $to): void
-    {
-        $date = 'o.' . $this->col($c['order_date']);
-        $query->whereDate($date, '>=', $from)->whereDate($date, '<=', $to);
-
-        if (! empty($c['paid_statuses'])) {
-            $query->whereIn('o.' . $this->col($c['order_status']), $c['paid_statuses']);
-        }
-    }
-
-    /** Nama tabel/kolom berasal dari config, tetap divalidasi agar aman dipakai di SQL. */
-    private function col(string $name): string
-    {
-        if (! preg_match('/^[A-Za-z0-9_]+$/', $name)) {
-            throw new InvalidArgumentException("Nama tabel/kolom tidak valid di config/bi.php: {$name}");
-        }
-
-        return $name;
+        return collect($sales)
+            ->map(fn ($item) => (object) $item)
+            ->values();
     }
 }

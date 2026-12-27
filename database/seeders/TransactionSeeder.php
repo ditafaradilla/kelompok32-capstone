@@ -79,6 +79,25 @@ class TransactionSeeder extends Seeder
         ];
 
         /*
+         * Katalog produk yang dibeli pelanggan.
+         * Harga dalam rupiah.
+         */
+        $products = [
+            ['name' => 'Kaos Bayi Katun Combed Lembut', 'price' => 45000],
+            ['name' => 'Atasan Bayi Lengan Panjang', 'price' => 55000],
+            ['name' => 'Celana Bayi Katun', 'price' => 40000],
+            ['name' => 'Jumpsuit Bayi Katun', 'price' => 75000],
+            ['name' => 'Jumper Bayi Pendek', 'price' => 60000],
+            ['name' => 'Setelan Tidur Bayi', 'price' => 85000],
+            ['name' => 'Dress Bayi Katun', 'price' => 70000],
+            ['name' => 'Cardigan Bayi', 'price' => 65000],
+            ['name' => 'Topi Bayi Katun', 'price' => 25000],
+            ['name' => 'Set Sarung Tangan dan Kaki Bayi', 'price' => 30000],
+            ['name' => 'Rompi Bayi Katun', 'price' => 35000],
+            ['name' => 'Setelan Baju Bayi Newborn', 'price' => 95000],
+        ];
+
+        /*
          * Lokasi bazar dummy.
          * Lokasi bergantian berdasarkan minggu penyelenggaraan.
          */
@@ -419,21 +438,35 @@ class TransactionSeeder extends Seeder
              */
             $isBazarTransaction = !empty($event);
 
-$eventWeek = Carbon::parse($transactionDate)
-    ->startOfWeek(Carbon::MONDAY);
+            $eventWeek = Carbon::parse($transactionDate)
+                ->startOfWeek(Carbon::MONDAY);
 
-$firstWeek = $startDate->copy()
-    ->startOfWeek(Carbon::MONDAY);
+            $firstWeek = $startDate->copy()
+                ->startOfWeek(Carbon::MONDAY);
 
-$eventWeekIndex = (int) (
-    $firstWeek->diffInDays($eventWeek) / 7
-);
+            $eventWeekIndex = (int) (
+                $firstWeek->diffInDays($eventWeek) / 7
+            );
 
-$eventLocation = $isBazarTransaction
-    ? $bazarLocations[
-        $eventWeekIndex % count($bazarLocations)
-    ]
-    : null;
+            $eventLocation = $isBazarTransaction
+                ? $bazarLocations[
+                    $eventWeekIndex % count($bazarLocations)
+                ]
+                : null;
+
+            /*
+             * Tambahkan rincian produk pada pembelian pelanggan.
+             * Hanya transaksi pemasukan yang mendapatkan rincian.
+             * Nominal rincian selalu sama dengan amount transaksi.
+             */
+            if ($type === 'income') {
+                $description .= "\n\nRincian pembelian pelanggan:\n"
+                    . $this->buildProductDetails(
+                        (int) $amount,
+                        (int) $index,
+                        $products
+                    );
+            }
 
             /*
              * Jumlah barang hanya dicatat untuk penjualan bazar.
@@ -470,5 +503,116 @@ $eventLocation = $isBazarTransaction
             . $today->toDateString()
             . ' telah diperbarui.'
         );
+    }
+
+    /**
+     * Membuat rincian pembelian produk dengan total
+     * yang sama persis dengan nominal transaksi.
+     */
+    private function buildProductDetails(
+        int $amount,
+        int $seed,
+        array $products
+    ): string {
+        $unit = 5000;
+
+        if ($amount <= 0 || $amount % $unit !== 0) {
+            return 'Rincian produk tidak dapat dibuat karena nominal '
+                . 'transaksi bukan kelipatan Rp5.000.';
+        }
+
+        $target = intdiv($amount, $unit);
+        $productCount = count($products);
+
+        /*
+         * Variasikan urutan produk agar kombinasi pembelian
+         * tidak selalu sama untuk setiap transaksi.
+         */
+        $offset = $seed % $productCount;
+
+        $orderedProducts = array_merge(
+            array_slice($products, $offset),
+            array_slice($products, 0, $offset)
+        );
+
+        /*
+         * Dynamic programming untuk mencari kombinasi produk
+         * dengan total harga yang tepat sama dengan transaksi.
+         */
+        $dp = array_fill(0, $target + 1, PHP_INT_MAX);
+        $previous = array_fill(0, $target + 1, null);
+
+        $dp[0] = 0;
+
+        for ($value = 1; $value <= $target; $value++) {
+            foreach ($orderedProducts as $product) {
+                $productUnits = intdiv($product['price'], $unit);
+
+                if (
+                    $value < $productUnits
+                    || $dp[$value - $productUnits] === PHP_INT_MAX
+                ) {
+                    continue;
+                }
+
+                $candidate = $dp[$value - $productUnits] + 1;
+
+                if ($candidate < $dp[$value]) {
+                    $dp[$value] = $candidate;
+
+                    $previous[$value] = $product;
+                }
+            }
+        }
+
+        /*
+         * Susun kembali kombinasi produk yang ditemukan.
+         */
+        $quantities = [];
+        $remaining = $target;
+
+        while ($remaining > 0 && $previous[$remaining] !== null) {
+            $product = $previous[$remaining];
+
+            $name = $product['name'];
+            $price = $product['price'];
+            $productUnits = intdiv($price, $unit);
+
+            if (!isset($quantities[$name])) {
+                $quantities[$name] = [
+                    'price' => $price,
+                    'quantity' => 0,
+                ];
+            }
+
+            $quantities[$name]['quantity']++;
+
+            $remaining -= $productUnits;
+        }
+
+        if ($remaining !== 0) {
+            return 'Rincian produk belum dapat disusun.';
+        }
+
+        /*
+         * Format rincian pembelian.
+         */
+        $details = [];
+        $total = 0;
+
+        foreach ($quantities as $name => $item) {
+            $subtotal = $item['price'] * $item['quantity'];
+            $total += $subtotal;
+
+            $details[] = '- ' . $item['quantity']
+                . 'x ' . $name
+                . ' @Rp' . number_format($item['price'], 0, ',', '.')
+                . ' = Rp' . number_format($subtotal, 0, ',', '.');
+        }
+
+        $details[] = 'Total pembelian: Rp'
+            . number_format($total, 0, ',', '.');
+
+        return implode("\n", $details);
     }
 }
