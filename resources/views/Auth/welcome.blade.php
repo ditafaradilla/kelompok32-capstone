@@ -1,8 +1,4 @@
 <x-ui::auth-shell title="Masuk" heading="Masuk" sub="Lanjutkan belanja dan pantau pesananmu" mode="masuk">
-    <p class="mt-4 rounded-ui-lg bg-surface-container-low px-4 py-3 text-ui-small text-ui-secondary">
-        Akun admin demo: <strong>admin@gmail.com</strong><br>Password demo: <strong>admin123</strong>
-    </p>
-
     <form method="POST" action="{{ url('/login') }}" class="mt-6 space-y-4">
         @csrf
         <x-ui::field label="Email" name="email" icon="mail" type="email" value="{{ old('email') }}" placeholder="nama@email.com" autocomplete="email" required autofocus />
