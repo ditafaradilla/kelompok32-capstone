@@ -119,8 +119,7 @@ class FRI16WhatsAppTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Pusat Bantuan & FAQ', false);
-        $response->assertSee('Hubungi Kami');
+        $response->assertSee('Hubungi kami');
         $response->assertSee('https://wa.me/6281234567890?text=' . rawurlencode('Halo Baby Corner, saya ingin bertanya.'), false);
     }
 

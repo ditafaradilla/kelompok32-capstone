@@ -19,9 +19,23 @@ class CheckoutController extends Controller
     /**
      * Tampilkan halaman formulir checkout dan ringkasan pesanan.
      */
-    public function index(CartService $cartService)
+    public function index(Request $request, CartService $cartService)
     {
         $user = Auth::user();
+
+        // "Beli Langsung" dari detail produk: keranjang tidak dipakai
+        if ($request->has('varian')) {
+            $buyNow = $request->validate($this->buyNowRules(), $this->buyNowMessages());
+            $summary = $cartService->buyNowSummary((int) $buyNow['varian'], (int) $buyNow['jumlah']);
+
+            if ($summary['has_stock_issue']) {
+                return redirect()->route('produk.show', $summary['items'][0]->variant->product_id)
+                                 ->with('error', $summary['stock_issues'][0]['message']);
+            }
+
+            return view('User.checkout', compact('summary', 'user', 'buyNow'));
+        }
+
         $summary = $cartService->summary($user);
 
         if ($summary['items']->isEmpty()) {
@@ -46,25 +60,25 @@ class CheckoutController extends Controller
             'nama_penerima'      => 'required|string|max:255',
             'telepon_penerima'   => 'required|string|max:20',
             'alamat_pengiriman'  => 'required|string',
-            'metode_pembayaran'  => 'required|in:transfer_bank,qris',
             'catatan'            => 'nullable|string|max:500',
-        ], [
+        ] + ($request->has('varian') ? $this->buyNowRules() : []), $this->buyNowMessages() + [
             'nama_penerima.required'     => 'Nama penerima wajib diisi.',
             'telepon_penerima.required'  => 'Nomor telepon penerima wajib diisi.',
             'alamat_pengiriman.required' => 'Alamat pengiriman wajib diisi.',
-            'metode_pembayaran.required' => 'Metode pembayaran wajib dipilih.',
-            'metode_pembayaran.in'       => 'Pilihan metode pembayaran tidak valid.',
         ]);
 
         try {
             $order = DB::transaction(function () use ($validated, $cartService) {
+                $isBuyNow = isset($validated['varian']);
                 $user = Auth::user();
 
-                // Kunci dan ambil item keranjang
-                $cartItems = CartItem::with(['variant.product'])
-                    ->where('user_id', $user->id)
-                    ->lockForUpdate()
-                    ->get();
+                // Beli langsung: satu item sementara. Selain itu: kunci dan ambil item keranjang
+                $cartItems = $isBuyNow
+                    ? $cartService->buyNowSummary((int) $validated['varian'], (int) $validated['jumlah'])['items']
+                    : CartItem::with(['variant.product'])
+                        ->where('user_id', $user->id)
+                        ->lockForUpdate()
+                        ->get();
 
                 if ($cartItems->isEmpty()) {
                     throw new \Exception('Keranjang belanja Anda kosong.');
@@ -153,7 +167,7 @@ class CheckoutController extends Controller
                 // 4. Inisialisasi record Payment (status belum_bayar)
                 Payment::create([
                     'order_id'          => $order->id,
-                    'metode_pembayaran' => $validated['metode_pembayaran'],
+                    'metode_pembayaran' => Payment::METODE_QRIS,
                     'jumlah_bayar'      => $totalHarga,
                     'status_pembayaran' => Payment::STATUS_BELUM_BAYAR,
                 ]);
@@ -161,8 +175,10 @@ class CheckoutController extends Controller
                 // Catat riwayat awal status pesanan (FRI-05)
                 $order->recordInitialHistory('Pesanan berhasil dibuat, menunggu pembayaran pelanggan.', $user->id);
 
-                // 5. Kosongkan keranjang belanja pengguna
-                $cartService->clear($user);
+                // 5. Kosongkan keranjang (beli langsung tidak menyentuh keranjang)
+                if (!$isBuyNow) {
+                    $cartService->clear($user);
+                }
 
                 return $order;
             });
@@ -171,9 +187,29 @@ class CheckoutController extends Controller
                              ->with('success', 'Pesanan Anda berhasil dibuat! Silakan lakukan pembayaran.');
 
         } catch (\Exception $e) {
-            return redirect()->route('keranjang.index')
-                             ->with('error', $e->getMessage());
+            $back = isset($validated['varian'])
+                ? redirect()->route('produk.show', ProductVariant::find($validated['varian'])->product_id)
+                : redirect()->route('keranjang.index');
+
+            return $back->with('error', $e->getMessage());
         }
+    }
+
+    private function buyNowRules(): array
+    {
+        return [
+            'varian' => 'required|integer|exists:product_variants,id',
+            'jumlah' => 'required|integer|min:1',
+        ];
+    }
+
+    private function buyNowMessages(): array
+    {
+        return [
+            'varian.required' => 'Pilih varian ukuran dan warna produk terlebih dahulu.',
+            'varian.exists'   => 'Varian produk yang dipilih tidak valid.',
+            'jumlah.min'      => 'Jumlah produk minimal 1.',
+        ];
     }
 }
 

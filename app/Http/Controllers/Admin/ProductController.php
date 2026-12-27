@@ -10,6 +10,7 @@ use App\Models\ProductStock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -73,7 +74,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku'         => 'nullable|string|max:50|unique:products,sku',
             'name'        => 'required|string|max:255',
-            'category'    => 'required|string|max:100',
+            'category'    => ['required', Rule::in(Product::CATEGORIES)],
             'price'       => 'required|numeric|min:0',
             'cost_price'  => 'nullable|numeric|min:0',
             'min_stock'   => 'required|integer|min:0',
@@ -163,7 +164,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku'         => 'required|string|max:50|unique:products,sku,' . $product->id,
             'name'        => 'required|string|max:255',
-            'category'    => 'required|string|max:100',
+            'category'    => ['required', Rule::in(Product::CATEGORIES)],
             'price'       => 'required|numeric|min:0',
             'cost_price'  => 'nullable|numeric|min:0',
             'min_stock'   => 'required|integer|min:0',

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\CatalogReviewController;
 use App\Http\Controllers\Admin\LocationStockController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\ReceivingController;
@@ -117,7 +118,8 @@ Route::middleware('auth')->group(function () {
     // Riwayat Pembelian & Detail Pesanan (FRI-04, FRI-05, & FRI-06)
     Route::get('/riwayat-pembelian', [OrderHistoryController::class, 'index'])->name('riwayat.index');
     Route::get('/pesanan/{order}/pembayaran', [OrderController::class, 'pembayaran'])->name('pesanan.pembayaran');
-    Route::post('/pesanan/{order}/pembayaran', [OrderController::class, 'uploadBukti'])->name('pesanan.uploadBukti');
+    Route::post('/pesanan/{order}/pembayaran/simulasi', [OrderController::class, 'simulasiBayar'])->name('pesanan.simulasiBayar');
+    Route::get('/pesanan/{order}/pembayaran/status', [OrderController::class, 'statusPembayaran'])->name('pesanan.statusPembayaran')->middleware('throttle:60,1');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('pesanan.show');
     Route::get('/pesanan/{order}/nota', [OrderController::class, 'nota'])->name('pesanan.nota');
     Route::get('/pesanan/{order}/lacak', [OrderController::class, 'lacak'])->name('pesanan.lacak');
@@ -155,6 +157,11 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
     // Fitur 8: Kelola Produk dan Pemisahan Stok Toko
     Route::resource('produk', ProductController::class);
 
+    // Katalog admin & balasan ulasan pelanggan
+    Route::get('/katalog', [CatalogReviewController::class, 'index'])->name('katalog.index');
+    Route::get('/katalog/{product}', [CatalogReviewController::class, 'show'])->name('katalog.show');
+    Route::put('/ulasan/{review}/balasan', [CatalogReviewController::class, 'reply'])->name('ulasan.balas');
+
     // Fitur 9: Pencatatan Lokasi dan Stok
     Route::get('/lokasi-stok', [LocationStockController::class, 'index'])->name('lokasi.index');
     Route::post('/lokasi-stok/lokasi', [LocationStockController::class, 'storeLocation'])->name('lokasi.store');
@@ -176,8 +183,6 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
     Route::get('/pesanan/notifikasi', [OrderManagementController::class, 'notifikasi'])->name('pesanan.notifikasi');
     Route::get('/pesanan/{order}', [OrderManagementController::class, 'show'])->name('pesanan.show');
     Route::get('/pesanan/{order}/nota', [OrderManagementController::class, 'nota'])->name('pesanan.nota');
-    Route::post('/pesanan/{order}/verifikasi', [OrderManagementController::class, 'verify'])->name('pesanan.verify');
-    Route::post('/pesanan/{order}/tolak', [OrderManagementController::class, 'reject'])->name('pesanan.reject');
     Route::patch('/pesanan/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('pesanan.status');
 });
 
@@ -262,3 +267,6 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])
         ])->name('forecast');
 
     });
+
+// Webhook Midtrans (tanpa login dan CSRF, diamankan dengan signature_key)
+Route::post('/midtrans/notifikasi', \App\Http\Controllers\MidtransNotificationController::class)->name('midtrans.notifikasi');

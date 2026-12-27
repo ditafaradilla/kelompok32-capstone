@@ -38,7 +38,7 @@
             </div>
             <div>
                 <span class="text-xs text-outline block font-medium">Total Pesanan</span>
-                <span class="text-xl font-extrabold text-on-surface">{{ $totalPesanan }}</span>
+                <span class="text-xl font-bold text-on-surface">{{ $totalPesanan }}</span>
                 <span class="text-xs text-on-surface-variant block mt-0.5">Transaksi dilakukan</span>
             </div>
         </div>
@@ -50,7 +50,7 @@
             </div>
             <div>
                 <span class="text-xs text-outline block font-medium">Total Belanja Berhasil</span>
-                <span class="text-xl font-extrabold text-emerald-800">{{ rupiah($totalBelanja) }}</span>
+                <span class="text-xl font-bold text-emerald-800">{{ rupiah($totalBelanja) }}</span>
                 <span class="text-[11px] text-outline block mt-0.5">Pesanan aktif &amp; selesai</span>
             </div>
         </div>
@@ -62,7 +62,7 @@
             </div>
             <div>
                 <span class="text-xs text-outline block font-medium">Perlu Pembayaran</span>
-                <span class="text-xl font-extrabold text-amber-800">{{ $pesananMenunggu }}</span>
+                <span class="text-xl font-bold text-amber-800">{{ $pesananMenunggu }}</span>
                 <span class="text-[11px] text-outline block mt-0.5">Menunggu konfirmasi bayar</span>
             </div>
         </div>
@@ -77,8 +77,7 @@
             $statusTabs = [
                 'semua'                => 'Semua',
                 \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => 'Menunggu Pembayaran',
-                \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
-                \App\Models\Order::STATUS_DIPROSES             => 'Diproses',
+                \App\Models\Order::STATUS_DIPROSES             => 'Dikemas',
                 \App\Models\Order::STATUS_DIKIRIM              => 'Dikirim',
                 \App\Models\Order::STATUS_SELESAI              => 'Selesai',
                 \App\Models\Order::STATUS_DIBATALKAN           => 'Dibatalkan',
@@ -174,7 +173,10 @@
                     };
 
                     $totalItems = $order->items->count();
-                    $displayItems = $order->items->take(2);
+                    // Pesanan selesai menampilkan semua barang supaya tiap barang bisa diulas
+                    $displayItems = $order->status_pesanan === \App\Models\Order::STATUS_SELESAI
+                        ? $order->items
+                        : $order->items->take(2);
                 @endphp
 
                 <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 border border-surface-container shadow-xs space-y-4 hover:shadow-sm transition-all">
@@ -217,10 +219,8 @@
                             @endphp
                             <div class="flex items-center gap-3">
                                 <div class="w-14 h-14 rounded-xl bg-surface-container overflow-hidden shrink-0 border border-surface-container flex items-center justify-center">
-                                    @if($product && $product->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->photo))
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($product->photo) }}" 
-                                             alt="{{ $item->nama_produk }}" 
-                                             class="w-full h-full object-cover" />
+                                    @if($product)
+                                        <x-ui::product-photo :product="$product" />
                                     @else
                                         <span class="material-symbols-outlined text-outline text-xl">checkroom</span>
                                     @endif
@@ -235,12 +235,12 @@
                                 <div class="text-right text-xs font-bold text-on-surface shrink-0 flex flex-col items-end gap-1">
                                     <span>{{ rupiah($item->subtotal) }}</span>
                                     @if($order->status_pesanan === \App\Models\Order::STATUS_SELESAI && $product)
-                                        @php
-                                            $itemRev = \App\Models\Review::where('user_id', auth()->id())
-                                                ->where('product_id', $product->id)
-                                                ->first();
-                                        @endphp
+                                        @php $itemRev = $myReviews->get($product->id); @endphp
                                         @if($itemRev)
+                                            <span class="text-amber-500 text-sm leading-none" aria-label="Rating Anda {{ $itemRev->rating }} dari 5">{{ str_repeat('★', $itemRev->rating) }}{{ str_repeat('☆', 5 - $itemRev->rating) }}</span>
+                                            @if($itemRev->balasan)
+                                                <a href="{{ route('produk.show', $product) }}#section-ulasan" class="text-[11px] font-semibold text-emerald-700 hover:underline">Dibalas toko</a>
+                                            @endif
                                             <a href="{{ route('ulasan.edit', $itemRev) }}" class="text-[11px] font-bold text-primary hover:underline flex items-center gap-0.5">
                                                 <span class="material-symbols-outlined text-xs">edit_note</span>
                                                 <span>Ubah Ulasan</span>
@@ -256,7 +256,7 @@
                             </div>
                         @endforeach
 
-                        @if($totalItems > 2)
+                        @if($totalItems > $displayItems->count())
                             <div class="text-[11px] text-outline font-medium pt-1">
                                 +{{ $totalItems - 2 }} produk lainnya dalam pesanan ini
                             </div>
@@ -267,7 +267,7 @@
                     <div class="pt-3 border-t border-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div>
                             <span class="text-outline text-[11px] block">Total Belanja:</span>
-                            <span class="text-base sm:text-lg font-extrabold text-primary">
+                            <span class="text-base sm:text-lg font-bold text-primary">
                                 {{ rupiah($order->total_harga) }}
                             </span>
                         </div>

@@ -152,6 +152,22 @@ class CartService
             ->latest()
             ->get();
 
+        return $this->summarize($items);
+    }
+
+    /**
+     * Ringkasan "Beli Langsung": satu varian saja, tanpa disimpan ke keranjang.
+     */
+    public function buyNowSummary(int $variantId, int $qty): array
+    {
+        $item = new CartItem(['product_variant_id' => $variantId, 'jumlah' => $qty]);
+        $item->setRelation('variant', ProductVariant::with(['stocks.location', 'product'])->findOrFail($variantId));
+
+        return $this->summarize(collect([$item]));
+    }
+
+    private function summarize($items): array
+    {
         $stockIssues = [];
         $totalPrice = 0;
         $totalQty = 0;

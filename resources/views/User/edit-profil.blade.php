@@ -222,7 +222,7 @@
                     <input type="hidden" name="redirect" value="{{ $redirectParam }}" />
                 @endif
 
-                <h3 class="text-xs font-bold text-outline uppercase tracking-wider">Ubah Data Bayi</h3>
+                <h3 class="text-xs font-bold text-outline r">Ubah Data Bayi</h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -310,7 +310,7 @@
             <div class="p-4 rounded-2xl bg-surface-container-low border border-secondary/20 mb-4 flex items-start gap-3">
                 <span class="material-symbols-outlined text-secondary text-lg mt-0.5">info</span>
                 <div class="text-xs text-on-surface-variant">
-                    <strong class="text-on-surface font-semibold block mb-0.5">Dapatkan Rekomendasi Ukuran Otomatis</strong>
+                    <strong class="text-on-surface font-semibold block mb-0.5">Rekomendasi ukuran</strong>
                     Isi data si kecil di bawah ini agar sistem Baby Corner dapat merekomendasikan ukuran baju yang pas dan akurat saat berbelanja.
                 </div>
             </div>

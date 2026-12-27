@@ -105,7 +105,7 @@ class RevisiDetailRekomendasiTest extends TestCase
         $product = Product::create([
             'sku'             => 'BC-NULL-' . uniqid(),
             'name'            => 'Baju Tanpa Detail Bahan',
-            'category'        => 'Kaos',
+            'category'        => 'Romper',
             'price'           => 50000,
             'cost_price'      => 25000,
             'min_stock'       => 2,

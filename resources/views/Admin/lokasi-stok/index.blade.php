@@ -2,7 +2,7 @@
 
 @section('title', 'Lokasi & Stok Toko')
 @section('page-title', 'Pencatatan Lokasi dan Stok Toko')
-@section('page-subtitle', 'Sesuai Diagram Alir: Kelola master titik toko & gudang, serta input/sesuaikan jumlah stok produk pada lokasi tertentu')
+@section('page-subtitle', 'Atur lokasi toko dan gudang beserta stoknya')
 
 @section('content')
 <div class="flex flex-col w-full gap-8">
@@ -25,7 +25,7 @@
                     <div class="p-4 rounded-xl border {{ ($selectedLocation && $selectedLocation->id == $loc->id) ? 'border-primary bg-primary/5 shadow-xs' : 'border-surface-container bg-surface-container-low/40' }} flex flex-col justify-between space-y-3 transition-all">
                         <div class="space-y-1">
                             <div class="flex items-center justify-between">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">
                                     {{ $loc->type === 'toko' ? 'Toko Fisik' : 'Gudang' }}
                                 </span>
                                 <span class="text-[11px] font-mono font-semibold text-outline">{{ $loc->code }}</span>
@@ -101,12 +101,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-surface-container">
             <div class="space-y-0.5">
                 <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $selectedLocation->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $selectedLocation->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">
                         {{ $selectedLocation->type }}
                     </span>
                     <h3 class="text-sm font-bold text-on-surface">Kelola Stok di: {{ $selectedLocation->name }} ({{ $selectedLocation->code }})</h3>
                 </div>
-                <p class="text-xs text-on-surface-variant">Sesuai Diagram Alir 2: Masukkan atau sesuaikan jumlah stok untuk setiap produk baju bayi di lokasi ini</p>
+                <p class="text-xs text-on-surface-variant">Isi atau ubah jumlah stok tiap produk di lokasi ini</p>
             </div>
         </div>
 

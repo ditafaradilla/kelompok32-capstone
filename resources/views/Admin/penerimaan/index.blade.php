@@ -2,7 +2,7 @@
 
 @section('title', 'Penerimaan Barang Masuk')
 @section('page-title', 'Penerimaan Barang & Peringatan Stok Habis')
-@section('page-subtitle', 'Sesuai Diagram Alir 4: Pilih catatan pesanan yang barangnya tiba, konfirmasi jumlah fisik yang diterima, dan tambah stok')
+@section('page-subtitle', 'Pilih pesanan yang barangnya sudah tiba')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
@@ -10,7 +10,7 @@
     <!-- ACTION HEADER -->
     <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs space-y-1">
         <h3 class="text-sm font-bold text-on-surface">Pilih Catatan Pesanan ke Pemasok (Penerimaan Barang)</h3>
-        <p class="text-xs text-on-surface-variant">Sesuai Diagram Alir 4: Pilih pesanan yang kirimannya telah sampai di toko atau gudang untuk diproses penerimaan fisiknya</p>
+        <p class="text-xs text-on-surface-variant">Pesanan yang kirimannya sudah sampai di toko atau gudang</p>
     </div>
 
     <!-- TABEL DAFTAR PESANAN UNTUK PENERIMAAN (Diagram 4) -->

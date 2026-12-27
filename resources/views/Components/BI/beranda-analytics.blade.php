@@ -19,7 +19,7 @@
     {{-- Angka utama --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Total penjualan</div>
+            <div class="text-label-sm text-outline">Total penjualan</div>
             <div class="text-headline-sm text-primary mt-1">{{ $rp($kpi['total']) }}</div>
             <div class="text-label-sm mt-1 {{ ($kpi['growth'] ?? 0) >= 0 ? 'text-secondary' : 'text-error' }}">
                 @if ($kpi['growth'] === null)
@@ -30,16 +30,16 @@
             </div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">{{ $orderCount !== null ? 'Jumlah pesanan' : 'Jumlah transaksi penjualan' }}</div>
+            <div class="text-label-sm text-outline">{{ $orderCount !== null ? 'Jumlah pesanan' : 'Jumlah transaksi penjualan' }}</div>
             <div class="text-headline-sm mt-1">{{ number_format($orderCount ?? $kpi['count'], 0, ',', '.') }}</div>
             <div class="text-label-sm text-outline mt-1">{{ $orderCount !== null ? 'Dari data pesanan' : 'Dari catatan Pembukuan' }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Rata-rata per transaksi</div>
+            <div class="text-label-sm text-outline">Rata-rata per transaksi</div>
             <div class="text-headline-sm mt-1">{{ $rp($kpi['average']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Penjualan terbanyak dari</div>
+            <div class="text-label-sm text-outline">Penjualan terbanyak dari</div>
             @if ($kpi['total'] > 0)
                 <div class="text-title-md mt-1">{{ array_search(max($channel), $channel) }}</div>
                 <div class="text-label-sm text-outline mt-1">{{ round(max($channel) / $kpi['total'] * 100) }}% dari total penjualan</div>
@@ -120,7 +120,7 @@
                 </div>
             @endif
             <table class="w-full text-body-md">
-                <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+                <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                     <tr>
                         <th class="px-4 py-3">Bazar</th>
                         <th class="px-4 py-3">Tanggal</th>
@@ -170,7 +170,7 @@
                     datasets: [{
                         label: 'Penjualan',
                         data: @json($trend['values']),
-                        borderColor: '#216586',
+                        borderColor: '#23456f',
                         backgroundColor: 'rgba(106,166,202,0.25)',
                         fill: true,
                         tension: 0.3,

@@ -20,13 +20,13 @@
     {{-- Filter periode --}}
     <form method="GET" action="{{ route('admin.keuangan.laporan') }}"
           class="flex flex-wrap items-end gap-3 bg-surface-container-lowest p-4 rounded-xl border border-surface-container">
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Dari tanggal
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Dari tanggal
             <input type="date" name="from" value="{{ $from }}" class="{{ $field }}">
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Sampai tanggal
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Sampai tanggal
             <input type="date" name="to" value="{{ $to }}" class="{{ $field }}">
         </label>
-        <label class="flex flex-col gap-1 text-label-sm text-outline uppercase">Ringkasan per
+        <label class="flex flex-col gap-1 text-label-sm text-outline">Ringkasan per
             <select name="group" class="{{ $field }}">
                 <option value="harian" @selected($group === 'harian')>Hari</option>
                 <option value="bulanan" @selected($group === 'bulanan')>Bulan</option>
@@ -48,20 +48,20 @@
     {{-- Ringkasan --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Total pemasukan</div>
+            <div class="text-label-sm text-outline">Total pemasukan</div>
             <div class="text-headline-sm text-secondary mt-1">{{ $rp($summary['income']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Total pengeluaran</div>
+            <div class="text-label-sm text-outline">Total pengeluaran</div>
             <div class="text-headline-sm text-error mt-1">{{ $rp($summary['expense']) }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Laba</div>
+            <div class="text-label-sm text-outline">Laba</div>
             <div class="text-headline-sm mt-1 {{ $summary['profit'] >= 0 ? 'text-secondary' : 'text-error' }}">{{ $rp($summary['profit']) }}</div>
             <div class="text-label-sm text-outline mt-1">Pemasukan &minus; Pengeluaran{{ $summary['profit'] < 0 ? ' (rugi)' : '' }}</div>
         </div>
         <div class="bg-surface-container-lowest p-5 rounded-xl border border-surface-container">
-            <div class="text-label-sm uppercase text-outline">Belum lunas (belum dihitung)</div>
+            <div class="text-label-sm text-outline">Belum lunas (belum dihitung)</div>
             <div class="text-body-md mt-1">Piutang: <strong>{{ $rp($summary['receivable']) }}</strong></div>
             <div class="text-body-md">Utang: <strong>{{ $rp($summary['payable']) }}</strong></div>
         </div>
@@ -71,7 +71,7 @@
     <div class="bg-surface-container-lowest rounded-xl border border-surface-container overflow-x-auto">
         <div class="px-5 py-4 text-title-md">Ringkasan per {{ $group === 'bulanan' ? 'bulan' : 'hari' }}</div>
         <table class="w-full text-body-md">
-            <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+            <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                 <tr>
                     <th class="px-4 py-3">Tanggal</th>
                     <th class="px-4 py-3 w-1/3">Pemasukan dan pengeluaran</th>
@@ -132,7 +132,7 @@
                 <p class="text-label-sm text-outline">Periode {{ $periodLabel }} &middot; {{ number_format($list->total(), 0, ',', '.') }} transaksi lunas</p>
             </div>
             <table class="w-full text-body-md">
-                <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+                <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                     <tr>
                         <th class="px-4 py-3">Tanggal</th>
                         <th class="px-4 py-3">Keterangan</th>

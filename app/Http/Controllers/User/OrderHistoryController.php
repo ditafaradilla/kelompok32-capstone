@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -66,8 +67,12 @@ class OrderHistoryController extends Controller
 
         $orders = $query->paginate(10)->withQueryString();
 
+        // Ulasan milik pelanggan, dipakai untuk tombol ulasan di tiap barang
+        $myReviews = Review::where('user_id', $userId)->get()->keyBy('product_id');
+
         return view('User.riwayat.index', compact(
             'orders',
+            'myReviews',
             'totalPesanan',
             'totalBelanja',
             'pesananMenunggu'

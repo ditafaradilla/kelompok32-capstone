@@ -9,6 +9,15 @@ class Product extends Model
 {
     use HasFactory;
 
+    /** Kategori yang dijual di toko. */
+    public const CATEGORIES = ['Jumper', 'Piyama', 'Setelan', 'Romper'];
+
+    /** Hanya produk berkategori resmi yang tampil di katalog pelanggan. */
+    public function scopeInCatalog($query)
+    {
+        return $query->whereIn('category', self::CATEGORIES);
+    }
+
     protected $fillable = [
         'sku',
         'name',

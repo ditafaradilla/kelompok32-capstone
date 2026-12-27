@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Models\CartItem;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\SizeGuide;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Komponen design system: <x-ui::nama> dibaca dari resources/design-system/components
+        Blade::anonymousComponentPath(resource_path('design-system/components'), 'ui');
+
         // View Composer untuk layout pelanggan: badge keranjang, pesanan aktif & pengingat bayi
         View::composer('User.layout', function ($view) {
             $cartItemCount = 0;
@@ -39,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
             $view->with('cartItemCount', $cartItemCount);
             $view->with('activeOrderCount', $activeOrderCount);
             $view->with('hasBabyReminder', $hasBabyReminder);
+            $view->with('navCategories', Product::inCatalog()->distinct()->pluck('category'));
+            $view->with('navSizes', SizeGuide::orderBy('id')->pluck('ukuran'));
+            $view->with('navCounts', Product::inCatalog()->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category'));
         });
 
         // View Composer untuk seluruh halaman admin (sidebar, notifikasi, beranda):

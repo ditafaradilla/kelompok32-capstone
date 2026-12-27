@@ -15,12 +15,15 @@ class Review extends Model
         'order_item_id',
         'rating',
         'ulasan',
+        'balasan',
+        'dibalas_pada',
     ];
 
     protected function casts(): array
     {
         return [
             'rating' => 'integer',
+            'dibalas_pada' => 'datetime',
         ];
     }
 

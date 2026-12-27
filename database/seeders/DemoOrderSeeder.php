@@ -59,9 +59,9 @@ class DemoOrderSeeder extends Seeder
         $variants = ProductVariant::with('product')->take(3)->get();
         if ($variants->count() < 3) {
             $dummyProducts = [
-                ['name' => 'Romper Bayi Katun Organik', 'sku' => 'DEMO-RMP-01', 'price' => 65000, 'size' => '3-6M', 'color' => 'Sage Green'],
-                ['name' => 'Setelan Piyama Bayi Lembut', 'sku' => 'DEMO-PYM-02', 'price' => 85000, 'size' => '6-12M', 'color' => 'Baby Blue'],
-                ['name' => 'Jumper Rajut Bayi Premium', 'sku' => 'DEMO-JMP-03', 'price' => 110000, 'size' => '0-3M', 'color' => 'Soft Cream'],
+                ['name' => 'Romper Bayi Katun Organik', 'category' => 'Romper', 'sku' => 'DEMO-RMP-01', 'price' => 65000, 'size' => '3-6M', 'color' => 'Sage Green'],
+                ['name' => 'Setelan Piyama Bayi Lembut', 'category' => 'Piyama', 'sku' => 'DEMO-PYM-02', 'price' => 85000, 'size' => '6-12M', 'color' => 'Baby Blue'],
+                ['name' => 'Jumper Rajut Bayi Premium', 'category' => 'Jumper', 'sku' => 'DEMO-JMP-03', 'price' => 110000, 'size' => '0-3M', 'color' => 'Soft Cream'],
             ];
 
             foreach ($dummyProducts as $dp) {
@@ -69,7 +69,7 @@ class DemoOrderSeeder extends Seeder
                     ['sku' => $dp['sku']],
                     [
                         'name'       => $dp['name'],
-                        'category'   => 'Pakaian',
+                        'category'   => $dp['category'],
                         'price'      => $dp['price'],
                         'cost_price' => $dp['price'] * 0.6,
                         'min_stock'  => 5,

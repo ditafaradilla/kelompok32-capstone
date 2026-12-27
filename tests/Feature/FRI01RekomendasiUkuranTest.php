@@ -104,12 +104,12 @@ class FRI01RekomendasiUkuranTest extends TestCase
         // 1. Buka halaman panduan ukuran awal
         $response = $this->actingAs($user)->get('/panduan-ukuran');
         $response->assertStatus(200);
-        $response->assertSee('Panduan dan Rekomendasi Ukuran Bayi');
+        $response->assertSee('Panduan ukuran');
         $response->assertSee('Tabel Acuan Standar Ukuran Baju Bayi');
         $response->assertSee('NB');
         $response->assertSee('0-3M');
         $response->assertSee('3-6M');
-        $response->assertSee('Kalkulator Cepat Rekomendasi Ukuran');
+        $response->assertSee('Hitung ukuran si kecil');
 
         // 2. Coba kalkulator cepat via GET query
         $calcResponse = $this->actingAs($user)->get('/panduan-ukuran?usia=4&berat=6.5&tinggi=63');

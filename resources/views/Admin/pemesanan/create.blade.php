@@ -2,7 +2,7 @@
 
 @section('title', 'Buat Pemesanan Barang ke Pemasok')
 @section('page-title', 'Buat Catatan Pemesanan Baru ke Pemasok (Purchase Order)')
-@section('page-subtitle', 'Sesuai Diagram Alir 3: Pilih nama pemasok, tanggal pemesanan, barang yang ingin dipesan, dan jumlah pesanan')
+@section('page-subtitle', 'Pilih pemasok, tanggal, barang, dan jumlahnya')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -77,7 +77,7 @@
             <div class="flex items-center justify-between pb-2 border-b border-surface-container">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-secondary text-xl">shopping_cart</span>
-                    <h3 class="text-sm font-bold text-on-surface">2. Barang yang Ingin Dipesan & Jumlah (Item PO)</h3>
+                    <h3 class="text-sm font-bold text-on-surface">2. Barang dan jumlah</h3>
                 </div>
                 <button type="button" onclick="addItemRow()" class="px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container text-xs font-semibold hover:opacity-90 flex items-center gap-1 cursor-pointer">
                     <span class="material-symbols-outlined text-xs">add</span>

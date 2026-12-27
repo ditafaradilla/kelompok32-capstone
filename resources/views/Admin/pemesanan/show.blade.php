@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Catatan Pemesanan ' . $order->po_number)
 @section('page-title', 'Detail Catatan Pemesanan Barang (PO)')
-@section('page-subtitle', 'Sesuai Diagram Alir 3: Detail catatan pesanan ke pemasok ' . $order->po_number)
+@section('page-subtitle', 'Catatan pesanan ' . $order->po_number)
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -16,7 +16,7 @@
         @if($order->status === 'pending')
             <a href="{{ route('admin.penerimaan.show', $order->id) }}" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint transition-all flex items-center gap-1.5 shadow-xs">
                 <span class="material-symbols-outlined text-sm">inventory</span>
-                <span>Proses Penerimaan Barang Datang (Fitur 11)</span>
+                <span>Terima barang</span>
             </a>
         @endif
     </div>
@@ -27,13 +27,13 @@
         <!-- Header PO -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-surface-container">
             <div>
-                <span class="text-xs text-outline font-semibold uppercase">Nomor Purchase Order:</span>
-                <h2 class="text-2xl font-extrabold text-primary font-mono tracking-tight">{{ $order->po_number }}</h2>
+                <span class="text-xs text-outline font-semibold">Nomor Purchase Order:</span>
+                <h2 class="text-2xl font-bold text-primary font-mono tracking-tight">{{ $order->po_number }}</h2>
                 <div class="text-xs text-on-surface-variant mt-1">Dipesan pada tanggal: <strong>{{ date('d F Y', strtotime($order->order_date)) }}</strong></div>
             </div>
 
             <div class="text-left sm:text-right">
-                <span class="text-xs text-outline font-semibold uppercase">Status Pemesanan:</span>
+                <span class="text-xs text-outline font-semibold">Status Pemesanan:</span>
                 <div class="mt-1">
                     @if($order->status === 'received')
                         <span class="px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-bold text-xs inline-flex items-center gap-1">
@@ -56,7 +56,7 @@
         <!-- Info Pemasok & Lokasi -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container space-y-1.5">
-                <div class="font-bold text-on-surface uppercase tracking-wider text-[11px] text-outline flex items-center gap-1">
+                <div class="font-bold text-on-surface r text-[11px] text-outline flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm text-primary">store</span>
                     <span>Informasi Pemasok (Supplier)</span>
                 </div>
@@ -67,7 +67,7 @@
             </div>
 
             <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container space-y-1.5">
-                <div class="font-bold text-on-surface uppercase tracking-wider text-[11px] text-outline flex items-center gap-1">
+                <div class="font-bold text-on-surface r text-[11px] text-outline flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm text-secondary">warehouse</span>
                     <span>Lokasi Alokasi Stok Masuk</span>
                 </div>
@@ -79,7 +79,7 @@
 
         <!-- Tabel Barang yang Dipesan -->
         <div class="space-y-3">
-            <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider text-outline">Daftar Barang yang Dipesan</h4>
+            <h4 class="text-xs font-bold text-on-surface r text-outline">Daftar Barang yang Dipesan</h4>
             
             <div class="overflow-x-auto border border-surface-container rounded-xl">
                 <table class="w-full text-left text-xs">
@@ -112,7 +112,7 @@
                     </tbody>
                     <tfoot>
                         <tr class="bg-surface-container-low/70 font-bold text-on-surface">
-                            <td colspan="4" class="py-3 px-4 text-right text-xs uppercase tracking-wider">Total Biaya Pemesanan:</td>
+                            <td colspan="4" class="py-3 px-4 text-right text-xs r">Total Biaya Pemesanan:</td>
                             <td class="py-3 px-4 text-right text-sm text-primary font-bold">{{ rupiah($order->total_amount) }}</td>
                         </tr>
                     </tfoot>

@@ -44,18 +44,18 @@
                         "surface-bright": "#f9f9ff",
                         "on-surface-variant": "#40484d",
                         "surface-container-low": "#f0f3ff",
-                        "primary": "#216586",
+                        "primary": "#23456f",
                         "error-container": "#ffdad6",
                         "primary-fixed": "#c5e7ff",
                         "surface-container-high": "#dee8ff",
-                        "primary-container": "#6aa6ca",
+                        "primary-container": "#7c93b5",
                         "on-tertiary-container": "#562916",
                         "on-error-container": "#93000a",
                         "on-secondary": "#ffffff",
                         "on-tertiary": "#ffffff",
                         "on-primary-container": "#003a52",
                         "surface-container-highest": "#d8e3fa",
-                        "surface-tint": "#216586",
+                        "surface-tint": "#23456f",
                         "background": "#f9f9ff",
                         "on-primary-fixed": "#001e2d",
                         "inverse-on-surface": "#ebf1ff",
@@ -82,6 +82,8 @@
             }
         }
     </script>
+    <x-ui::theme />
+    <x-ui::admin-theme />
 </head>
 <body class="bg-surface font-sans text-on-surface antialiased">
 
@@ -90,27 +92,7 @@
     <!-- WRAPPER MAIN & HEADER -->
     <div class="pl-72 flex flex-col min-h-screen">
         
-        <!-- HEADER -->
-        <header class="fixed top-0 left-72 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 border-b border-surface-container shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
-            <div class="h-20 w-full px-8 flex items-center justify-between gap-6">
-                <div>
-                    <h2 class="text-base font-bold text-on-surface">@yield('page-title', 'Backoffice Toko Baju Bayi')</h2>
-                    <p class="text-xs text-on-surface-variant">@yield('page-subtitle', 'Kelola produk, alokasi stok toko/gudang, pemesanan dan penerimaan supplier')</p>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-3 pl-2">
-                        <div class="flex flex-col text-right">
-                            <span class="text-xs font-semibold text-on-surface">{{ Auth::user()->name ?? 'Admin Baby Corner' }}</span>
-                            <span class="text-[10px] text-outline uppercase font-medium">Administrator</span>
-                        </div>
-                        <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-sm font-bold shadow-xs">
-                            {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
+        <x-ui::admin-navbar :title="$__env->yieldContent('page-title', 'Backoffice Toko')" />
 
         <!-- MAIN CONTENT AREA -->
         <main class="flex-1 w-full pt-28 bg-surface px-8 pb-12">
@@ -144,7 +126,7 @@
                                 <strong>{{ $alert['name'] }}</strong>: Sisa stok saat ini 
                                 <span class="font-bold {{ $alert['is_empty'] ? 'text-red-600' : 'text-amber-700' }}">{{ $alert['total_stock'] }}</span> 
                                 (Batas minimum: {{ $alert['min_stock'] }}). 
-                                {{ $alert['is_empty'] ? '🚨 Segera lakukan pemesanan ulang ke pemasok!' : '⚠️ Stok hampir habis.' }}
+                                {{ $alert['is_empty'] ? 'Segera pesan ulang ke pemasok.' : 'Stok hampir habis.' }}
                             </li>
                         @endforeach
                     </ul>
@@ -157,8 +139,7 @@
         <!-- FOOTER -->
         <footer class="w-full bg-surface-container-low py-4 border-t border-surface-container">
             <div class="w-full px-8 flex flex-col md:flex-row items-center justify-between gap-2 text-on-surface-variant text-xs">
-                <div>© 2026 Baby Corner. Hak Cipta Dilindungi. Backoffice E-Commerce Baju Bayi.</div>
-                <div class="text-[11px] text-outline">Modul Fitur 8, 9, 10, 11</div>
+                <div>© 2026 Baby Corner</div>
             </div>
         </footer>
 

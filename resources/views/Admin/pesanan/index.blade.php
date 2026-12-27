@@ -2,7 +2,7 @@
 
 @section('title', 'Kelola Pesanan Pelanggan')
 @section('page-title', 'Kelola Pesanan Pelanggan')
-@section('page-subtitle', 'Pantau pesanan online, verifikasi bukti pembayaran (transfer & QRIS), dan perbarui status pesanan')
+@section('page-subtitle', 'Pantau pesanan online, pembayaran QRIS terkonfirmasi otomatis, dan perbarui status pesanan')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
@@ -23,22 +23,10 @@
             <span class="text-xl font-bold text-amber-900 mt-1 block">{{ $counts['menunggu_pembayaran'] }}</span>
         </a>
 
-        <!-- Menunggu Verifikasi (Butuh Perhatian Admin) -->
-        <a href="{{ route('admin.pesanan.index', ['status' => \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI]) }}" 
-           class="p-4 rounded-2xl border transition-all {{ request('status') === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI ? 'bg-blue-100 border-blue-400 shadow-xs' : 'bg-blue-50/50 border-blue-200 hover:bg-blue-100/60' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-blue-800 block">Verifikasi</span>
-                @if($counts['menunggu_verifikasi'] > 0)
-                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                @endif
-            </div>
-            <span class="text-xl font-bold text-blue-900 mt-1 block">{{ $counts['menunggu_verifikasi'] }}</span>
-        </a>
-
-        <!-- Diproses -->
+        <!-- Dikemas -->
         <a href="{{ route('admin.pesanan.index', ['status' => \App\Models\Order::STATUS_DIPROSES]) }}" 
            class="p-4 rounded-2xl border transition-all {{ request('status') === \App\Models\Order::STATUS_DIPROSES ? 'bg-teal-100/60 border-teal-400 shadow-xs' : 'bg-surface-container-lowest border-surface-container hover:bg-surface-container-low' }}">
-            <span class="text-[11px] font-semibold text-teal-800 block">Diproses</span>
+            <span class="text-[11px] font-semibold text-teal-800 block">Dikemas</span>
             <span class="text-xl font-bold text-teal-900 mt-1 block">{{ $counts['diproses'] }}</span>
         </a>
 
@@ -81,8 +69,7 @@
                         class="w-full h-10 px-3 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0">
                     <option value="">Semua Status</option>
                     <option value="{{ \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN }}" {{ request('status') === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN ? 'selected' : '' }}>Menunggu Pembayaran</option>
-                    <option value="{{ \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI }}" {{ request('status') === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                    <option value="{{ \App\Models\Order::STATUS_DIPROSES }}" {{ request('status') === \App\Models\Order::STATUS_DIPROSES ? 'selected' : '' }}>Diproses</option>
+                    <option value="{{ \App\Models\Order::STATUS_DIPROSES }}" {{ request('status') === \App\Models\Order::STATUS_DIPROSES ? 'selected' : '' }}>Dikemas</option>
                     <option value="{{ \App\Models\Order::STATUS_DIKIRIM }}" {{ request('status') === \App\Models\Order::STATUS_DIKIRIM ? 'selected' : '' }}>Dikirim</option>
                     <option value="{{ \App\Models\Order::STATUS_SELESAI }}" {{ request('status') === \App\Models\Order::STATUS_SELESAI ? 'selected' : '' }}>Selesai</option>
                     <option value="{{ \App\Models\Order::STATUS_DIBATALKAN }}" {{ request('status') === \App\Models\Order::STATUS_DIBATALKAN ? 'selected' : '' }}>Dibatalkan</option>
@@ -128,7 +115,7 @@
                                         #{{ $order->nomor_pesanan }}
                                     </a>
                                     @if($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold ">
                                             Baru
                                         </span>
                                     @endif

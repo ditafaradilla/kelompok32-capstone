@@ -33,7 +33,7 @@ class InventoryManagementTest extends TestCase
         $response = $this->actingAs($this->admin())->post(route('admin.produk.store'), [
             'sku' => 'BC-BYI-001',
             'name' => 'Baju Bayi',
-            'category' => 'Pakaian',
+            'category' => 'Romper',
             'price' => 100000,
             'cost_price' => 50000,
             'min_stock' => 3,
@@ -68,7 +68,7 @@ class InventoryManagementTest extends TestCase
         $this->actingAs($this->admin())->put(route('admin.produk.update', $product), [
             'sku' => 'BC-BYI-001',
             'name' => 'Baju Bayi Organik',
-            'category' => 'Pakaian',
+            'category' => 'Romper',
             'price' => 120000,
             'cost_price' => 60000,
             'min_stock' => 3,
@@ -109,7 +109,7 @@ class InventoryManagementTest extends TestCase
         $product = Product::create([
             'sku' => 'BC-BYI-002',
             'name' => 'Celana Bayi',
-            'category' => 'Pakaian',
+            'category' => 'Romper',
             'price' => 50000,
             'cost_price' => 25000,
             'min_stock' => 2,
@@ -154,7 +154,7 @@ class InventoryManagementTest extends TestCase
         $product = Product::create([
             'sku' => 'BC-BYI-003',
             'name' => 'Jaket Bayi',
-            'category' => 'Pakaian',
+            'category' => 'Romper',
             'price' => 150000,
             'cost_price' => 75000,
             'min_stock' => 2,
@@ -200,7 +200,7 @@ class InventoryManagementTest extends TestCase
         $product = Product::create([
             'sku' => 'BC-BYI-004',
             'name' => 'Topi Bayi',
-            'category' => 'Aksesori',
+            'category' => 'Setelan',
             'price' => 40000,
             'cost_price' => 20000,
             'min_stock' => 5,
@@ -268,7 +268,7 @@ class InventoryManagementTest extends TestCase
         Product::create([
             'sku' => 'BC-BYI-005',
             'name' => 'Produk Kosong',
-            'category' => 'Pakaian',
+            'category' => 'Romper',
             'price' => 50000,
             'cost_price' => 25000,
             'min_stock' => 2,

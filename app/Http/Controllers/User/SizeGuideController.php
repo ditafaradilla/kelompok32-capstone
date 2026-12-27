@@ -30,7 +30,7 @@ class SizeGuideController extends Controller
             if (!empty($calcResult['ukuran_utama'])) {
                 $recommendedSize = $calcResult['ukuran_utama'];
                 $recommendedGuide = $sizeGuides->firstWhere('ukuran', $recommendedSize);
-                $recommendedProducts = Product::whereHas('variants', function ($query) use ($recommendedSize) {
+                $recommendedProducts = Product::inCatalog()->whereHas('variants', function ($query) use ($recommendedSize) {
                     $query->where('ukuran', $recommendedSize);
                 })
                     ->with(['variants.stocks.location'])

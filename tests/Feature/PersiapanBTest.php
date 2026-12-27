@@ -52,9 +52,9 @@ class PersiapanBTest extends TestCase
         $response = $this->actingAs($user)->get('/produk');
 
         $response->assertStatus(200);
-        $response->assertSee('Kaos Bayi Katun Combed Lembut');
+        $response->assertSee('Romper Bayi Katun Combed Lembut');
         $response->assertSee('Jumper Katun Organik Premium');
-        $response->assertSee('Kain Bedong Bayi Katun Bambu Lembut');
+        $response->assertSee('Piyama Bayi Katun Bambu Lembut');
     }
 
     /**
@@ -66,10 +66,10 @@ class PersiapanBTest extends TestCase
 
         $user = User::where('role', 'user')->first();
 
-        // Cari "Kaos"
-        $response = $this->actingAs($user)->get('/produk?q=Kaos');
+        // Cari "Romper"
+        $response = $this->actingAs($user)->get('/produk?q=Romper');
         $response->assertStatus(200);
-        $response->assertSee('Kaos Bayi Katun Combed Lembut');
+        $response->assertSee('Romper Bayi Katun Combed Lembut');
         $response->assertDontSee('Jumper Katun Organik Premium');
     }
 
@@ -86,7 +86,7 @@ class PersiapanBTest extends TestCase
         $response = $this->actingAs($user)->get('/produk?category=Jumper');
         $response->assertStatus(200);
         $response->assertSee('Jumper Katun Organik Premium');
-        $response->assertDontSee('Kain Bedong Bayi');
+        $response->assertDontSee('Piyama Bayi');
     }
 
     /**
@@ -101,8 +101,8 @@ class PersiapanBTest extends TestCase
         // Filter ukuran "NB" (Newborn)
         $response = $this->actingAs($user)->get('/produk?size=NB');
         $response->assertStatus(200);
-        $response->assertSee('Kain Bedong Bayi Katun Bambu Lembut');
-        $response->assertDontSee('Kaos Bayi Katun Combed Lembut');
+        $response->assertSee('Piyama Bayi Katun Bambu Lembut');
+        $response->assertDontSee('Romper Bayi Katun Combed Lembut');
     }
 
     /**

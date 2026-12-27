@@ -29,10 +29,8 @@
     <!-- Ringkasan Produk yang Diulas -->
     <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 border border-surface-container shadow-xs flex items-center gap-4">
         <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-container overflow-hidden shrink-0 border border-surface-container flex items-center justify-center">
-            @if($product->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->photo))
-                <img src="{{ \Illuminate\Support\Facades\Storage::url($product->photo) }}" 
-                     alt="{{ $product->name }}" 
-                     class="w-full h-full object-cover" />
+            @if($product)
+                <x-ui::product-photo :product="$product" />
             @else
                 <span class="material-symbols-outlined text-outline text-2xl">checkroom</span>
             @endif

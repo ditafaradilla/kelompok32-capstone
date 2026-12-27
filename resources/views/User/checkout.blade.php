@@ -9,7 +9,11 @@
     <nav class="flex items-center gap-1.5 text-xs text-outline pt-2 flex-wrap">
         <a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Beranda</a>
         <span class="material-symbols-outlined text-xs">chevron_right</span>
-        <a href="{{ route('keranjang.index') }}" class="hover:text-primary transition-colors">Keranjang</a>
+        @isset($buyNow)
+            <a href="{{ route('produk.show', $summary['items'][0]->variant->product_id) }}" class="hover:text-primary transition-colors">{{ $summary['items'][0]->variant->product->name }}</a>
+        @else
+            <a href="{{ route('keranjang.index') }}" class="hover:text-primary transition-colors">Keranjang</a>
+        @endisset
         <span class="material-symbols-outlined text-xs">chevron_right</span>
         <span class="text-on-surface font-semibold">Checkout</span>
     </nav>
@@ -17,11 +21,15 @@
     <!-- Page Header -->
     <div class="border-b border-surface-container pb-4">
         <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">Checkout Pesanan</h1>
-        <p class="text-xs text-on-surface-variant mt-0.5">Lengkapi data pengiriman dan pilih metode pembayaran untuk memproses pesanan Anda.</p>
+        <p class="text-xs text-on-surface-variant mt-0.5">Isi alamat pengiriman, lalu bayar dengan QRIS</p>
     </div>
 
     <form action="{{ route('checkout.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         @csrf
+        @isset($buyNow)
+            <input type="hidden" name="varian" value="{{ $buyNow['varian'] }}">
+            <input type="hidden" name="jumlah" value="{{ $buyNow['jumlah'] }}">
+        @endisset
 
         <!-- Kolom Kiri: Formulir Pengiriman & Metode Pembayaran (8 kolom) -->
         <div class="lg:col-span-8 space-y-6">
@@ -85,42 +93,13 @@
                 </div>
             </div>
 
-            <!-- 2. Pilihan Metode Pembayaran Manual -->
-            <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-5" x-data="{ method: '{{ old('metode_pembayaran', 'transfer_bank') }}' }">
+            <!-- 2. Pembayaran -->
+            <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-3">
                 <div class="flex items-center gap-2.5 border-b border-surface-container pb-3">
-                    <span class="material-symbols-outlined text-secondary text-xl">payments</span>
-                    <h2 class="text-base font-bold text-on-surface">Pilih Metode Pembayaran Manual</h2>
+                    <span class="material-symbols-outlined text-secondary text-xl">qr_code_2</span>
+                    <h2 class="text-base font-bold text-on-surface">Pembayaran QRIS</h2>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Opsi 1: Transfer Bank -->
-                    <label class="p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none"
-                           :class="method === 'transfer_bank' ? 'border-primary bg-primary/5 shadow-xs' : 'border-surface-container bg-surface-container-low hover:bg-surface-container'">
-                        <input type="radio" 
-                               name="metode_pembayaran" 
-                               value="transfer_bank" 
-                               x-model="method" 
-                               class="mt-1 text-primary focus:ring-primary" />
-                        <div class="space-y-1">
-                            <span class="font-bold text-xs text-on-surface block">Transfer Bank Manual</span>
-                            <p class="text-[11px] text-on-surface-variant">Transfer ke rekening BCA toko, lalu unggah bukti transfer.</p>
-                        </div>
-                    </label>
-
-                    <!-- Opsi 2: QRIS -->
-                    <label class="p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none"
-                           :class="method === 'qris' ? 'border-primary bg-primary/5 shadow-xs' : 'border-surface-container bg-surface-container-low hover:bg-surface-container'">
-                        <input type="radio" 
-                               name="metode_pembayaran" 
-                               value="qris" 
-                               x-model="method" 
-                               class="mt-1 text-primary focus:ring-primary" />
-                        <div class="space-y-1">
-                            <span class="font-bold text-xs text-on-surface block">QRIS (Semua E-Wallet & M-Banking)</span>
-                            <p class="text-[11px] text-on-surface-variant">Pindai kode QRIS dengan GoPay, OVO, Dana, BCA, dll.</p>
-                        </div>
-                    </label>
-                </div>
+                <p class="text-xs text-on-surface-variant">Kode QR muncul setelah pesanan dibuat. Bisa dipindai dengan GoPay, OVO, Dana, ShopeePay, atau m-banking. Pembayaran dikonfirmasi otomatis, tanpa unggah bukti.</p>
             </div>
 
         </div>
@@ -163,7 +142,7 @@
 
                     <div class="pt-2 border-t border-surface-container flex items-baseline justify-between">
                         <span class="text-sm font-bold text-on-surface">Total Pembayaran</span>
-                        <span class="text-xl font-extrabold text-primary">
+                        <span class="text-xl font-bold text-primary">
                             {{ rupiah($summary['total_price']) }}
                         </span>
                     </div>

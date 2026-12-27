@@ -49,15 +49,12 @@
                 <!-- Kategori -->
                 <div class="space-y-1">
                     <label class="text-xs font-semibold text-on-surface">Kategori Pakaian <span class="text-error">*</span></label>
-                    <input type="text" name="category" value="{{ old('category', $product->category) }}" list="category-suggestions" required class="w-full h-11 px-3 text-xs bg-surface-container-low rounded-xl border border-surface-container focus:ring-2 focus:ring-primary/40 outline-none text-on-surface" />
-                    <datalist id="category-suggestions">
-                        <option value="Jumper">
-                        <option value="Romper">
-                        <option value="Piyama">
-                        <option value="Setelan Katun">
-                        <option value="Baju Kutung">
-                        <option value="Aksesoris & Topi">
-                    </datalist>
+                    <select name="category" required class="w-full h-11 px-3 text-xs bg-surface-container-low rounded-xl border border-surface-container focus:ring-2 focus:ring-primary/40 outline-none text-on-surface">
+                        <option value="">Pilih kategori</option>
+                        @foreach(\App\Models\Product::CATEGORIES as $cat)
+                            <option value="{{ $cat }}" @selected(old('category', $product->category) === $cat)>{{ $cat }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <!-- SKU / Barcode Master -->
@@ -84,7 +81,7 @@
                 <div class="space-y-0.5">
                     <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-sm">notifications_active</span>
-                        <span>Batas Minimum Peringatan Stok (Fitur 11)</span>
+                        <span>Batas stok menipis</span>
                     </div>
                     <p class="text-[11px] text-amber-700">Peringatan otomatis muncul di dashboard jika stok total seluruh varian &le; batas minimum ini.</p>
                 </div>
@@ -158,7 +155,7 @@
                                     <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                                         <div class="space-y-0.5 min-w-0">
                                             <div class="text-[11px] font-bold text-on-surface truncate">{{ $loc->name }}</div>
-                                            <span class="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
+                                            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
                                         </div>
                                         <input type="number" name="variants[{{ $idx }}][stocks][{{ $loc->id }}]" value="{{ old('variants.'.$idx.'.stocks.'.$loc->id, $varStocks[$loc->id] ?? 0) }}" min="0" class="w-16 h-8 px-2 text-xs bg-surface-container-low rounded border border-surface-container text-center font-bold text-on-surface outline-none" />
                                     </div>
@@ -200,7 +197,7 @@
                                     <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                                         <div class="space-y-0.5 min-w-0">
                                             <div class="text-[11px] font-bold text-on-surface truncate">{{ $loc->name }}</div>
-                                            <span class="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
+                                            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
                                         </div>
                                         <input type="number" name="variants[0][stocks][{{ $loc->id }}]" value="0" min="0" class="w-16 h-8 px-2 text-xs bg-surface-container-low rounded border border-surface-container text-center font-bold text-on-surface outline-none" />
                                     </div>
@@ -298,7 +295,7 @@
                         <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                             <div class="space-y-0.5 min-w-0">
                                 <div class="text-[11px] font-bold text-on-surface truncate">{{ $loc->name }}</div>
-                                <span class="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded {{ $loc->type === 'toko' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700' }}">{{ $loc->type }}</span>
                             </div>
                             <input type="number" name="variants[${variantIndex}][stocks][{{ $loc->id }}]" value="0" min="0" class="w-16 h-8 px-2 text-xs bg-surface-container-low rounded border border-surface-container text-center font-bold text-on-surface outline-none" />
                         </div>

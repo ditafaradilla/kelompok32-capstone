@@ -3,8 +3,29 @@
 @section('title', $product->name . ' - Baby Corner')
 
 @section('content')
-<div class="w-full max-w-[1280px] px-4 lg:px-8 mx-auto flex flex-col gap-8 pb-16">
-    
+@php
+    $guides = $sizeGuides->whereIn('ukuran', $product->variants->pluck('ukuran'));
+    $sizeCount = $product->variants->pluck('ukuran')->filter()->unique()->count();
+    $colorCount = $product->variants->pluck('warna')->filter()->unique()->count();
+    $lengths = $guides->pluck('panjang_cm')->filter();
+@endphp
+
+{{-- Sub-navigasi menempel --}}
+<div class="sticky top-[var(--nav-offset)] z-30 w-full border-b border-surface-container bg-surface/95 backdrop-blur transition-[top] duration-300">
+    <div class="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-4 px-4 lg:px-8">
+        <span class="truncate text-ui-body font-semibold text-on-surface">{{ $product->name }}</span>
+        <nav aria-label="Bagian halaman" class="flex shrink-0 items-center gap-5 text-ui-small text-on-surface-variant">
+            <a href="#keunggulan" class="hidden hover:text-primary sm:inline">Keunggulan</a>
+            <a href="#ukuran" class="hidden hover:text-primary sm:inline">Ukuran</a>
+            <a href="#section-ulasan" class="hidden hover:text-primary sm:inline">Ulasan</a>
+            <x-ui::button size="sm" href="#beli">Beli</x-ui::button>
+        </nav>
+    </div>
+</div>
+
+<div class="mx-auto flex w-full max-w-[1280px] flex-col gap-20 px-4 pb-16 pt-4 lg:px-8">
+
+    <div class="space-y-4">
     <!-- Breadcrumb -->
     <nav class="flex items-center gap-1.5 text-xs text-outline pt-2 flex-wrap">
         <a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Beranda</a>
@@ -16,7 +37,8 @@
         <span class="text-on-surface font-semibold truncate max-w-[200px]">{{ $product->name }}</span>
     </nav>
 
-    <!-- Detail Produk Grid -->
+    {{-- Hero: foto besar dan pembelian --}}
+    <div id="beli" class="grid scroll-mt-44 grid-cols-1 items-start gap-8 lg:grid-cols-12"
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" 
          x-data="variantSelector({
              variants: {{ Js::from($variantsData) }},
@@ -24,42 +46,14 @@
              recommendedSize: '{{ $recommendation['ukuran_utama'] ?? '' }}',
              alternativeSize: '{{ $recommendation['alternatif'] ?? '' }}'
          })">
-        
-        <!-- Kolom Kiri: Galeri Foto Produk -->
-        <div class="lg:col-span-5 space-y-4">
-            <div class="relative w-full aspect-square rounded-3xl bg-surface-container-low border border-surface-container overflow-hidden flex items-center justify-center shadow-xs">
-                @if(!empty($product->photo))
-                    <img src="{{ asset('storage/' . $product->photo) }}" alt="{{ $product->name }}" class="w-full h-full object-cover" />
-                @else
-                    <div class="flex flex-col items-center justify-center text-outline/40 p-8 text-center">
-                        <span class="material-symbols-outlined text-7xl text-primary/30 mb-2">styler</span>
-                        <span class="text-xs font-semibold text-outline">Baby Corner Organik</span>
-                        <span class="text-[10px] text-outline/60 mt-1">100% Katun Organik Bersertifikasi</span>
-                    </div>
-                @endif
 
-                <!-- Badge Kategori -->
-                <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-xs font-semibold text-on-surface shadow-xs">
-                    {{ $product->category }}
-                </span>
-            </div>
-
-            <!-- Jaminan Kualitas di Bawah Foto -->
-            <div class="grid grid-cols-2 gap-3 text-[11px] text-on-surface-variant">
-                <div class="p-3 rounded-2xl bg-surface-container-low flex items-center gap-2">
-                    <span class="material-symbols-outlined text-secondary text-base shrink-0">verified</span>
-                    <span>OEKO-TEX Certified</span>
-                </div>
-                <div class="p-3 rounded-2xl bg-surface-container-low flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-base shrink-0">sanitizer</span>
-                    <span>Medical-grade Pack</span>
-                </div>
+        <div class="lg:col-span-7 lg:sticky lg:top-32">
+            <div class="aspect-square overflow-hidden rounded-ui-lg bg-surface-container-low lg:aspect-[4/5] lg:max-h-[640px] lg:w-full">
+                <x-ui::product-photo :product="$product" />
             </div>
         </div>
 
-        <!-- Kolom Kanan: Informasi, Rekomendasi Ukuran & Pemilih Varian -->
-        <div class="lg:col-span-7 bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-sm space-y-6">
-            
+        <div class="space-y-6 lg:col-span-5">
             <!-- Judul & Harga -->
             <div class="space-y-2 pb-4 border-b border-surface-container">
                 <div class="text-[11px] font-mono text-outline">SKU: <span x-text="currentVariant ? currentVariant.sku : '{{ $product->sku }}'"></span></div>
@@ -80,7 +74,7 @@
                 </div>
 
                 <div class="flex items-baseline gap-3 pt-1">
-                    <div class="text-2xl sm:text-3xl font-extrabold text-primary">
+                    <div class="text-2xl sm:text-3xl font-bold text-primary">
                         {{ rupiah($product->price) }}
                     </div>
                     <span class="text-[11px] text-outline">Harga per potong</span>
@@ -153,7 +147,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="flex items-baseline gap-2.5">
                                 <span class="text-xs font-semibold text-outline">Ukuran Disarankan:</span>
-                                <span class="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                                <span class="text-2xl sm:text-3xl font-bold text-primary tracking-tight">
                                     {{ $recSize }}
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full {{ $recommendation['status'] === 'batas' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' }} text-[10px] font-bold">
@@ -233,7 +227,7 @@
                         </div>
                         <div>
                             <h4 class="text-xs font-bold text-on-surface">Isi data bayi untuk mendapat rekomendasi ukuran</h4>
-                            <p class="text-[11px] text-on-surface-variant">Sistem kami akan memilihkan ukuran pakaian yang paling pas otomatis.</p>
+                            <p class="text-[11px] text-on-surface-variant">Ukuran yang disarankan akan tampil di sini</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -309,7 +303,7 @@
                                     }"
                                     class="px-3.5 py-2 rounded-xl border text-xs transition-all flex items-center gap-1.5">
                                 <span x-text="item.warna"></span>
-                                <span x-show="item.stok_tersedia <= 0" class="text-[9px] uppercase font-bold text-error">(Habis)</span>
+                                <span x-show="item.stok_tersedia <= 0" class="text-[9px] font-bold text-error">(Habis)</span>
                             </button>
                         </template>
                     </div>
@@ -397,6 +391,19 @@
                     </button>
                 </form>
 
+                {{-- Beli Langsung: langsung ke checkout tanpa lewat keranjang (form GET terpisah) --}}
+                <form id="beli-langsung" action="{{ route('checkout.index') }}" method="GET">
+                    <input type="hidden" name="varian" :value="currentVariant ? currentVariant.id : ''">
+                    <input type="hidden" name="jumlah" :value="qty">
+                    <button type="submit"
+                            :disabled="!currentVariant || isOutOfStock"
+                            :class="(!currentVariant || isOutOfStock) ? 'border-surface-container text-outline cursor-not-allowed' : 'border-primary text-primary hover:bg-primary/10 cursor-pointer'"
+                            class="w-full h-12 rounded-2xl border-2 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                        <span class="material-symbols-outlined text-base">bolt</span>
+                        <span>Beli Langsung</span>
+                    </button>
+                </form>
+
                 {{-- SLOT FRI-16: tombol WhatsApp --}}
                 @if(\App\Support\WhatsApp::productLink($product))
                     <div class="pt-1">
@@ -410,21 +417,44 @@
                     </div>
                 @endif
             </div>
+        </div>
+    </div>
+    </div>
 
-            <!-- Deskripsi Produk -->
-            <div class="pt-4 border-t border-surface-container space-y-2">
-                <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider text-outline flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-sm">description</span>
-                    <span>Deskripsi Produk</span>
-                </h3>
-                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                    {{ $product->description ?: 'Pakaian bayi katun organik berkualitas tinggi, didesain khusus untuk memberikan kelembutan alami dan kenyamanan maksimal bagi buah hati Anda.' }}
-                </p>
-            </div>
+    {{-- Keunggulan: bento grid --}}
+    <section id="keunggulan" class="scroll-mt-44 space-y-8">
+        <x-ui::section-heading label="{{ $product->category }}" title="Tentang bahannya" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <x-ui::bento-card title="{{ $product->bahan ?: '100% Katun Organik' }}" image="tidur.jpg" class="md:col-span-2">
+                {{ $product->deskripsi_bahan ?: 'Katun organik untuk kulit bayi yang peka' }}
+            </x-ui::bento-card>
+            <x-ui::bento-card title="OEKO-TEX Certified">Bersertifikasi bebas zat kimia berbahaya</x-ui::bento-card>
+            <x-ui::bento-card title="Kemasan tersegel">Dikemas bersih sebelum dikirim</x-ui::bento-card>
+            <x-ui::bento-card title="Tentang produk ini" class="md:col-span-2">
+                {{ $product->description ?: 'Pakaian bayi untuk dipakai sehari-hari.' }}
+            </x-ui::bento-card>
+        </div>
+        <div class="grid grid-cols-3 gap-4 pt-4">
+            <x-ui::stat :value="$sizeCount" label="pilihan ukuran" />
+            <x-ui::stat :value="$colorCount" label="pilihan warna" />
+            <x-ui::stat :value="$lengths->isNotEmpty() ? (float) $lengths->min() . '–' . (float) $lengths->max() . ' cm' : '-'" label="panjang" />
+        </div>
+    </section>
 
+    <section class="space-y-8">
+        <x-ui::section-heading title="Untuk setiap momen si kecil" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <x-ui::bento-card title="Tidur" image="tidur.jpg" class="aspect-[3/4]" />
+            <x-ui::bento-card title="Bermain" image="bermain.jpg" class="aspect-[3/4]" />
+            <x-ui::bento-card title="Santai" image="santai.jpg" class="aspect-[3/4]" />
+        </div>
+    </section>
+
+    <section id="ukuran" class="mx-auto w-full max-w-3xl scroll-mt-44 space-y-6">
+        <x-ui::section-heading title="Ukuran dan bahan" />
             <!-- Panduan Ukuran dan Bahan -->
-            <div class="pt-4 border-t border-surface-container space-y-4">
-                <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider text-outline flex items-center gap-1.5">
+            <div class="space-y-4">
+                <h3 class="text-xs font-bold text-on-surface r text-outline flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-sm">straighten</span>
                     <span>Panduan ukuran dan bahan</span>
                 </h3>
@@ -485,12 +515,14 @@
                     </table>
                 </div>
             </div>
+    </section>
 
+    <section class="mx-auto w-full max-w-3xl">
             {{-- SLOT FRI-07: rating & ulasan --}}
-            <div id="section-ulasan" class="pt-6 border-t border-surface-container space-y-5">
+            <div id="section-ulasan" class="space-y-5 scroll-mt-40">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                     <div>
-                        <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider text-outline flex items-center gap-1.5">
+                        <h3 class="text-sm font-bold text-on-surface r text-outline flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-sm">hotel_class</span>
                             <span>Penilaian &amp; Ulasan Pembeli</span>
                         </h3>
@@ -521,7 +553,7 @@
                     <!-- Skor Rata-rata -->
                     <div class="sm:col-span-5 text-center sm:text-left flex flex-col items-center sm:items-start justify-center border-b sm:border-b-0 sm:border-r border-surface-container pb-4 sm:pb-0 sm:pr-4">
                         <div class="flex items-baseline gap-1">
-                            <span class="text-3xl sm:text-4xl font-extrabold text-on-surface">{{ number_format($averageRating, 1) }}</span>
+                            <span class="text-3xl sm:text-4xl font-bold text-on-surface">{{ number_format($averageRating, 1) }}</span>
                             <span class="text-xs text-outline font-semibold">/ 5.0</span>
                         </div>
 
@@ -602,6 +634,15 @@
                                     <p class="text-xs text-on-surface-variant leading-relaxed pl-10 whitespace-pre-line">{{ $r->ulasan }}</p>
                                 @endif
 
+                                @if($r->balasan)
+                                    <div class="ml-10 rounded-xl bg-surface-container-low border-l-2 border-primary px-3 py-2 text-xs">
+                                        <div class="font-bold text-on-surface">Balasan Baby Corner
+                                            <span class="font-normal text-[10px] text-outline">• {{ $r->dibalas_pada?->translatedFormat('d M Y') }}</span>
+                                        </div>
+                                        <p class="text-on-surface-variant leading-relaxed whitespace-pre-line">{{ $r->balasan }}</p>
+                                    </div>
+                                @endif
+
                                 <!-- Tombol Ubah / Hapus untuk Pemilik Ulasan -->
                                 @if(auth()->check() && $r->user_id === auth()->id())
                                     <div class="flex items-center justify-end gap-3 pl-10 pt-1 text-xs">
@@ -645,25 +686,17 @@
                     </div>
                 @endif
             </div>
+    </section>
 
-        </div>
-
-    </div>
-
-    <!-- Produk Terkait (4 Produk Kategori Serupa) -->
     @if($relatedProducts->count() > 0)
-        <div class="space-y-4 pt-8 border-t border-surface-container">
-            <div>
-                <h2 class="text-base sm:text-lg font-bold text-on-surface">Pilihan Lain Kategori {{ $product->category }}</h2>
-                <p class="text-xs text-on-surface-variant">Rekomendasi pakaian bayi katun organik sejenis</p>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <section class="space-y-8">
+            <x-ui::section-heading title="Pilihan lain kategori {{ $product->category }}" />
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 @foreach($relatedProducts as $rel)
-                    @include('User.components.product-card', ['product' => $rel])
+                    <x-ui::product-card :product="$rel" />
                 @endforeach
             </div>
-        </div>
+        </section>
     @endif
 
 </div>

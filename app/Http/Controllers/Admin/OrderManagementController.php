@@ -4,11 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Payment;
-use App\Models\Transaction;
+use App\Services\Midtrans;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class OrderManagementController extends Controller
@@ -109,79 +107,6 @@ class OrderManagementController extends Controller
     }
 
     /**
-     * Verifikasi bukti pembayaran, ubah status ke diproses, dan catat transaksi pemasukan (idempotent).
-     */
-    public function verify(Order $order)
-    {
-        $payment = $order->payment;
-        if (!$payment || $payment->status_pembayaran !== Payment::STATUS_MENUNGGU_VERIFIKASI) {
-            return back()->with('error', 'Pesanan tidak dalam status menunggu verifikasi pembayaran.');
-        }
-
-        DB::transaction(function () use ($order, $payment) {
-            // 1. Perbarui status pembayaran & pesanan
-            $payment->status_pembayaran = Payment::STATUS_LUNAS;
-            $payment->save();
-
-            $order->changeStatus(
-                Order::STATUS_DIPROSES,
-                'Pembayaran berhasil diverifikasi oleh admin.',
-                Auth::id()
-            );
-
-            // 2. Catat tepat 1 transaksi pemasukan di tabel transactions (idempotent)
-            $exists = Transaction::where('reference', $order->nomor_pesanan)->exists();
-            if (!$exists) {
-                $method = ($payment->metode_pembayaran === Payment::METODE_QRIS) ? 'QRIS' : 'Transfer Bank';
-
-                Transaction::create([
-                    'transaction_date' => date('Y-m-d'),
-                    'type'             => Transaction::TYPE_INCOME,
-                    'category'         => 'Penjualan Online',
-                    'amount'           => $order->total_harga,
-                    'payment_status'   => Transaction::STATUS_PAID,
-                    'payment_method'   => $method,
-                    'reference'        => $order->nomor_pesanan,
-                    'description'      => "Penjualan online pesanan #{$order->nomor_pesanan} ({$order->nama_penerima})",
-                    'created_by'       => Auth::id(),
-                ]);
-            }
-        });
-
-        return back()->with('success', "Pesanan #{$order->nomor_pesanan} berhasil diverifikasi dan diproses. Pemasukan telah dicatat di pembukuan.");
-    }
-
-    /**
-     * Tolak bukti pembayaran dengan catatan admin, kembalikan status ke menunggu pembayaran.
-     */
-    public function reject(Request $request, Order $order)
-    {
-        $request->validate([
-            'catatan_admin' => 'required|string|max:500',
-        ], [
-            'catatan_admin.required' => 'Alasan / catatan penolakan bukti pembayaran wajib diisi.',
-            'catatan_admin.max'      => 'Catatan admin maksimal 500 karakter.',
-        ]);
-
-        $payment = $order->payment;
-        if (!$payment) {
-            return back()->with('error', 'Informasi pembayaran tidak ditemukan.');
-        }
-
-        $payment->status_pembayaran = Payment::STATUS_DITOLAK;
-        $payment->catatan_admin = $request->catatan_admin;
-        $payment->save();
-
-        $order->changeStatus(
-            Order::STATUS_MENUNGGU_PEMBAYARAN,
-            'Bukti pembayaran ditolak admin: ' . $request->catatan_admin,
-            Auth::id()
-        );
-
-        return back()->with('success', "Bukti pembayaran pesanan #{$order->nomor_pesanan} ditolak. Pesanan dikembalikan ke status menunggu pembayaran.");
-    }
-
-    /**
      * Perbarui status pesanan secara manual oleh admin sesuai transisi yang sah (FRI-05).
      */
     public function updateStatus(Request $request, Order $order)
@@ -214,6 +139,17 @@ class OrderManagementController extends Controller
         $validated = $request->validate($rules, $messages);
 
         try {
+            // Pesanan lama yang masih "menunggu verifikasi": tandai lunas sekaligus catat pemasukan
+            if ($order->status_pesanan === Order::STATUS_MENUNGGU_VERIFIKASI && $validated['status'] === Order::STATUS_DIPROSES) {
+                $order->markPaid($validated['catatan'] ?? 'Pembayaran dikonfirmasi admin.', Auth::id());
+
+                return back()->with('success', "Pesanan #{$order->nomor_pesanan} sekarang dikemas.");
+            }
+
+            if ($validated['status'] === Order::STATUS_DIBATALKAN && !app(Midtrans::class)->closePending($order)) {
+                return back()->with('error', 'Pesanan ini ternyata sudah dibayar. Muat ulang halaman.');
+            }
+
             $order->changeStatus(
                 $validated['status'],
                 $validated['catatan'] ?? null,

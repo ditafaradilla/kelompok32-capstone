@@ -103,7 +103,7 @@ class FRI04PemesananPembayaranTest extends TestCase
 
         // Cek payment record
         $this->assertNotNull($order->payment);
-        $this->assertEquals(Payment::METODE_TRANSFER, $order->payment->metode_pembayaran);
+        $this->assertEquals(Payment::METODE_QRIS, $order->payment->metode_pembayaran);
         $this->assertEquals(100000, $order->payment->jumlah_bayar);
         $this->assertEquals(Payment::STATUS_BELUM_BAYAR, $order->payment->status_pembayaran);
 
@@ -182,7 +182,7 @@ class FRI04PemesananPembayaranTest extends TestCase
     }
 
     /**
-     * Skenario 4: Validasi form checkout mewajibkan nama, nomor telepon, alamat, dan metode pembayaran valid.
+     * Skenario 4: Validasi form checkout mewajibkan nama, nomor telepon, dan alamat.
      */
     public function test_skenario_4_validasi_form_checkout(): void
     {
@@ -197,62 +197,7 @@ class FRI04PemesananPembayaranTest extends TestCase
 
         // Kirim form kosong
         $response = $this->actingAs($user)->post(route('checkout.store'), []);
-        $response->assertSessionHasErrors(['nama_penerima', 'telepon_penerima', 'alamat_pengiriman', 'metode_pembayaran']);
-
-        // Kirim metode pembayaran tidak valid
-        $resInvalidMethod = $this->actingAs($user)->post(route('checkout.store'), [
-            'nama_penerima'     => 'Bunda Sarah',
-            'telepon_penerima'  => '081234567890',
-            'alamat_pengiriman' => 'Jl. Flamboyan No. 1',
-            'metode_pembayaran' => 'crypto_currency',
-        ]);
-        $resInvalidMethod->assertSessionHasErrors(['metode_pembayaran']);
-    }
-
-    /**
-     * Skenario 5: Pelanggan mengunggah file bukti pembayaran, mengubah status menjadi menunggu verifikasi.
-     */
-    public function test_skenario_5_unggah_bukti_pembayaran(): void
-    {
-        Storage::fake('public');
-
-        $user = User::factory()->create();
-        [$product, $variant] = $this->createProductWithStock('Sarung Tangan Bayi', 20000, 10, 'toko');
-
-        $order = Order::create([
-            'user_id'           => $user->id,
-            'nomor_pesanan'     => Order::generateNomorPesanan(),
-            'tanggal_pesanan'   => now(),
-            'total_harga'       => 20000,
-            'alamat_pengiriman' => 'Alamat Uji',
-            'nama_penerima'     => 'Bunda Sarah',
-            'telepon_penerima'  => '081234567890',
-            'status_pesanan'    => Order::STATUS_MENUNGGU_PEMBAYARAN,
-        ]);
-
-        $payment = Payment::create([
-            'order_id'          => $order->id,
-            'metode_pembayaran' => Payment::METODE_TRANSFER,
-            'jumlah_bayar'      => 20000,
-            'status_pembayaran' => Payment::STATUS_BELUM_BAYAR,
-        ]);
-
-        $file = UploadedFile::fake()->create('bukti_transfer.jpg', 100, 'image/jpeg');
-
-        $response = $this->actingAs($user)->post(route('pesanan.uploadBukti', $order), [
-            'bukti_bayar' => $file,
-        ]);
-
-        $response->assertSessionHas('success');
-
-        $order->refresh();
-        $payment->refresh();
-
-        $this->assertEquals(Order::STATUS_MENUNGGU_VERIFIKASI, $order->status_pesanan);
-        $this->assertEquals(Payment::STATUS_MENUNGGU_VERIFIKASI, $payment->status_pembayaran);
-        $this->assertNotNull($payment->bukti_bayar);
-        $this->assertNotNull($payment->tanggal_bayar);
-        Storage::disk('public')->assertExists($payment->bukti_bayar);
+        $response->assertSessionHasErrors(['nama_penerima', 'telepon_penerima', 'alamat_pengiriman']);
     }
 
     /**
@@ -345,103 +290,9 @@ class FRI04PemesananPembayaranTest extends TestCase
         // User B mencoba membuka halaman pembayaran order A
         $this->actingAs($userB)->get(route('pesanan.pembayaran', $orderA))->assertForbidden();
 
-        // User B mencoba upload bukti bayar order A
-        $this->actingAs($userB)->post(route('pesanan.uploadBukti', $orderA), [
-            'bukti_bayar' => UploadedFile::fake()->create('fake.jpg', 100, 'image/jpeg'),
-        ])->assertForbidden();
 
         // User B mencoba membatalkan order A
         $this->actingAs($userB)->post(route('pesanan.cancel', $orderA))->assertForbidden();
-    }
-
-    /**
-     * Skenario 8: Verifikasi admin mengubah status ke diproses dan mencatat transaksi pemasukan.
-     */
-    public function test_skenario_8_verifikasi_admin_membuat_tepat_satu_transaksi_income(): void
-    {
-        $admin = $this->createAdminUser();
-        $user = User::factory()->create();
-
-        [$product, $variant] = $this->createProductWithStock('Jaket Bayi Lucu', 120000, 10, 'toko');
-
-        $order = Order::create([
-            'user_id'           => $user->id,
-            'nomor_pesanan'     => 'BC-20261110-0099',
-            'tanggal_pesanan'   => now(),
-            'total_harga'       => 120000,
-            'alamat_pengiriman' => 'Jl. Cemara No. 12',
-            'nama_penerima'     => 'Bunda Sarah',
-            'telepon_penerima'  => '081234567890',
-            'status_pesanan'    => Order::STATUS_MENUNGGU_VERIFIKASI,
-        ]);
-
-        Payment::create([
-            'order_id'          => $order->id,
-            'metode_pembayaran' => Payment::METODE_QRIS,
-            'jumlah_bayar'      => 120000,
-            'status_pembayaran' => Payment::STATUS_MENUNGGU_VERIFIKASI,
-            'bukti_bayar'       => 'payment-proofs/sample.jpg',
-            'tanggal_bayar'     => now(),
-        ]);
-
-        $response = $this->actingAs($admin)->post(route('admin.pesanan.verify', $order));
-        $response->assertSessionHas('success');
-
-        $order->refresh();
-        $this->assertEquals(Order::STATUS_DIPROSES, $order->status_pesanan);
-        $this->assertEquals(Payment::STATUS_LUNAS, $order->payment->status_pembayaran);
-
-        // Cek pencatatan Transaksi Pembukuan
-        $transaction = Transaction::where('reference', $order->nomor_pesanan)->first();
-        $this->assertNotNull($transaction);
-        $this->assertEquals(Transaction::TYPE_INCOME, $transaction->type);
-        $this->assertEquals('Penjualan Online', $transaction->category);
-        $this->assertEquals(120000, $transaction->amount);
-        $this->assertEquals('QRIS', $transaction->payment_method);
-        $this->assertEquals(Transaction::STATUS_PAID, $transaction->payment_status);
-    }
-
-    /**
-     * Skenario 9: Idempotensi verifikasi admin - memanggil verifikasi berulang kali tidak menggandakan transaksi.
-     */
-    public function test_skenario_9_verifikasi_dua_kali_tidak_menggandakan_transaksi_idempotent(): void
-    {
-        $admin = $this->createAdminUser();
-        $user = User::factory()->create();
-
-        [$product, $variant] = $this->createProductWithStock('Sepatu Rajut Bayi', 55000, 10, 'toko');
-
-        $order = Order::create([
-            'user_id'           => $user->id,
-            'nomor_pesanan'     => 'BC-20261110-0088',
-            'tanggal_pesanan'   => now(),
-            'total_harga'       => 55000,
-            'alamat_pengiriman' => 'Alamat Tes',
-            'nama_penerima'     => 'Bunda Sarah',
-            'telepon_penerima'  => '081234567890',
-            'status_pesanan'    => Order::STATUS_MENUNGGU_VERIFIKASI,
-        ]);
-
-        Payment::create([
-            'order_id'          => $order->id,
-            'metode_pembayaran' => Payment::METODE_TRANSFER,
-            'jumlah_bayar'      => 55000,
-            'status_pembayaran' => Payment::STATUS_MENUNGGU_VERIFIKASI,
-            'bukti_bayar'       => 'payment-proofs/sample.jpg',
-            'tanggal_bayar'     => now(),
-        ]);
-
-        // Verifikasi pertama
-        $this->actingAs($admin)->post(route('admin.pesanan.verify', $order));
-        $this->assertEquals(1, Transaction::where('reference', $order->nomor_pesanan)->count());
-
-        // Simulasi jika dipanggil lagi
-        $order->payment->status_pembayaran = Payment::STATUS_MENUNGGU_VERIFIKASI;
-        $order->payment->save();
-        $this->actingAs($admin)->post(route('admin.pesanan.verify', $order));
-
-        // Transaksi tetap hanya 1 (tidak duplikat)
-        $this->assertEquals(1, Transaction::where('reference', $order->nomor_pesanan)->count());
     }
 
     /**
@@ -465,49 +316,45 @@ class FRI04PemesananPembayaranTest extends TestCase
 
         $this->actingAs($user)->get(route('admin.pesanan.index'))->assertForbidden();
         $this->actingAs($user)->get(route('admin.pesanan.show', $order))->assertForbidden();
-        $this->actingAs($user)->post(route('admin.pesanan.verify', $order))->assertForbidden();
-        $this->actingAs($user)->post(route('admin.pesanan.reject', $order))->assertForbidden();
     }
 
-    /**
-     * Skenario 11: Admin menolak bukti pembayaran dan memberikan catatan penolakan.
-     */
-    public function test_skenario_11_admin_menolak_bukti_pembayaran(): void
+    public function test_beli_langsung_hanya_memesan_varian_itu_dan_keranjang_tetap(): void
     {
-        $admin = $this->createAdminUser();
         $user = User::factory()->create();
+        [, $inCart] = $this->createProductWithStock('Isi Keranjang', 30000, 10);
+        [, $variant, , $stock] = $this->createProductWithStock('Beli Langsung', 50000, 5);
+        CartItem::create(['user_id' => $user->id, 'product_variant_id' => $inCart->id, 'jumlah' => 1]);
 
-        [$product, $variant] = $this->createProductWithStock('Celemek Bayi', 18000, 10, 'toko');
+        $this->actingAs($user)
+            ->get(route('checkout.index', ['varian' => $variant->id, 'jumlah' => 2]))
+            ->assertOk()
+            ->assertSee('Beli Langsung')
+            ->assertDontSee('Isi Keranjang');
 
-        $order = Order::create([
-            'user_id'           => $user->id,
-            'nomor_pesanan'     => Order::generateNomorPesanan(),
-            'tanggal_pesanan'   => now(),
-            'total_harga'       => 18000,
-            'alamat_pengiriman' => 'Alamat Tes',
-            'nama_penerima'     => 'Bunda Sarah',
-            'telepon_penerima'  => '081234567890',
-            'status_pesanan'    => Order::STATUS_MENUNGGU_VERIFIKASI,
-        ]);
-
-        Payment::create([
-            'order_id'          => $order->id,
+        $this->actingAs($user)->post(route('checkout.store'), [
+            'varian' => $variant->id,
+            'jumlah' => 2,
+            'nama_penerima' => 'Bunda Sarah',
+            'telepon_penerima' => '081234567890',
+            'alamat_pengiriman' => 'Jl. Contoh No. 1',
             'metode_pembayaran' => Payment::METODE_TRANSFER,
-            'jumlah_bayar'      => 18000,
-            'status_pembayaran' => Payment::STATUS_MENUNGGU_VERIFIKASI,
-            'bukti_bayar'       => 'payment-proofs/sample.jpg',
-            'tanggal_bayar'     => now(),
-        ]);
+        ])->assertSessionHasNoErrors();
 
-        $response = $this->actingAs($admin)->post(route('admin.pesanan.reject', $order), [
-            'catatan_admin' => 'Foto bukti transfer buram dan nominal tidak terlihat jelas.',
-        ]);
+        $order = Order::where('user_id', $user->id)->sole();
+        $this->assertEquals(100000, $order->total_harga);
+        $this->assertEquals([$variant->id], $order->items->pluck('product_variant_id')->all());
+        $this->assertEquals(3, $stock->fresh()->quantity);
+        $this->assertEquals(1, CartItem::where('user_id', $user->id)->count());
+    }
 
-        $response->assertSessionHas('success');
+    public function test_beli_langsung_melebihi_stok_ditolak(): void
+    {
+        $user = User::factory()->create();
+        [$product, $variant] = $this->createProductWithStock('Jumper', 50000, 1);
 
-        $order->refresh();
-        $this->assertEquals(Order::STATUS_MENUNGGU_PEMBAYARAN, $order->status_pesanan);
-        $this->assertEquals(Payment::STATUS_DITOLAK, $order->payment->status_pembayaran);
-        $this->assertEquals('Foto bukti transfer buram dan nominal tidak terlihat jelas.', $order->payment->catatan_admin);
+        $this->actingAs($user)
+            ->get(route('checkout.index', ['varian' => $variant->id, 'jumlah' => 3]))
+            ->assertRedirect(route('produk.show', $product->id))
+            ->assertSessionHas('error');
     }
 }

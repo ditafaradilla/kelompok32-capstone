@@ -136,7 +136,7 @@ class RevisiJalurPelacakanTest extends TestCase
                 ->assertSee('#' . $order->nomor_pesanan)
                 ->assertSee($order->status_label)
                 ->assertSee('Dibayar')
-                ->assertSee('Diproses')
+                ->assertSee('Dikemas')
                 ->assertSee('Dikirim')
                 ->assertSee('Selesai')
                 ->assertSee('Lacak Pesanan')
@@ -145,12 +145,10 @@ class RevisiJalurPelacakanTest extends TestCase
     }
 
     /**
-     * Skenario 3: Setelah checkout dan setelah unggah bukti bayar, halaman pembayaran menampilkan tombol Lacak Pesanan dan Lihat Riwayat Pembelian.
+     * Skenario 3: Setelah checkout halaman pembayaran menampilkan tombol Lacak Pesanan dan Lihat Riwayat Pembelian.
      */
-    public function test_tombol_lacak_dan_riwayat_tampil_setelah_checkout_dan_unggah_bukti(): void
+    public function test_tombol_lacak_dan_riwayat_tampil_setelah_checkout(): void
     {
-        Storage::fake('public');
-
         $user = User::factory()->create();
         [$product, $variant] = $this->createProductWithStock();
 
@@ -173,19 +171,6 @@ class RevisiJalurPelacakanTest extends TestCase
 
         $payPageAfterCheckout = $this->actingAs($user)->get(route('pesanan.pembayaran', $order));
         $payPageAfterCheckout->assertOk()
-            ->assertSee('Lacak Pesanan')
-            ->assertSee('Lihat Riwayat Pembelian')
-            ->assertSee(route('pesanan.lacak', $order), false)
-            ->assertSee(route('riwayat.index'), false);
-
-        // 2. Unggah bukti pembayaran
-        $file = UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg');
-        $this->actingAs($user)->post(route('pesanan.uploadBukti', $order), [
-            'bukti_bayar' => $file,
-        ])->assertRedirect();
-
-        $payPageAfterUpload = $this->actingAs($user)->get(route('pesanan.pembayaran', $order));
-        $payPageAfterUpload->assertOk()
             ->assertSee('Lacak Pesanan')
             ->assertSee('Lihat Riwayat Pembelian')
             ->assertSee(route('pesanan.lacak', $order), false)

@@ -14,139 +14,67 @@
         <span class="text-on-surface font-semibold">Pelacakan Pesanan #{{ $order->nomor_pesanan }}</span>
     </nav>
 
-    <!-- Header & Status Pesanan -->
-    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-mono text-outline">Nomor Pesanan:</span>
-                <span class="text-sm font-mono font-bold text-on-surface">#{{ $order->nomor_pesanan }}</span>
-                <span class="text-xs text-outline">•</span>
-                <span class="text-xs text-on-surface-variant">{{ $order->tanggal_pesanan->translatedFormat('d F Y, H:i') }} WIB</span>
+    @php
+        $batal = $order->status_pesanan === \App\Models\Order::STATUS_DIBATALKAN;
+        $steps = [
+            1 => [\App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN, 'Menunggu Pembayaran', 'payments', 'Segera selesaikan pembayaran agar pesanan segera dikemas.'],
+            2 => [\App\Models\Order::STATUS_DIPROSES, 'Dikemas', 'inventory_2', 'Pesananmu sedang dikemas dan disiapkan untuk dikirim.'],
+            3 => [\App\Models\Order::STATUS_DIKIRIM, 'Dikirim', 'local_shipping', 'Paket sedang dalam perjalanan. Tekan Pesanan Diterima setelah paketnya sampai dengan baik.'],
+            4 => [\App\Models\Order::STATUS_SELESAI, 'Selesai', 'check_circle', 'Pesanan telah selesai diterima. Terima kasih telah berbelanja di Baby Corner.'],
+        ];
+        $currentRank = collect($steps)->search(fn ($s) => $s[0] === $order->status_pesanan) ?: 1;
+        // waktu tiap tahap diambil dari riwayat
+        $waktu = $order->histories->keyBy('status');
+    @endphp
+
+    <!-- Status pesanan dan jalurnya (FRI-05) -->
+    <section class="neu rounded-ui-lg p-4 sm:p-10">
+        <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div class="max-w-xl space-y-2">
+                <p class="text-ui-small text-ui-muted">
+                    <span class="font-semibold tabular-nums text-ui-foreground">#{{ $order->nomor_pesanan }}</span>
+                    · {{ $order->tanggal_pesanan->locale('id')->translatedFormat('j F Y, H:i') }} WIB
+                </p>
+                <h1 class="text-3xl font-semibold sm:text-4xl">{{ $order->status_label }}</h1>
+                <p class="text-ui-body text-ui-secondary">
+                    {{ $batal ? 'Proses transaksi dihentikan. Seluruh alokasi stok produk telah dikembalikan ke toko.' : $steps[$currentRank][3] }}
+                </p>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight mt-1">Pelacakan & Status Pesanan</h1>
-        </div>
 
-        <div>
-            @php
-                $badgeClasses = match($order->status_pesanan) {
-                    \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => 'bg-amber-100 text-amber-800 border-amber-300',
-                    \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI => 'bg-blue-100 text-blue-800 border-blue-300',
-                    \App\Models\Order::STATUS_DIPROSES             => 'bg-teal-100 text-teal-800 border-teal-300',
-                    \App\Models\Order::STATUS_DIKIRIM              => 'bg-purple-100 text-purple-800 border-purple-300',
-                    \App\Models\Order::STATUS_SELESAI              => 'bg-green-100 text-green-800 border-green-300',
-                    \App\Models\Order::STATUS_DIBATALKAN           => 'bg-rose-100 text-rose-800 border-rose-300',
-                    default                                        => 'bg-gray-100 text-gray-800 border-gray-300',
-                };
-            @endphp
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border {{ $badgeClasses }}">
-                <span class="w-2 h-2 rounded-full bg-current"></span>
-                {{ $order->status_label }}
-            </span>
-        </div>
-    </div>
-
-    <!-- STEPPER STATUS PELACAKAN (FRI-05) -->
-    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-6">
-        
-        @if($order->status_pesanan === \App\Models\Order::STATUS_DIBATALKAN)
-            <!-- Kondisi Khusus: Dibatalkan (Berwarna Error) -->
-            <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start sm:items-center gap-3">
-                <span class="material-symbols-outlined text-rose-600 text-3xl shrink-0">cancel</span>
-                <div class="space-y-1">
-                    <h3 class="text-sm font-bold text-rose-900">Pesanan Ini Telah Dibatalkan</h3>
-                    <p class="text-xs text-rose-800">
-                        Pesanan telah dibatalkan dan proses transaksi dihentikan. Seluruh alokasi stok produk telah dikembalikan ke toko.
-                    </p>
-                </div>
-            </div>
-        @else
-            @php
-                $stepRanks = [
-                    \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => 1,
-                    \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI => 2,
-                    \App\Models\Order::STATUS_DIPROSES             => 3,
-                    \App\Models\Order::STATUS_DIKIRIM              => 4,
-                    \App\Models\Order::STATUS_SELESAI              => 5,
-                ];
-                $currentRank = $stepRanks[$order->status_pesanan] ?? 1;
-
-                $steps = [
-                    1 => ['key' => 'menunggu_pembayaran', 'title' => 'Menunggu Pembayaran', 'icon' => 'payments'],
-                    2 => ['key' => 'menunggu_verifikasi', 'title' => 'Diverifikasi',         'icon' => 'verified_user'],
-                    3 => ['key' => 'diproses',             'title' => 'Diproses',             'icon' => 'inventory_2'],
-                    4 => ['key' => 'dikirim',              'title' => 'Dikirim',              'icon' => 'local_shipping'],
-                    5 => ['key' => 'selesai',              'title' => 'Selesai',              'icon' => 'check_circle'],
-                ];
-            @endphp
-
-            <!-- Stepper Linear Bar -->
-            <div class="w-full">
-                <div class="grid grid-cols-5 gap-2 relative">
-                    @foreach($steps as $rank => $step)
-                        @php
-                            $isDone = $currentRank > $rank;
-                            $isActive = $currentRank === $rank;
-                        @endphp
-                        <div class="flex flex-col items-center text-center relative z-10">
-                            <!-- Step Circle -->
-                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm transition-all {{ $isDone ? 'bg-primary text-white shadow-xs' : ($isActive ? 'bg-primary-container text-on-primary-container ring-4 ring-primary/20 font-extrabold shadow-sm' : 'bg-surface-container text-outline') }}">
-                                @if($isDone)
-                                    <span class="material-symbols-outlined text-base sm:text-xl">check</span>
-                                @else
-                                    <span class="material-symbols-outlined text-base sm:text-xl">{{ $step['icon'] }}</span>
-                                @endif
-                            </div>
-                            <!-- Step Title -->
-                            <span class="mt-2 text-[11px] sm:text-xs font-semibold line-clamp-2 {{ $isActive ? 'text-primary font-bold' : ($isDone ? 'text-on-surface' : 'text-outline') }}">
-                                {{ $step['title'] }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
-
-        <!-- Banner Aksi Tambahan Berdasarkan Status -->
-        @if($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN)
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-amber-600 text-xl shrink-0">pending_actions</span>
-                    <span>Segera selesaikan pembayaran agar pesanan dapat diproses ke tahap verifikasi.</span>
-                </div>
-                <a href="{{ route('pesanan.pembayaran', $order) }}" class="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-all text-center shrink-0">
-                    Bayar Sekarang
-                </a>
-            </div>
-        @elseif($order->status_pesanan === \App\Models\Order::STATUS_DIKIRIM)
-            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-                <div class="flex items-start sm:items-center gap-3">
-                    <span class="material-symbols-outlined text-emerald-600 text-2xl shrink-0">package_2</span>
-                    <div>
-                        <h4 class="font-bold text-xs text-emerald-900">Pesanan Sedang Dalam Perjalanan</h4>
-                        <p class="text-[11px] text-emerald-800 mt-0.5">Sudah menerima paket pesanan dengan baik? Tekan tombol di samping untuk menyelesaikan transaksi.</p>
-                    </div>
-                </div>
-                <!-- Tombol Pesanan Diterima (FRI-05) -->
-                <form action="{{ route('pesanan.terima', $order) }}" 
-                      method="POST" 
-                      onsubmit="return confirm('Konfirmasi bahwa Anda telah menerima pesanan ini dengan kondisi baik? Status akan diselesaikan.');"
-                      class="shrink-0">
+            @if($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN)
+                <x-ui::button :href="route('pesanan.pembayaran', $order)">Bayar Sekarang</x-ui::button>
+            @elseif($order->status_pesanan === \App\Models\Order::STATUS_DIKIRIM)
+                <form action="{{ route('pesanan.terima', $order) }}" method="POST" class="shrink-0"
+                      onsubmit="return confirm('Konfirmasi bahwa Anda telah menerima pesanan ini dengan kondisi baik? Status akan diselesaikan.');">
                     @csrf
-                    <button type="submit" 
-                            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs hover:bg-emerald-800 transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
-                        <span class="material-symbols-outlined text-sm">check_circle</span>
-                        <span>Pesanan Diterima</span>
-                    </button>
+                    <x-ui::button type="submit"><span class="material-symbols-outlined text-[18px]">check_circle</span> Pesanan Diterima</x-ui::button>
                 </form>
-            </div>
-        @elseif($order->status_pesanan === \App\Models\Order::STATUS_SELESAI)
-            <div class="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-xs flex items-center gap-2 shadow-xs">
-                <span class="material-symbols-outlined text-green-600 text-xl">verified</span>
-                <span>Pesanan telah selesai diterima. Terima kasih telah berbelanja di Baby Corner!</span>
-            </div>
-        @endif
+            @endif
+        </div>
 
-    </div>
+        @unless($batal)
+            <ol class="mt-10 grid grid-cols-4" aria-label="Perjalanan pesanan">
+                @foreach($steps as $rank => [$status, $title, $icon])
+                    @php
+                        $isDone = $currentRank > $rank || ($rank === 4 && $currentRank === 4);
+                        $isActive = $currentRank === $rank && !$isDone;
+                    @endphp
+                    <li class="relative flex min-w-0 flex-col items-center gap-2 px-0.5 text-center" @if($isActive) aria-current="step" @endif>
+                        @if($rank > 1)
+                            <span aria-hidden="true" class="absolute right-1/2 top-5 w-full border-t-2 sm:top-6 {{ $currentRank >= $rank ? 'border-ui-primary' : 'border-dashed border-ui-muted/40' }}"></span>
+                        @endif
+                        <span class="relative flex h-10 w-10 items-center justify-center rounded-full sm:h-12 sm:w-12 {{ $isDone ? 'bg-ui-primary text-white' : ($isActive ? 'border-2 border-ui-primary bg-ui-card text-ui-primary ring-4 ring-ui-primary/15' : 'border border-ui-border bg-ui-raised text-ui-muted') }}">
+                            <span class="material-symbols-outlined text-[20px]">{{ $isDone ? 'check' : $icon }}</span>
+                        </span>
+                        <span class="text-[10px] leading-tight sm:text-ui-small {{ $isDone || $isActive ? 'font-bold text-ui-foreground' : 'text-ui-muted' }}">{{ $title }}</span>
+                        @if($currentRank >= $rank && $waktu->has($status))
+                            <span class="hidden text-ui-meta tabular-nums text-ui-muted sm:block">{{ $waktu[$status]->created_at->locale('id')->translatedFormat('j M, H:i') }}</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        @endunless
+    </section>
 
     <!-- KARTU INFORMASI RESI & KURIR (Bila Ada) -->
     @if($order->kurir || $order->nomor_resi)
@@ -164,8 +92,8 @@
             @if($order->nomor_resi)
                 <div class="flex items-center gap-2 bg-surface-container-low px-4 py-2.5 rounded-2xl border border-surface-container">
                     <div>
-                        <span class="text-[10px] text-outline uppercase font-semibold block">Nomor Resi:</span>
-                        <span id="nomor-resi-text" class="text-xs font-mono font-bold text-on-surface tracking-wider">{{ $order->nomor_resi }}</span>
+                        <span class="text-[10px] text-outline font-semibold block">Nomor Resi:</span>
+                        <span id="nomor-resi-text" class="text-xs font-mono font-bold text-on-surface">{{ $order->nomor_resi }}</span>
                     </div>
                     <button type="button" 
                             onclick="navigator.clipboard.writeText('{{ $order->nomor_resi }}'); alert('Nomor resi {{ $order->nomor_resi }} berhasil disalin ke clipboard!');" 
@@ -184,59 +112,33 @@
         <!-- Kolom Kiri: Riwayat Status & Daftar Item (8 kolom) -->
         <div class="lg:col-span-8 space-y-6">
 
-            <!-- TIMELINE RIWAYAT STATUS PESANAN (FRI-05) -->
+            <!-- Riwayat status (FRI-05), terbaru di bawah -->
             <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-5">
-                <div class="flex items-center gap-2.5 border-b border-surface-container pb-3">
-                    <span class="material-symbols-outlined text-primary text-xl">history</span>
-                    <h2 class="text-base font-bold text-on-surface">Riwayat Perjalanan Pesanan</h2>
-                </div>
+                <h2 class="text-base font-bold text-on-surface border-b border-surface-container pb-3">Riwayat Perjalanan Pesanan</h2>
 
-                <div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
+                <ol>
                     @forelse($order->histories as $history)
-                        @php
-                            $histBadge = match($history->status) {
-                                \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN => 'bg-amber-100 text-amber-800 border-amber-300',
-                                \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI => 'bg-blue-100 text-blue-800 border-blue-300',
-                                \App\Models\Order::STATUS_DIPROSES             => 'bg-teal-100 text-teal-800 border-teal-300',
-                                \App\Models\Order::STATUS_DIKIRIM              => 'bg-purple-100 text-purple-800 border-purple-300',
-                                \App\Models\Order::STATUS_SELESAI              => 'bg-green-100 text-green-800 border-green-300',
-                                \App\Models\Order::STATUS_DIBATALKAN           => 'bg-rose-100 text-rose-800 border-rose-300',
-                                default                                        => 'bg-gray-100 text-gray-800 border-gray-300',
-                            };
-                        @endphp
-                        <div class="relative">
-                            <!-- Bullet Icon on Timeline -->
-                            <div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-surface-container-lowest border-2 border-primary flex items-center justify-center">
-                                <div class="w-2 h-2 rounded-full bg-primary"></div>
+                        <li class="relative pl-8 pb-6 last:pb-0">
+                            @unless($loop->last)
+                                <span aria-hidden="true" class="absolute left-[7px] top-5 bottom-0 border-l-2 border-dashed border-ui-muted/40"></span>
+                            @endunless
+                            <span aria-hidden="true" class="absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-ui-primary {{ $loop->last ? 'bg-ui-primary ring-4 ring-ui-primary/15' : 'bg-ui-card' }}"></span>
+
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                                <p class="text-ui-body font-bold text-ui-foreground">{{ $history->status_label }}</p>
+                                <p class="text-ui-meta tabular-nums text-ui-muted">{{ $history->created_at->locale('id')->translatedFormat('j M Y, H:i') }} WIB</p>
                             </div>
-
-                            <div class="bg-surface-container-low/60 rounded-2xl p-4 border border-surface-container text-xs space-y-1.5">
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $histBadge }}">
-                                        {{ $history->status_label }}
-                                    </span>
-                                    <span class="text-[11px] text-outline">
-                                        {{ $history->created_at->translatedFormat('d M Y, H:i') }} WIB
-                                    </span>
-                                </div>
-
-                                @if($history->catatan)
-                                    <p class="text-on-surface mt-1 leading-relaxed">{{ $history->catatan }}</p>
-                                @endif
-
-                                @if($history->changer)
-                                    <div class="text-[10px] text-outline">
-                                        Oleh: <span class="font-semibold text-on-surface-variant">{{ $history->changer->name }}</span>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
+                            @if($history->catatan)
+                                <p class="mt-1 text-ui-small text-ui-secondary">{{ $history->catatan }}</p>
+                            @endif
+                            @if($history->changer)
+                                <p class="mt-0.5 text-ui-meta text-ui-muted">Oleh {{ $history->changer->name }}</p>
+                            @endif
+                        </li>
                     @empty
-                        <div class="text-xs text-outline italic">
-                            Belum ada riwayat tercatat untuk pesanan ini.
-                        </div>
+                        <li class="text-ui-small text-ui-muted">Belum ada riwayat tercatat untuk pesanan ini.</li>
                     @endforelse
-                </div>
+                </ol>
             </div>
 
             <!-- Daftar Produk -->
@@ -255,10 +157,8 @@
                         <div class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
                             <!-- Foto Produk -->
                             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-container overflow-hidden shrink-0 border border-surface-container flex items-center justify-center">
-                                @if($product && $product->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->photo))
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($product->photo) }}" 
-                                         alt="{{ $item->nama_produk }}" 
-                                         class="w-full h-full object-cover" />
+                                @if($product)
+                                    <x-ui::product-photo :product="$product" />
                                 @else
                                     <span class="material-symbols-outlined text-outline text-2xl">checkroom</span>
                                 @endif
@@ -321,7 +221,7 @@
         </div>
 
         <!-- Kolom Kanan: Rincian Pembayaran & Aksi (4 kolom) -->
-        <div class="lg:col-span-4 space-y-6">
+        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             
             <!-- Ringkasan Pembayaran -->
             <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 border border-surface-container shadow-xs space-y-5">
@@ -332,7 +232,7 @@
                 <div class="space-y-3 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="text-outline">Metode Pembayaran</span>
-                        <span class="font-bold text-on-surface">{{ $order->payment?->metode_label ?? 'Transfer Bank' }}</span>
+                        <span class="font-bold text-on-surface">{{ $order->payment?->metode_label ?? 'QRIS' }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -345,21 +245,10 @@
                     @if($order->payment?->tanggal_bayar)
                         <div class="flex items-center justify-between">
                             <span class="text-outline">Waktu Pembayaran</span>
-                            <span class="text-on-surface">{{ $order->payment->tanggal_bayar->translatedFormat('d M Y, H:i') }}</span>
+                            <span class="text-on-surface">{{ $order->payment->tanggal_bayar->locale('id')->translatedFormat('j M Y, H:i') }}</span>
                         </div>
                     @endif
 
-                    @if($order->payment?->bukti_bayar)
-                        <div class="pt-2 border-t border-surface-container flex items-center justify-between">
-                            <span class="text-outline">Bukti Transfer</span>
-                            <a href="{{ \Illuminate\Support\Facades\Storage::url($order->payment->bukti_bayar) }}" 
-                               target="_blank" 
-                               class="text-primary font-bold hover:underline inline-flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">visibility</span>
-                                Lihat File
-                            </a>
-                        </div>
-                    @endif
                 </div>
 
                 <!-- Rincian Biaya -->
@@ -399,12 +288,6 @@
                                 <span>Batalkan Pesanan</span>
                             </button>
                         </form>
-                    @elseif($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI)
-                        <a href="{{ route('pesanan.pembayaran', $order) }}" 
-                           class="w-full h-10 rounded-xl bg-surface-container text-on-surface text-xs font-bold hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined text-base">receipt_long</span>
-                            <span>Periksa / Ubah Bukti Bayar</span>
-                        </a>
                     @endif
 
                     <a href="{{ route('pesanan.show', $order) }}" 

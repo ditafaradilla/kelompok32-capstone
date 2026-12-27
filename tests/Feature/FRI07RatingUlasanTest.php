@@ -29,7 +29,7 @@ class FRI07RatingUlasanTest extends TestCase
         $product = Product::create([
             'name'       => $name,
             'sku'        => 'BC-TEST-' . uniqid(),
-            'category'   => 'Pakaian',
+            'category'   => 'Romper',
             'price'      => $price,
             'cost_price' => $price * 0.5,
             'min_stock'  => 2,

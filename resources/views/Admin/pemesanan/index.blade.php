@@ -2,7 +2,7 @@
 
 @section('title', 'Pemesanan Barang ke Pemasok')
 @section('page-title', 'Pemesanan Barang ke Pemasok')
-@section('page-subtitle', 'Sesuai Diagram Alir: Catatan pesanan pembelian barang (Purchase Order) ke pemasok/konveksi baju bayi')
+@section('page-subtitle', 'Catatan pembelian barang ke pemasok')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">

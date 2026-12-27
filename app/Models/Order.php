@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use App\Services\Midtrans;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class Order extends Model
 {
     use HasFactory;
+
+    /** Lama waktu bayar sebelum pesanan batal otomatis. */
+    public const BATAS_BAYAR_JAM = 24;
 
     // Status Pesanan Konstanta
     public const STATUS_MENUNGGU_PEMBAYARAN = 'menunggu_pembayaran';
@@ -22,7 +28,7 @@ class Order extends Model
     public const STATUS_LABELS = [
         self::STATUS_MENUNGGU_PEMBAYARAN => 'Menunggu Pembayaran',
         self::STATUS_MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
-        self::STATUS_DIPROSES             => 'Diproses',
+        self::STATUS_DIPROSES             => 'Dikemas',
         self::STATUS_DIKIRIM              => 'Dikirim',
         self::STATUS_SELESAI              => 'Selesai',
         self::STATUS_DIBATALKAN           => 'Dibatalkan',
@@ -251,6 +257,95 @@ class Order extends Model
                 'changed_by' => $userId,
             ]);
         });
+    }
+
+    public function batasBayar(): Carbon
+    {
+        return $this->tanggal_pesanan->copy()->addHours(self::BATAS_BAYAR_JAM);
+    }
+
+    /**
+     * Batalkan pesanan yang belum dibayar sampai lewat batas waktu (stok dikembalikan).
+     */
+    public static function batalkanKedaluwarsa(): void
+    {
+        $expired = self::where('status_pesanan', self::STATUS_MENUNGGU_PEMBAYARAN)
+            ->where('tanggal_pesanan', '<=', now()->subHours(self::BATAS_BAYAR_JAM))
+            ->limit(20)
+            ->get();
+
+        foreach ($expired as $order) {
+            try {
+                // Cek ke Midtrans dulu: kalau ternyata sudah dibayar, jangan dibatalkan
+                if (!app(Midtrans::class)->closePending($order)) {
+                    continue;
+                }
+
+                DB::transaction(function () use ($order) {
+                    $locked = self::lockForUpdate()->findOrFail($order->id);
+
+                    if ($locked->status_pesanan !== self::STATUS_MENUNGGU_PEMBAYARAN) {
+                        return;
+                    }
+
+                    $locked->changeStatus(
+                        self::STATUS_DIBATALKAN,
+                        'Dibatalkan otomatis: tidak dibayar dalam ' . self::BATAS_BAYAR_JAM . ' jam.'
+                    );
+                    // Dibatalkan sistem, bukan oleh pengguna yang sedang membuka halaman
+                    $locked->histories()->reorder()->latest('id')->first()->update(['changed_by' => null]);
+                });
+            } catch (\Exception $e) {
+                report($e); // dicoba lagi pada pengecekan berikutnya
+            }
+        }
+    }
+
+    /**
+     * Tandai pesanan lunas: status langsung "Dikemas" dan pemasukan dicatat.
+     * Aman dipanggil berkali-kali (webhook dan cek status bisa datang bersamaan).
+     */
+    public function markPaid(string $catatan, ?int $userId = null): void
+    {
+        DB::transaction(function () use ($catatan, $userId) {
+            $order = self::lockForUpdate()->findOrFail($this->id);
+            $payment = $order->payment;
+
+            if (!$payment || $payment->status_pembayaran === Payment::STATUS_LUNAS) {
+                return;
+            }
+
+            $payment->status_pembayaran = Payment::STATUS_LUNAS;
+            $payment->tanggal_bayar = now();
+            $payment->qr_url = null;
+
+            // Uang masuk untuk pesanan yang sudah batal: jangan dikirim, tandai untuk refund
+            if ($order->status_pesanan === self::STATUS_DIBATALKAN) {
+                $payment->catatan_admin = 'Dibayar setelah pesanan dibatalkan. Perlu refund lewat dashboard Midtrans.';
+                $payment->save();
+                Log::warning("Pesanan batal {$order->nomor_pesanan} menerima pembayaran, perlu refund.");
+
+                return;
+            }
+
+            $payment->save();
+            $order->status_pesanan = self::STATUS_DIPROSES;
+            $order->save();
+            $order->histories()->create(['status' => self::STATUS_DIPROSES, 'catatan' => $catatan, 'changed_by' => $userId]);
+
+            Transaction::firstOrCreate(['reference' => $order->nomor_pesanan], [
+                'transaction_date' => date('Y-m-d'),
+                'type'             => Transaction::TYPE_INCOME,
+                'category'         => 'Penjualan Online',
+                'amount'           => $order->total_harga,
+                'payment_status'   => Transaction::STATUS_PAID,
+                'payment_method'   => $payment->metode_pembayaran === Payment::METODE_QRIS ? 'QRIS' : 'Transfer Bank',
+                'description'      => "Penjualan online pesanan #{$order->nomor_pesanan} ({$order->nama_penerima})",
+                'created_by'       => $userId,
+            ]);
+        });
+
+        $this->refresh();
     }
 
     /**

@@ -18,8 +18,8 @@
                         "surface-container-low": "#f0f3ff",
                         "on-surface": "#111c2c", "on-surface-variant": "#40484d",
                         "outline": "#71787e", "outline-variant": "#c0c7ce",
-                        "primary": "#216586", "on-primary": "#ffffff",
-                        "primary-container": "#6aa6ca", "on-primary-container": "#003a52",
+                        "primary": "#23456f", "on-primary": "#ffffff",
+                        "primary-container": "#7c93b5", "on-primary-container": "#003a52",
                         "primary-fixed": "#c5e7ff", "on-primary-fixed": "#001e2d",
                         "secondary": "#2f694a", "secondary-container": "#b2f1c8", "on-secondary-container": "#356f50",
                         "tertiary-container": "#d18f75", "on-tertiary-container": "#562916",
@@ -45,26 +45,15 @@
         }
     </script>
     <style>::-webkit-scrollbar { display: none; } html, body { margin: 0; padding: 0; }</style>
+    <x-ui::theme />
+    <x-ui::admin-theme />
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
 @include('Admin.partials.sidebar')
 
 <div class="pl-72 flex flex-col min-h-screen">
-    <header class="fixed top-0 left-72 right-0 h-20 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div class="h-20 w-full px-8 flex items-center justify-between">
-            <div class="text-title-md font-semibold">@yield('title')</div>
-            <div class="flex items-center gap-3">
-                <div class="flex flex-col text-right">
-                    <span class="text-label-md text-on-surface">{{ Auth::user()->name }}</span>
-                    <span class="text-label-sm text-outline uppercase">Admin Baby Corner</span>
-                </div>
-                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-                </div>
-            </div>
-        </div>
-    </header>
+        <x-ui::admin-navbar :title="$__env->yieldContent('title', 'Keuangan')" />
 
     <main class="flex-1 w-full pt-28 bg-surface px-8 pb-12">
         @if (session('success'))
@@ -78,7 +67,7 @@
     </main>
 
     <footer class="w-full bg-surface-container-low py-4">
-        <div class="px-8 text-on-surface-variant text-label-sm">© 2026 Baby Corner. Backoffice E-Commerce Baju Bayi.</div>
+        <div class="px-8 text-on-surface-variant text-label-sm">© 2026 Baby Corner</div>
     </footer>
 </div>
 @include('Admin.Partials.order-notifications')

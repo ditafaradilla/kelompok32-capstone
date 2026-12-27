@@ -14,15 +14,11 @@
 
     <!-- Page Header -->
     <div class="text-center max-w-2xl mx-auto space-y-2">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
-            <span class="material-symbols-outlined text-xs">straighten</span>
-            <span>Standar Ukuran Baby Corner Organik</span>
-        </div>
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface tracking-tight">
-            Panduan dan Rekomendasi Ukuran Bayi
+            Panduan ukuran
         </h1>
         <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-            Gunakan tabel standar atau kalkulator cepat di bawah ini untuk menemukan ukuran pakaian yang paling pas, nyaman, dan tidak cepat sempit bagi si kecil.
+            Cocokkan usia, berat, dan tinggi si kecil dengan tabel, atau pakai hitungan di bawah
         </p>
     </div>
 
@@ -31,8 +27,8 @@
         <div class="flex items-center gap-2 pb-3 border-b border-surface-container">
             <span class="material-symbols-outlined text-primary text-xl">calculate</span>
             <div>
-                <h2 class="text-sm sm:text-base font-bold text-on-surface">Kalkulator Cepat Rekomendasi Ukuran</h2>
-                <p class="text-[11px] text-on-surface-variant">Cukup masukkan usia, berat, dan tinggi si kecil tanpa harus login atau menyimpan data profil.</p>
+                <h2 class="text-sm sm:text-base font-bold text-on-surface">Hitung ukuran si kecil</h2>
+                <p class="text-[11px] text-on-surface-variant">Data ini tidak disimpan</p>
             </div>
         </div>
 
@@ -103,9 +99,9 @@
                     <div class="p-5 rounded-2xl bg-primary/5 border border-primary/20 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="space-y-1">
-                                <span class="text-[10px] uppercase font-bold text-primary tracking-wider">Hasil Rekomendasi Ukuran:</span>
+                                <span class="text-[10px] font-bold text-primary r">Hasil Rekomendasi Ukuran:</span>
                                 <div class="flex items-baseline gap-2">
-                                    <span class="text-3xl font-extrabold text-primary">{{ $calcResult['ukuran_utama'] }}</span>
+                                    <span class="text-3xl font-bold text-primary">{{ $calcResult['ukuran_utama'] }}</span>
                                     <span class="px-2 py-0.5 rounded-full {{ $calcResult['status'] === 'batas' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' }} text-[10px] font-bold">
                                         {{ $calcResult['status'] === 'batas' ? 'Naik 1 Ukuran' : 'Ukuran Pas' }}
                                     </span>
@@ -138,7 +134,7 @@
 
                         <!-- Detail Produk yang Direkomendasikan (Bahan, Panjang, Lebar, Alasan) -->
                         <div class="pt-3 border-t border-primary/15 space-y-3">
-                            <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+                            <h3 class="text-xs font-bold text-on-surface r flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-sm text-primary">checkroom</span>
                                 <span>Detail Produk Ukuran {{ $calcResult['ukuran_utama'] }}</span>
                             </h3>
@@ -149,7 +145,7 @@
                                         <div class="p-4 rounded-2xl bg-white border border-surface-container space-y-2.5 shadow-xs">
                                             <div class="flex items-start justify-between gap-2">
                                                 <div>
-                                                    <span class="text-[10px] font-bold uppercase text-primary">{{ $recProduct->category }}</span>
+                                                    <span class="text-[10px] font-bold text-primary">{{ $recProduct->category }}</span>
                                                     <h4 class="text-xs sm:text-sm font-bold text-on-surface">{{ $recProduct->name }}</h4>
                                                 </div>
                                                 <a href="{{ route('produk.show', $recProduct) }}" class="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white text-[11px] font-semibold shrink-0 transition-colors">
@@ -209,7 +205,7 @@
             <span class="material-symbols-outlined text-secondary text-xl">table_chart</span>
             <div>
                 <h2 class="text-sm sm:text-base font-bold text-on-surface">Tabel Acuan Standar Ukuran Baju Bayi</h2>
-                <p class="text-[11px] text-on-surface-variant">Rujukan resmi spesifikasi konveksi pakaian Baby Corner</p>
+                <p class="text-[11px] text-on-surface-variant">Ukuran pakaian Baby Corner</p>
             </div>
         </div>
 

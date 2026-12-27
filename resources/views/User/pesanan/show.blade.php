@@ -58,32 +58,19 @@
                 <span class="material-symbols-outlined text-amber-600 text-2xl shrink-0">pending_actions</span>
                 <div>
                     <span class="font-bold block text-sm">Menunggu Pembayaran</span>
-                    <span>Silakan selesaikan pembayaran dan unggah bukti transfer agar pesanan Anda dapat segera kami proses.</span>
+                    <span>Silakan selesaikan pembayaran QRIS. Pesanan langsung dikemas setelah pembayaran masuk.</span>
                 </div>
             </div>
             <a href="{{ route('pesanan.pembayaran', $order) }}" class="px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-all text-center shrink-0 shadow-sm">
                 Bayar Sekarang
             </a>
         </div>
-    @elseif($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI)
-        <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-            <div class="flex items-start sm:items-center gap-2.5">
-                <span class="material-symbols-outlined text-blue-600 text-2xl shrink-0">hourglass_top</span>
-                <div>
-                    <span class="font-bold block text-sm">Bukti Pembayaran Sedang Diverifikasi</span>
-                    <span>Admin kami sedang memeriksa bukti transfer Anda. Kami akan memperbarui status pesanan dalam waktu maksimal 1x24 jam.</span>
-                </div>
-            </div>
-            <a href="{{ route('pesanan.pembayaran', $order) }}" class="px-4 py-2 rounded-xl bg-blue-100 text-blue-900 font-bold text-xs hover:bg-blue-200 transition-colors text-center shrink-0">
-                Lihat Bukti Bayar
-            </a>
-        </div>
     @elseif($order->status_pesanan === \App\Models\Order::STATUS_DIPROSES)
         <div class="p-5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 text-xs flex items-center gap-2.5 shadow-xs">
             <span class="material-symbols-outlined text-teal-600 text-2xl shrink-0">inventory_2</span>
             <div>
-                <span class="font-bold block text-sm">Pesanan Sedang Dipersiapkan</span>
-                <span>Pembayaran Anda telah diverifikasi oleh admin. Kami sedang mengemas produk pesanan Anda dengan rapi dan aman.</span>
+                <span class="font-bold block text-sm">Pesanan Sedang Dikemas</span>
+                <span>Pembayaran Anda sudah diterima. Kami sedang mengemas produk pesanan Anda dengan rapi dan aman.</span>
             </div>
         </div>
     @endif
@@ -109,10 +96,8 @@
                         <div class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
                             <!-- Foto Produk -->
                             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-container overflow-hidden shrink-0 border border-surface-container flex items-center justify-center">
-                                @if($product && $product->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->photo))
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($product->photo) }}" 
-                                         alt="{{ $item->nama_produk }}" 
-                                         class="w-full h-full object-cover" />
+                                @if($product)
+                                    <x-ui::product-photo :product="$product" />
                                 @else
                                     <span class="material-symbols-outlined text-outline text-2xl">checkroom</span>
                                 @endif
@@ -241,7 +226,7 @@
                 <div class="space-y-3 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="text-outline">Metode Pembayaran</span>
-                        <span class="font-bold text-on-surface">{{ $order->payment?->metode_label ?? 'Transfer Bank' }}</span>
+                        <span class="font-bold text-on-surface">{{ $order->payment?->metode_label ?? 'QRIS' }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -258,17 +243,6 @@
                         </div>
                     @endif
 
-                    @if($order->payment?->bukti_bayar)
-                        <div class="pt-2 border-t border-surface-container flex items-center justify-between">
-                            <span class="text-outline">Bukti Transfer</span>
-                            <a href="{{ \Illuminate\Support\Facades\Storage::url($order->payment->bukti_bayar) }}" 
-                               target="_blank" 
-                               class="text-primary font-bold hover:underline inline-flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">visibility</span>
-                                Lihat File
-                            </a>
-                        </div>
-                    @endif
                 </div>
 
                 <!-- Rincian Biaya -->
@@ -308,12 +282,6 @@
                                 <span>Batalkan Pesanan</span>
                             </button>
                         </form>
-                    @elseif($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_VERIFIKASI)
-                        <a href="{{ route('pesanan.pembayaran', $order) }}" 
-                           class="w-full h-10 rounded-xl bg-surface-container text-on-surface text-xs font-bold hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined text-base">receipt_long</span>
-                            <span>Periksa / Ubah Bukti Bayar</span>
-                        </a>
                     @endif
 
                     <!-- Tombol Lacak Pesanan -->

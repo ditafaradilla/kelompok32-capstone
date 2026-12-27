@@ -3,255 +3,132 @@
 @section('title', 'Pembayaran Pesanan #' . $order->nomor_pesanan . ' - Baby Corner')
 
 @section('content')
-<div class="w-full max-w-[960px] px-4 lg:px-8 mx-auto flex flex-col gap-6 pb-16">
-    
-    <!-- Breadcrumb -->
+@php
+    $menunggu = $order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN;
+    $lunas = $order->payment?->status_pembayaran === \App\Models\Payment::STATUS_LUNAS;
+@endphp
+<div class="w-full max-w-[560px] px-4 mx-auto flex flex-col gap-6 pb-16">
+
     <nav class="flex items-center gap-1.5 text-xs text-outline pt-2 flex-wrap">
-        <a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Beranda</a>
+        <a href="{{ route('riwayat.index') }}" class="hover:text-primary">Riwayat Pembelian</a>
         <span class="material-symbols-outlined text-xs">chevron_right</span>
-        <a href="{{ route('riwayat.index') }}" class="hover:text-primary transition-colors">Riwayat Pembelian</a>
-        <span class="material-symbols-outlined text-xs">chevron_right</span>
-        <a href="{{ route('pesanan.show', $order) }}" class="hover:text-primary transition-colors">Pesanan #{{ $order->nomor_pesanan }}</a>
-        <span class="material-symbols-outlined text-xs">chevron_right</span>
-        <span class="text-on-surface font-semibold">Instruksi Pembayaran</span>
+        <a href="{{ route('pesanan.show', $order) }}" class="hover:text-primary">Pesanan #{{ $order->nomor_pesanan }}</a>
     </nav>
 
-    <!-- Header Status Pesanan -->
-    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-5 text-center">
         <div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-mono text-outline">Nomor Pesanan:</span>
-                <span class="text-xs font-mono font-bold text-on-surface">#{{ $order->nomor_pesanan }}</span>
-            </div>
-            <h1 class="text-2xl font-bold text-on-surface tracking-tight mt-1">Selesaikan Pembayaran</h1>
-            <p class="text-xs text-on-surface-variant mt-0.5">
-                Batas waktu pembayaran: <strong>24 jam</strong> sejak pesanan dibuat ({{ $order->tanggal_pesanan->translatedFormat('d M Y, H:i') }} WIB).
-            </p>
+            <h1 class="text-2xl font-bold text-on-surface">{{ $menunggu ? 'Bayar dengan QRIS' : $order->status_label }}</h1>
+            <p class="text-xs text-outline mt-1 font-mono">#{{ $order->nomor_pesanan }}</p>
         </div>
 
-        <div class="text-left sm:text-right space-y-2">
-            <div>
-                <span class="text-xs text-outline block">Total yang Harus Dibayar:</span>
-                <span class="text-2xl sm:text-3xl font-extrabold text-primary">
-                    {{ rupiah($order->total_harga) }}
-                </span>
-            </div>
-            <div class="flex flex-wrap sm:justify-end gap-2">
-                <a href="{{ route('pesanan.lacak', $order) }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all shadow-xs">
-                    <span class="material-symbols-outlined text-sm">route</span>
-                    <span>Lacak Pesanan</span>
-                </a>
-                <a href="{{ route('riwayat.index') }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-bold hover:bg-surface-container-high transition-colors">
-                    <span class="material-symbols-outlined text-sm">receipt_long</span>
-                    <span>Lihat Riwayat Pembelian</span>
-                </a>
-            </div>
+        <div>
+            <span class="text-xs text-outline block">Total Pembayaran</span>
+            <span class="text-3xl font-bold text-primary">{{ rupiah($order->total_harga) }}</span>
         </div>
-    </div>
 
-    <!-- Peringatan Jika Bukti Pembayaran Ditolak -->
-    @if($order->payment?->status_pembayaran === \App\Models\Payment::STATUS_DITOLAK)
-        <div class="p-4 rounded-2xl bg-error-container border border-error text-error text-xs space-y-1 shadow-xs">
-            <div class="font-bold flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-base">error</span>
-                <span>Bukti Pembayaran Ditolak oleh Admin</span>
+        @if($menunggu)
+            {{-- Hitung mundur. Sisa detik dari server supaya tidak tergantung jam komputer pelanggan. --}}
+            <div class="rounded-2xl bg-surface-container-low py-3">
+                <span class="block text-xs text-outline">Sisa waktu pembayaran</span>
+                <span id="hitung-mundur" data-sisa="{{ max(0, (int) now()->diffInSeconds($order->batasBayar())) }}" role="timer" class="text-3xl font-bold tabular-nums text-on-surface">--:--:--</span>
             </div>
-            <p class="text-error">Alasan: {{ $order->payment->catatan_admin ?: 'Bukti pembayaran tidak terbaca atau nominal tidak sesuai.' }}</p>
-            <p class="text-[11px] opacity-90">Silakan unggah ulang bukti transfer atau pembayaran yang valid di bawah ini.</p>
-        </div>
-    @endif
+            <p class="text-xs text-on-surface-variant">Bayar sebelum <strong>{{ $order->batasBayar()->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</strong>. Lewat dari itu pesanan batal otomatis.</p>
+        @endif
 
-    <!-- Status Menunggu Verifikasi -->
-    @if($order->payment?->status_pembayaran === \App\Models\Payment::STATUS_MENUNGGU_VERIFIKASI)
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-amber-600 text-xl">hourglass_top</span>
-                <div>
-                    <span class="font-bold block">Bukti Pembayaran Sedang Diverifikasi</span>
-                    <span>Admin kami sedang memeriksa bukti pembayaran Anda. Status akan diperbarui segera.</span>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="{{ route('pesanan.lacak', $order) }}" class="px-3.5 py-1.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-colors">
-                    Lacak Pesanan
-                </a>
-                <a href="{{ route('riwayat.index') }}" class="px-3.5 py-1.5 rounded-xl bg-amber-200 text-amber-900 font-bold text-xs hover:bg-amber-300 transition-colors">
-                    Lihat Riwayat Pembelian
-                </a>
-            </div>
-        </div>
-    @endif
-
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        
-        <!-- Kolom Kiri: Petunjuk Pembayaran Sesuai Metode (7 kolom) -->
-        <div class="md:col-span-7 space-y-6">
-            <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 border border-surface-container shadow-xs space-y-5">
-                <div class="flex items-center gap-2 border-b border-surface-container pb-3">
-                    <span class="material-symbols-outlined text-primary text-xl">account_balance_wallet</span>
-                    <h2 class="text-base font-bold text-on-surface">Petunjuk Pembayaran</h2>
-                </div>
-
-                @if($order->payment?->metode_pembayaran === \App\Models\Payment::METODE_TRANSFER)
-                    <!-- Instruksi Transfer Bank -->
-                    <div class="space-y-4">
-                        <p class="text-xs text-on-surface-variant leading-relaxed">
-                            Silakan lakukan transfer sejumlah nominal yang tertera ke rekening bank resmi Baby Corner:
-                        </p>
-
-                        <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container space-y-3">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-outline">Nama Bank:</span>
-                                <span class="font-bold text-on-surface text-sm">{{ config('shop.bank_name', 'BCA') }}</span>
-                            </div>
-
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-outline">Nomor Rekening:</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono font-bold text-primary text-sm sm:text-base">{{ config('shop.bank_account', '1234567890') }}</span>
-                                    <button type="button" 
-                                            onclick="navigator.clipboard.writeText('{{ config('shop.bank_account', '1234567890') }}'); alert('Nomor rekening disalin!');" 
-                                            class="text-[11px] text-primary hover:underline font-semibold cursor-pointer">
-                                        Salin
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-outline">Atas Nama:</span>
-                                <span class="font-bold text-on-surface">{{ config('shop.bank_holder', 'Baby Corner Official') }}</span>
-                            </div>
-                        </div>
-
-                        <ol class="list-decimal list-inside text-xs text-on-surface-variant space-y-1 pl-1">
-                            <li>Buka aplikasi m-Banking atau ATM bank Anda.</li>
-                            <li>Pilih transfer ke rekening bank di atas.</li>
-                            <li>Masukkan nominal tepat <strong>{{ rupiah($order->total_harga) }}</strong>.</li>
-                            <li>Simpan struk / tangkapan layar (screenshot) bukti transfer.</li>
-                            <li>Unggah bukti pada formulir di samping.</li>
-                        </ol>
+        @if($menunggu && $order->payment?->qr_url && !$qrisError)
+            <img src="{{ $order->payment->qr_url }}" alt="Kode QRIS untuk pesanan {{ $order->nomor_pesanan }}" class="mx-auto w-full max-w-[320px] rounded-2xl bg-white p-3">
+            @unless(config('services.midtrans.is_production'))
+                {{-- Sandbox: alamat ini ditempel di simulator Midtrans --}}
+                <div x-data="{ disalin: false }" class="rounded-2xl bg-surface-container-low p-3 text-left text-xs space-y-2">
+                    <label for="qr-url" class="font-semibold text-on-surface">Alamat gambar QR (untuk uji coba)</label>
+                    <div class="flex gap-2">
+                        <input id="qr-url" type="text" readonly value="{{ $order->payment->qr_url }}" onclick="this.select()" class="min-w-0 flex-1 rounded-xl border border-surface-container bg-surface-container-lowest px-3 py-2">
+                        <button type="button" @click="navigator.clipboard.writeText(@js($order->payment->qr_url)); disalin = true" class="rounded-xl bg-primary px-4 font-bold text-white cursor-pointer" x-text="disalin ? 'Tersalin' : 'Salin'">Salin</button>
                     </div>
-
-                @else
-                    <!-- Instruksi QRIS -->
-                    <div class="space-y-4">
-                        <p class="text-xs text-on-surface-variant leading-relaxed">
-                            Pindai kode QRIS di bawah ini menggunakan aplikasi pembayaran pilihan Anda (GoPay, OVO, Dana, ShopeePay, BCA, Mandiri, dll.):
-                        </p>
-
-                        <div class="flex flex-col items-center justify-center p-6 rounded-2xl bg-surface-container-low border border-surface-container space-y-3">
-                            @if(file_exists(public_path('images/qris.png')))
-                                <img src="{{ asset('images/qris.png') }}" alt="QRIS Baby Corner" class="w-48 h-48 object-contain rounded-xl border border-surface-container bg-white p-2" />
-                            @else
-                                <div class="w-48 h-48 rounded-xl bg-white border border-surface-container flex flex-col items-center justify-center text-center p-4">
-                                    <span class="material-symbols-outlined text-6xl text-primary mb-1">qr_code_2</span>
-                                    <span class="text-[11px] font-bold text-on-surface">QRIS BABY CORNER</span>
-                                    <span class="text-[9px] text-outline">NMID: ID1020304050</span>
-                                </div>
+                    <a href="https://simulator.sandbox.midtrans.com/v2/qris/index" target="_blank" rel="noopener noreferrer" class="font-semibold text-primary underline">Buka simulator QRIS Midtrans</a>
+                </div>
+            @endunless
+            <ol class="text-xs text-on-surface-variant text-left list-decimal list-inside space-y-1">
+                <li>Buka GoPay, OVO, Dana, ShopeePay, atau m-banking.</li>
+                <li>Pindai kode QR di atas dan pastikan nominalnya sama.</li>
+                <li>Selesaikan pembayaran. Halaman ini berubah sendiri.</li>
+            </ol>
+            <p class="text-xs font-semibold text-amber-700" role="status">Menunggu pembayaran…</p>
+        @elseif($menunggu && $simulasi)
+            {{-- Gambar pola saja, bukan kode QR yang bisa dipindai --}}
+            <div class="relative mx-auto w-full max-w-[280px] rounded-2xl bg-white p-4">
+                <svg viewBox="0 0 25 25" class="w-full" shape-rendering="crispEdges" role="img" aria-label="Gambar QR simulasi">
+                    @php $seed = md5($order->nomor_pesanan); @endphp
+                    @for($y = 0; $y < 25; $y++)
+                        @for($x = 0; $x < 25; $x++)
+                            @if(!(($x < 8 || $x > 16) && $y < 8) && !($x < 8 && $y > 16) && hexdec($seed[($x * 7 + $y * 13 + $x * $y) % 32]) % 2)
+                                <rect x="{{ $x }}" y="{{ $y }}" width="1" height="1" fill="#111" />
                             @endif
-
-                            <div class="text-center space-y-0.5">
-                                <span class="text-xs font-bold text-on-surface block">{{ config('shop.bank_holder', 'Baby Corner Official') }}</span>
-                                <span class="text-[11px] text-outline">Nominal: {{ rupiah($order->total_harga) }}</span>
-                            </div>
-                        </div>
-
-                        <ol class="list-decimal list-inside text-xs text-on-surface-variant space-y-1 pl-1">
-                            <li>Buka aplikasi dompet digital atau mobile banking Anda.</li>
-                            <li>Pilih menu <strong>Bayar / QRIS / Scan</strong>.</li>
-                            <li>Pindai kode QR di atas lalu periksa nama penerima.</li>
-                            <li>Selesaikan pembayaran dan simpan bukti tangkapan layar.</li>
-                            <li>Unggah bukti pada formulir di samping.</li>
-                        </ol>
-                    </div>
-                @endif
+                        @endfor
+                    @endfor
+                    @foreach([[0, 0], [18, 0], [0, 18]] as [$px, $py])
+                        <rect x="{{ $px + 0.5 }}" y="{{ $py + 0.5 }}" width="6" height="6" fill="none" stroke="#111" />
+                        <rect x="{{ $px + 2 }}" y="{{ $py + 2 }}" width="3" height="3" fill="#111" />
+                    @endforeach
+                </svg>
+                <span class="absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-12 bg-amber-400 py-1 text-lg font-bold text-black">SIMULASI</span>
             </div>
+            <p class="text-xs text-on-surface-variant">Mode percobaan: QR ini tidak bisa dipindai dan tidak ada uang yang dibayarkan.</p>
+            <form action="{{ route('pesanan.simulasiBayar', $order) }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full h-11 rounded-2xl bg-primary text-white text-xs font-bold cursor-pointer">Simulasikan Sudah Bayar</button>
+            </form>
+        @elseif($menunggu)
+            <p class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">{{ $qrisError ?? 'Kode QRIS belum tersedia. Muat ulang halaman ini.' }}</p>
+        @elseif($lunas && $order->status_pesanan !== \App\Models\Order::STATUS_DIBATALKAN)
+            <p class="rounded-2xl bg-green-50 border border-green-200 p-4 text-sm font-semibold text-green-900">Pembayaran diterima. Pesanan Anda sedang dikemas.</p>
+        @endif
 
-            <!-- Tombol Batal Pesanan -->
-            @if($order->status_pesanan === \App\Models\Order::STATUS_MENUNGGU_PEMBAYARAN)
-                <div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-on-surface block">Batalkan Pesanan?</span>
-                        <span class="text-[11px] text-on-surface-variant">Stok akan segera dikembalikan ke toko.</span>
-                    </div>
-                    <form action="{{ route('pesanan.cancel', $order) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?');">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl border border-error text-error hover:bg-error hover:text-white font-semibold text-xs transition-colors cursor-pointer">
-                            Batalkan Pesanan
-                        </button>
-                    </form>
-                </div>
+        <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-surface-container">
+            <a href="{{ route('pesanan.lacak', $order) }}" class="mt-3 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">Lacak Pesanan</a>
+            <a href="{{ route('riwayat.index') }}" class="mt-3 px-4 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-bold">Lihat Riwayat Pembelian</a>
+            @if($order->canBeCancelled())
+                <form action="{{ route('pesanan.cancel', $order) }}" method="POST" class="mt-3" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?');">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl border border-error text-error text-xs font-semibold cursor-pointer">Batalkan Pesanan</button>
+                </form>
             @endif
         </div>
-
-        <!-- Kolom Kanan: Form Unggah Bukti Pembayaran (5 kolom) -->
-        <div class="md:col-span-5 space-y-6">
-            <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 border border-surface-container shadow-xs space-y-5">
-                <div class="flex items-center gap-2 border-b border-surface-container pb-3">
-                    <span class="material-symbols-outlined text-secondary text-xl">upload_file</span>
-                    <h2 class="text-base font-bold text-on-surface">Unggah Bukti Bayar</h2>
-                </div>
-
-                <!-- Pratinjau Bukti Terunggah (Jika Ada) -->
-                @if(!empty($order->payment?->bukti_bayar))
-                    <div class="p-3 rounded-2xl bg-surface-container-low border border-surface-container space-y-2">
-                        <span class="text-[11px] font-semibold text-outline block">Bukti Pembayaran Terakhir:</span>
-                        @if(str_ends_with(strtolower($order->payment->bukti_bayar), '.pdf'))
-                            <a href="{{ asset('storage/' . $order->payment->bukti_bayar) }}" target="_blank" class="flex items-center gap-2 text-xs font-bold text-primary hover:underline">
-                                <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-                                <span>Lihat Dokumen PDF Bukti</span>
-                            </a>
-                        @else
-                            <a href="{{ asset('storage/' . $order->payment->bukti_bayar) }}" target="_blank" class="block aspect-video w-full rounded-xl overflow-hidden border border-surface-container bg-white">
-                                <img src="{{ asset('storage/' . $order->payment->bukti_bayar) }}" alt="Bukti Pembayaran" class="w-full h-full object-contain" />
-                            </a>
-                        @endif
-                        <span class="text-[10px] text-outline block">Diunggah pada: {{ $order->payment->tanggal_bayar ? $order->payment->tanggal_bayar->translatedFormat('d M Y, H:i') : '-' }}</span>
-                    </div>
-                @endif
-
-                <!-- Form Upload -->
-                @if($order->payment?->status_pembayaran !== \App\Models\Payment::STATUS_LUNAS)
-                    <form action="{{ route('pesanan.uploadBukti', $order) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
-                        @csrf
-
-                        <div>
-                            <label class="block text-xs font-semibold text-on-surface mb-1.5">
-                                {{ !empty($order->payment?->bukti_bayar) ? 'Ganti File Bukti Pembayaran' : 'Pilih File Bukti Pembayaran' }} *
-                            </label>
-                            <input type="file" 
-                                   name="bukti_bayar" 
-                                   required 
-                                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                                   class="block w-full text-xs text-on-surface file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-on-primary hover:file:bg-surface-tint file:cursor-pointer cursor-pointer border border-surface-container rounded-xl bg-surface-container-low p-2" />
-                            <p class="text-[10px] text-outline mt-1">Format: JPG, PNG, WebP, atau PDF (maks. 3 MB)</p>
-                        </div>
-
-                        <button type="submit" 
-                                class="w-full h-11 rounded-2xl bg-secondary hover:bg-secondary/90 text-on-secondary font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer">
-                            <span class="material-symbols-outlined text-base">send</span>
-                            <span>{{ !empty($order->payment?->bukti_bayar) ? 'Perbarui Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}</span>
-                        </button>
-                    </form>
-                @else
-                    <div class="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-xs font-medium text-center">
-                        Pembayaran telah diverifikasi lunas oleh admin.
-                    </div>
-                @endif
-
-                <div class="pt-2 text-center">
-                    <a href="{{ route('pesanan.show', $order) }}" class="text-xs text-primary font-semibold hover:underline">
-                        Lihat Rincian Lengkap Pesanan
-                    </a>
-                </div>
-
-            </div>
-        </div>
-
     </div>
-
 </div>
 @endsection
 
+@if($menunggu)
+    @push('scripts')
+    <script>
+        (function () {
+            const el = document.getElementById('hitung-mundur');
+            const habis = Date.now() + Number(el.dataset.sisa) * 1000;
+            const dua = (n) => String(n).padStart(2, '0');
+            (function tik() {
+                const s = Math.max(0, Math.round((habis - Date.now()) / 1000));
+                el.textContent = dua(Math.floor(s / 3600)) + ':' + dua(Math.floor(s / 60) % 60) + ':' + dua(s % 60);
+                if (s > 0) return setTimeout(tik, 1000);
+                // Pembatalan otomatis dicek paling sering semenit sekali
+                setTimeout(() => location.reload(), 65000);
+            })();
+        })();
+    </script>
+    @endpush
+@endif
+
+@if($menunggu && $order->payment?->qr_url && !$qrisError)
+    @push('scripts')
+    <script>
+        (function cek() {
+            setTimeout(async () => {
+                try {
+                    const res = await fetch(@json(route('pesanan.statusPembayaran', $order)), { headers: { Accept: 'application/json' } });
+                    if (res.ok && (await res.json()).berubah) return location.reload();
+                } catch (e) {}
+                cek();
+            }, 5000);
+        })();
+    </script>
+    @endpush
+@endif

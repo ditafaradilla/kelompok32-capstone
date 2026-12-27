@@ -128,17 +128,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Data Produk Pakaian Bayi (Minimal 6 Kategori: Kaos, Jumper, Setelan, Bedong, Topi, Sarung Tangan)
+        // 5. Data Produk Pakaian Bayi (Kategori: Jumper, Piyama, Setelan, Romper)
         $productsCatalog = [
-            // 1. Kaos
+            // 1. Romper
             [
                 'sku'             => 'BC-KOS-100',
-                'name'            => 'Kaos Bayi Katun Combed Lembut',
-                'category'        => 'Kaos',
+                'name'            => 'Romper Bayi Katun Combed Lembut',
+                'category'        => 'Romper',
                 'price'           => 45000,
                 'cost_price'      => 26000,
                 'min_stock'       => 10,
-                'description'     => 'Kaos lengan pendek dari bahan 100% katun combed 30s ramah kulit bayi, adem dan tidak menyebabkan biang keringat.',
+                'description'     => 'Romper lengan pendek dari bahan 100% katun combed 30s ramah kulit bayi, adem dan tidak menyebabkan biang keringat.',
                 'bahan'           => '100% Katun Combed 30s',
                 'deskripsi_bahan' => 'Serat kapas alami halus, ringan, dan menyerap keringat dengan baik tanpa memicu iritasi kulit bayi.',
                 'variants'        => [
@@ -182,52 +182,20 @@ class DatabaseSeeder extends Seeder
                     ['sku' => 'BC-STL-303', 'ukuran' => '9-12M', 'warna' => 'Lilac Grey',  'toko' => 0, 'gudang' => 0], // habis
                 ],
             ],
-            // 4. Bedong
+            // 4. Piyama
             [
                 'sku'             => 'BC-BDG-400',
-                'name'            => 'Kain Bedong Bayi Katun Bambu Lembut',
-                'category'        => 'Bedong',
+                'name'            => 'Piyama Bayi Katun Bambu Lembut',
+                'category'        => 'Piyama',
                 'price'           => 55000,
                 'cost_price'      => 32000,
                 'min_stock'       => 6,
-                'description'     => 'Bedong bayi multifungsi berukuran 110x90 cm, bisa digunakan sebagai selimut atau penutup menyusui.',
+                'description'     => 'Piyama tidur lengan panjang dengan celana berkaret lembut, nyaman dipakai sepanjang malam.',
                 'bahan'           => '70% Katun Bambu + 30% Katun Organik',
-                'deskripsi_bahan' => 'Kombinasi serat bambu alami yang sejuk, antibakteri alami, dan sangat lembut seperti sutra saat membedong bayi.',
+                'deskripsi_bahan' => 'Kombinasi serat bambu alami yang sejuk, antibakteri alami, dan sangat lembut seperti sutra saat bayi tidur.',
                 'variants'        => [
                     ['sku' => 'BC-BDG-401', 'ukuran' => 'NB',   'warna' => 'Motif Awan', 'toko' => 14, 'gudang' => 30],
                     ['sku' => 'BC-BDG-402', 'ukuran' => '0-3M', 'warna' => 'Abu Polos',  'toko' => 10, 'gudang' => 20],
-                ],
-            ],
-            // 5. Topi
-            [
-                'sku'             => 'BC-TPI-500',
-                'name'            => 'Topi Bayi Rajut Lembut Newborn',
-                'category'        => 'Aksesoris & Topi',
-                'price'           => 29000,
-                'cost_price'      => 15000,
-                'min_stock'       => 5,
-                'description'     => 'Kupluk bayi berbahan rajut katun elastis, menghangatkan kepala bayi baru lahir tanpa menekan telinga.',
-                'bahan'           => 'Rajut Katun Halus',
-                'deskripsi_bahan' => 'Benang katun rajut elastis yang hangat di kepala bayi baru lahir tanpa menekan telinga atau membuat gerah.',
-                'variants'        => [
-                    ['sku' => 'BC-TPI-501', 'ukuran' => 'NB',   'warna' => 'Off White',   'toko' => 20, 'gudang' => 40],
-                    ['sku' => 'BC-TPI-502', 'ukuran' => '0-3M', 'warna' => 'Baby Peach',  'toko' => 15, 'gudang' => 25],
-                ],
-            ],
-            // 6. Sarung Tangan
-            [
-                'sku'             => 'BC-STG-600',
-                'name'            => 'Sarung Tangan & Kaos Kaki Bayi Anti-Cakar',
-                'category'        => 'Aksesoris & Topi',
-                'price'           => 25000,
-                'cost_price'      => 12000,
-                'min_stock'       => 5,
-                'description'     => '1 pasang sarung tangan dan kaos kaki bergelang lembut elastis agar bayi tidak mencakar wajahnya sendiri.',
-                'bahan'           => 'Katun Interlock Organik',
-                'deskripsi_bahan' => 'Kain katun rajut ganda yang empuk, lembut di pergelangan, dan aman melindungi kulit bayi baru lahir.',
-                'variants'        => [
-                    ['sku' => 'BC-STG-601', 'ukuran' => 'NB',   'warna' => 'Putih Polos', 'toko' => 25, 'gudang' => 50],
-                    ['sku' => 'BC-STG-602', 'ukuran' => '0-3M', 'warna' => 'Soft Mint',   'toko' => 18, 'gudang' => 35],
                 ],
             ],
         ];

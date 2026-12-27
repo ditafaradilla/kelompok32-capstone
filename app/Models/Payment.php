@@ -23,7 +23,7 @@ class Payment extends Model
         self::STATUS_BELUM_BAYAR         => 'Belum Bayar',
         self::STATUS_MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
         self::STATUS_LUNAS               => 'Lunas',
-        self::STATUS_DITOLAK             => 'Ditolak',
+        self::STATUS_DITOLAK             => 'Dibatalkan',
     ];
 
     public const METODE_LABELS = [
@@ -38,6 +38,8 @@ class Payment extends Model
         'status_pembayaran',
         'tanggal_bayar',
         'bukti_bayar',
+        'midtrans_order_id',
+        'qr_url',
         'catatan_admin',
     ];
 

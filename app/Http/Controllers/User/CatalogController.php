@@ -15,7 +15,7 @@ class CatalogController extends Controller
      */
     public function home()
     {
-        $products = Product::with(['variants.stocks.location'])
+        $products = Product::inCatalog()->with(['variants.stocks.location'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->latest()
@@ -57,7 +57,7 @@ class CatalogController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::with(['variants.stocks.location'])
+        $query = Product::inCatalog()->with(['variants.stocks.location'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews');
 
@@ -102,7 +102,7 @@ class CatalogController extends Controller
         }
 
         $products = $query->paginate(12)->withQueryString();
-        $categories = Product::select('category')->distinct()->whereNotNull('category')->pluck('category');
+        $categories = Product::inCatalog()->select('category')->distinct()->pluck('category');
         $sizeGuides = SizeGuide::all();
 
         return view('User.katalog', compact('products', 'categories', 'sizeGuides'));
@@ -116,7 +116,7 @@ class CatalogController extends Controller
         $product->load(['variants.stocks.location']);
 
         // 4 Produk Terkait dari kategori yang sama
-        $relatedProducts = Product::where('category', $product->category)
+        $relatedProducts = Product::inCatalog()->where('category', $product->category)
             ->where('id', '!=', $product->id)
             ->with(['variants.stocks.location'])
             ->withAvg('reviews', 'rating')

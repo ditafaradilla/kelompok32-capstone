@@ -18,7 +18,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-surface-container pb-4">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">Keranjang Belanja</h1>
-            <p class="text-xs text-on-surface-variant mt-0.5">Periksa dan kelola pakaian bayi pilihan Anda sebelum melanjutkan pemesanan.</p>
+            <p class="text-xs text-on-surface-variant mt-0.5">Cek ukuran dan jumlah sebelum checkout</p>
         </div>
 
         @if($summary['items']->isNotEmpty())
@@ -53,7 +53,7 @@
             </div>
             <div class="space-y-1 max-w-sm">
                 <h3 class="text-base sm:text-lg font-bold text-on-surface">Keranjang Belanja Masih Kosong</h3>
-                <p class="text-xs text-on-surface-variant">Anda belum menambahkan pakaian si kecil ke dalam keranjang. Temukan koleksi katun organik terbaik kami sekarang.</p>
+                <p class="text-xs text-on-surface-variant">Barang yang Anda pilih akan muncul di sini</p>
             </div>
             <a href="{{ route('produk.index') }}" class="mt-2 px-8 h-11 rounded-full bg-primary hover:bg-surface-tint text-on-primary font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
                 <span class="material-symbols-outlined text-sm">grid_view</span>
@@ -78,8 +78,8 @@
                         <div class="flex items-start gap-4 flex-1 min-w-0">
                             <!-- Foto Produk -->
                             <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-surface-container-low border border-surface-container overflow-hidden shrink-0 flex items-center justify-center">
-                                @if(!empty($product?->photo))
-                                    <img src="{{ asset('storage/' . $product->photo) }}" alt="{{ $product->name }}" class="w-full h-full object-cover" />
+                                @if($product)
+                                    <x-ui::product-photo :product="$product" />
                                 @else
                                     <span class="material-symbols-outlined text-3xl text-outline/40">styler</span>
                                 @endif
@@ -130,7 +130,7 @@
                             <!-- Subtotal Per Item -->
                             <div class="text-right">
                                 <span class="text-[10px] text-outline block sm:hidden">Subtotal:</span>
-                                <span class="text-sm sm:text-base font-extrabold text-on-surface">
+                                <span class="text-sm sm:text-base font-bold text-on-surface">
                                     {{ rupiah($item->subtotal) }}
                                 </span>
                             </div>
@@ -212,7 +212,7 @@
 
                         <div class="pt-3 border-t border-surface-container flex items-baseline justify-between">
                             <span class="text-sm font-bold text-on-surface">Total Belanja</span>
-                            <span class="text-xl font-extrabold text-primary">
+                            <span class="text-xl font-bold text-primary">
                                 {{ rupiah($summary['total_price']) }}
                             </span>
                         </div>

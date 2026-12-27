@@ -206,7 +206,7 @@ class RevisiNotifikasiPesananTest extends TestCase
         // 1. Empty state saat 0 pesanan
         $emptyRes = $this->actingAs($admin)->get(route('admin.dashboard'));
         $emptyRes->assertOk();
-        $emptyRes->assertSee('Pesanan Perlu Diproses');
+        $emptyRes->assertSee('Pesanan perlu dikemas');
         $emptyRes->assertSee('Tidak ada pesanan yang perlu diproses saat ini.');
         // Komponen BI milik main tetap tampil
         $emptyRes->assertSee('Ringkasan Penjualan');
@@ -225,7 +225,7 @@ class RevisiNotifikasiPesananTest extends TestCase
 
         $res = $this->actingAs($admin)->get(route('admin.dashboard'));
         $res->assertOk();
-        $res->assertSee('Pesanan Perlu Diproses');
+        $res->assertSee('Pesanan perlu dikemas');
         $res->assertSee('Ringkasan Penjualan');
         $res->assertSee('Ibu Citra');
         $res->assertSee('Proses');

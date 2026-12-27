@@ -42,18 +42,18 @@
                         "surface-bright": "#f9f9ff",
                         "on-surface-variant": "#40484d",
                         "surface-container-low": "#f0f3ff",
-                        "primary": "#216586",
+                        "primary": "#23456f",
                         "error-container": "#ffdad6",
                         "primary-fixed": "#c5e7ff",
                         "surface-container-high": "#dee8ff",
-                        "primary-container": "#6aa6ca",
+                        "primary-container": "#7c93b5",
                         "on-tertiary-container": "#562916",
                         "on-error-container": "#93000a",
                         "on-secondary": "#ffffff",
                         "on-tertiary": "#ffffff",
                         "on-primary-container": "#003a52",
                         "surface-container-highest": "#d8e3fa",
-                        "surface-tint": "#216586",
+                        "surface-tint": "#23456f",
                         "background": "#f9f9ff",
                         "on-primary-fixed": "#001e2d",
                         "inverse-on-surface": "#ebf1ff",
@@ -114,6 +114,8 @@
             }
         }
     </script>
+    <x-ui::theme />
+    <x-ui::admin-theme />
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
@@ -123,58 +125,18 @@
     <!-- WRAPPER MAIN & HEADER -->
     <div class="pl-72 flex flex-col min-h-screen">
         
-        <!-- HEADER -->
-        <header class="fixed top-0 left-72 right-0 h-20 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-            <div class="h-20 w-full px-8 flex items-center justify-between gap-space-lg">
-                <div class="flex-1 max-w-lg">
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-4 text-outline text-[20px]">search</span>
-                        <input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/40 transition-all" placeholder="Cari pesanan, nama pakaian bayi, atau SKU..." type="search">
-                    </div>
-                </div>
-                <div class="flex items-center gap-space-md">
-                    <a href="{{ route('admin.produk.create') }}" class="flex items-center gap-2 px-space-md h-10 rounded-full bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-[0_2px_8px_-2px_rgba(74,85,104,0.04)]">
-                        <span class="material-symbols-outlined text-[18px]">add</span>
-                        <span>Tambah Produk</span>
-                    </a>
-                    <a href="{{ route('admin.pesanan.index') }}" aria-label="Notifikasi Pesanan" class="relative w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
-                        <span class="material-symbols-outlined text-[20px]">notifications</span>
-                        <span id="header-pesanan-dot" class="{{ ($pendingOrdersCount ?? 0) > 0 ? '' : 'hidden' }} absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span>
-                    </a>
-                    <div class="flex items-center gap-3 pl-2">
-                        <div class="flex flex-col text-right">
-                            <span class="font-label-md text-label-md font-semibold text-on-surface">{{ Auth::user()->name ?? 'Bunda Sarah' }}</span>
-                            <span class="font-label-sm text-label-sm text-outline uppercase">Admin Baby Corner</span>
-                        </div>
-                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
+        <x-ui::admin-navbar title="Dashboard" />
 
         <!-- MAIN CONTENT AREA -->
         <main class="flex-1 w-full pt-28 bg-surface px-8 pb-12">
             <div class="flex flex-col w-full gap-8">
                 
-                <!-- Welcome Banner Card -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-surface-container">
-                    <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                            <span class="text-xs font-semibold text-secondary uppercase tracking-wider">Sistem Backoffice Aktif</span>
-                        </div>
-                        <h1 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Selamat Datang, {{ Auth::user()->name ?? 'Admin Baby Corner' }}</h1>
-                        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Pantau performa penjualan busana bayi, inventaris stok katun organik, dan pesanan masuk hari ini.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md">
-                            <span class="material-symbols-outlined text-[18px] text-primary">calendar_today</span>
-                            <span>{{ date('d M Y') }}</span>
-                        </div>
-                    </div>
-                </div>
+                <x-ui::admin-hero
+                    :pending="$pendingOrdersCount ?? 0"
+                    :low="count($lowStockProducts ?? [])"
+                    :out="count($outOfStockProducts ?? [])"
+                    :products="$totalProducts ?? 0"
+                    :locations="$totalLocations ?? 0" />
 
                 <!-- ANALISIS PENJUALAN & BAZAR (Anggota 3) -->
                 <x-bi.beranda-analytics />
@@ -188,13 +150,13 @@
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h3 class="text-sm font-bold text-on-surface">Pesanan Perlu Diproses</h3>
+                                    <h3 class="text-sm font-bold text-on-surface">Pesanan perlu dikemas</h3>
                                     <span id="dashboard-pending-orders-count"
                                           class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ ($pendingOrdersCount ?? 0) > 0 ? 'bg-error text-on-error' : 'bg-surface-container text-on-surface-variant' }}">
                                         {{ $pendingOrdersCount ?? 0 }}
                                     </span>
                                 </div>
-                                <p class="text-xs text-on-surface-variant">Pesanan pelanggan menunggu verifikasi pembayaran atau sedang diproses untuk dikirim.</p>
+                                <p class="text-xs text-on-surface-variant">Pesanan pelanggan yang perlu dikemas atau sedang diproses untuk dikirim.</p>
                             </div>
                         </div>
 
@@ -217,7 +179,7 @@
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="font-bold font-mono text-primary">#{{ $order->nomor_pesanan }}</span>
                                                 @if($isBaru)
-                                                    <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">Baru</span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold ">Baru</span>
                                                 @endif
                                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $isBaru ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800' }}">
                                                     {{ $order->status_label }}
@@ -246,60 +208,9 @@
                         <div class="py-8 text-center rounded-xl bg-surface-container-low/60 border border-surface-container text-xs text-outline space-y-1">
                             <span class="material-symbols-outlined text-3xl text-secondary block">task_alt</span>
                             <p class="font-semibold text-on-surface">Tidak ada pesanan yang perlu diproses saat ini.</p>
-                            <p class="text-[11px]">Pesanan baru atau yang menunggu verifikasi pembayaran akan tampil di sini.</p>
+                            <p class="text-[11px]">Pesanan baru atau yang perlu dikemas akan tampil di sini.</p>
                         </div>
                     @endif
-                </div>
-
-                <!-- STATS CARDS INVENTARIS (Fitur 8, 9, 10, 11) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Total Produk -->
-                    <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-                        <div class="space-y-1">
-                            <div class="text-[11px] font-semibold text-outline uppercase tracking-wider">Total Produk</div>
-                            <div class="text-2xl font-bold text-on-surface">{{ $totalProducts ?? 0 }}</div>
-                            <div class="text-[11px] text-on-surface-variant">Katalog baju bayi</div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-primary-container/30 text-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-2xl">styler</span>
-                        </div>
-                    </div>
-
-                    <!-- Total Lokasi Toko & Gudang -->
-                    <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-                        <div class="space-y-1">
-                            <div class="text-[11px] font-semibold text-outline uppercase tracking-wider">Lokasi Toko &amp; Gudang</div>
-                            <div class="text-2xl font-bold text-on-surface">{{ $totalLocations ?? 0 }}</div>
-                            <div class="text-[11px] text-on-surface-variant">Pemisahan titik stok</div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-secondary-container/50 text-secondary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-2xl">warehouse</span>
-                        </div>
-                    </div>
-
-                    <!-- Stok Menipis -->
-                    <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-                        <div class="space-y-1">
-                            <div class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Stok Menipis</div>
-                            <div class="text-2xl font-bold text-amber-600">{{ count($lowStockProducts ?? []) }}</div>
-                            <div class="text-[11px] text-amber-600 font-medium">&le; batas minimum</div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                            <span class="material-symbols-outlined text-2xl">warning</span>
-                        </div>
-                    </div>
-
-                    <!-- Stok Habis -->
-                    <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-                        <div class="space-y-1">
-                            <div class="text-[11px] font-semibold text-error uppercase tracking-wider">Stok Habis (0)</div>
-                            <div class="text-2xl font-bold text-error">{{ count($outOfStockProducts ?? []) }}</div>
-                            <div class="text-[11px] text-error font-medium">Perlu restock segera</div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-error-container text-on-error-container flex items-center justify-center">
-                            <span class="material-symbols-outlined text-2xl">inventory</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- PERINGATAN STOK HABIS & MENIPIS (Fitur 11 Alert Section) -->
@@ -308,7 +219,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-amber-600 text-xl">notification_important</span>
-                            <h3 class="text-sm font-bold text-on-surface">Peringatan Stok Minimum (Fitur 11)</h3>
+                            <h3 class="text-sm font-bold text-on-surface">Stok menipis dan habis</h3>
                         </div>
                         <a href="{{ route('admin.pemesanan.create') }}" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint transition-all flex items-center gap-1.5 shadow-xs">
                             <span class="material-symbols-outlined text-sm">add_shopping_cart</span>
@@ -340,84 +251,6 @@
                     </div>
                 </div>
                 @endif
-
-                <!-- SHORTCUT CARDS INVENTARIS & PESANAN -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <!-- Fitur 8 -->
-                    <a href="{{ route('admin.produk.index') }}" class="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between h-44">
-                        <div class="space-y-2">
-                            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all">
-                                <span class="material-symbols-outlined text-xl">styler</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-on-surface">Kelola Produk &amp; Stok</h4>
-                            <p class="text-[11px] text-on-surface-variant line-clamp-2">CRUD katalog baju bayi dan alokasi stok per toko/gudang.</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-primary gap-1">
-                            <span>Buka Menu</span>
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
-
-                    <!-- Fitur 9 -->
-                    <a href="{{ route('admin.lokasi.index') }}" class="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between h-44">
-                        <div class="space-y-2">
-                            <div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center group-hover:bg-secondary group-hover:text-white transition-all">
-                                <span class="material-symbols-outlined text-xl">warehouse</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-on-surface">Lokasi &amp; Stok Toko</h4>
-                            <p class="text-[11px] text-on-surface-variant line-clamp-2">Kelola master titik toko/gudang dan atur stok produk pada lokasi tertentu.</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-secondary gap-1">
-                            <span>Buka Menu</span>
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
-
-                    <!-- Fitur 10 -->
-                    <a href="{{ route('admin.pemesanan.index') }}" class="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between h-44">
-                        <div class="space-y-2">
-                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-all">
-                                <span class="material-symbols-outlined text-xl">local_shipping</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-on-surface">Pemesanan Pemasok</h4>
-                            <p class="text-[11px] text-on-surface-variant line-clamp-2">Catat pesanan barang (PO) baru ke konveksi/supplier baju bayi.</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-amber-700 gap-1">
-                            <span>Buka Menu</span>
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
-
-                    <!-- Fitur 11 -->
-                    <a href="{{ route('admin.penerimaan.index') }}" class="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between h-44">
-                        <div class="space-y-2">
-                            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-700 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-all">
-                                <span class="material-symbols-outlined text-xl">inventory_2</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-on-surface">Penerimaan Barang</h4>
-                            <p class="text-[11px] text-on-surface-variant line-clamp-2">Konfirmasi barang masuk, otomatis tambah stok, dan cek batas minimum.</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-purple-700 gap-1">
-                            <span>Buka Menu</span>
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
-
-                    <!-- FRI-04 / FRI-05 Pesanan Pelanggan -->
-                    <a href="{{ route('admin.pesanan.index') }}" class="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container hover:border-primary/40 hover:shadow-md transition-all group flex flex-col justify-between h-44">
-                        <div class="space-y-2">
-                            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-700 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-all">
-                                <span class="material-symbols-outlined text-xl">receipt_long</span>
-                            </div>
-                            <h4 class="text-sm font-bold text-on-surface">Pesanan Pelanggan</h4>
-                            <p class="text-[11px] text-on-surface-variant line-clamp-2">Verifikasi bukti bayar, proses pengiriman, dan perbarui status pesanan.</p>
-                        </div>
-                        <div class="flex items-center text-xs font-semibold text-sky-700 gap-1">
-                            <span>Buka Menu</span>
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
-                </div>
 
                 <!-- DAFTAR PEMESANAN TERBARU KE PEMASOK -->
                 <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs p-6 space-y-4">
@@ -485,7 +318,7 @@
         <!-- FOOTER -->
         <footer class="w-full bg-surface-container-low py-space-md">
             <div class="w-full px-8 flex flex-col md:flex-row items-center justify-between gap-2 text-on-surface-variant font-label-sm text-label-sm">
-                <div>© 2026 Baby Corner. Hak Cipta Dilindungi. Backoffice E-Commerce Baju Bayi.</div>
+                <div>© 2026 Baby Corner</div>
                 <div class="flex items-center gap-space-md"></div>
             </div>
         </footer>
@@ -493,5 +326,7 @@
     </div>
 
     @include('Admin.Partials.order-notifications')
+    <x-ui::motion />
+    @stack('scripts')
 </body>
 </html>

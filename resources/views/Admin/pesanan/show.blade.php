@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Pesanan #' . $order->nomor_pesanan)
 @section('page-title', 'Detail Pesanan #' . $order->nomor_pesanan)
-@section('page-subtitle', 'Periksa informasi pesanan pelanggan, verifikasi bukti pembayaran, dan perbarui status pesanan')
+@section('page-subtitle', 'Periksa informasi pesanan pelanggan, dan perbarui status pengiriman')
 
 @section('content')
 <div class="flex flex-col w-full gap-6 pb-12">
@@ -395,111 +395,14 @@
 
                     @if($order->payment?->catatan_admin)
                         <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs">
-                            <span class="font-bold block text-[11px]">Catatan Penolakan Admin:</span>
+                            <span class="font-bold block text-[11px]">Catatan Pembayaran:</span>
                             <p class="mt-0.5">{{ $order->payment->catatan_admin }}</p>
                         </div>
                     @endif
                 </div>
 
-                <!-- BUKTI PEMBAYARAN -->
-                <div class="pt-3 border-t border-surface-container">
-                    <span class="text-xs font-bold text-on-surface block mb-2">Lampiran Bukti Bayar:</span>
-                    
-                    @if($order->payment?->bukti_bayar)
-                        @php
-                            $isPdf = str_ends_with(strtolower($order->payment->bukti_bayar), '.pdf');
-                            $proofUrl = \Illuminate\Support\Facades\Storage::url($order->payment->bukti_bayar);
-                        @endphp
-
-                        @if($isPdf)
-                            <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-rose-600 text-2xl">picture_as_pdf</span>
-                                    <div>
-                                        <span class="font-bold text-xs text-on-surface block">Dokumen Bukti (PDF)</span>
-                                        <span class="text-[11px] text-outline">Klik tombol untuk membaca</span>
-                                    </div>
-                                </div>
-                                <a href="{{ $proofUrl }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-container-high transition-colors">
-                                    Buka PDF
-                                </a>
-                            </div>
-                        @else
-                            <div class="space-y-2">
-                                <div class="w-full max-h-72 rounded-xl bg-surface-container-low overflow-hidden border border-surface-container flex items-center justify-center">
-                                    <img src="{{ $proofUrl }}" alt="Bukti Pembayaran" class="max-h-72 w-auto object-contain" />
-                                </div>
-                                <div class="text-center">
-                                    <a href="{{ $proofUrl }}" target="_blank" class="inline-flex items-center gap-1 text-xs text-primary font-bold hover:underline">
-                                        <span class="material-symbols-outlined text-sm">open_in_new</span>
-                                        <span>Lihat Gambar Ukuran Penuh</span>
-                                    </a>
-                                </div>
-                            </div>
-                        @endif
-                    @else
-                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-center">
-                            <span class="material-symbols-outlined text-2xl block text-amber-500 mb-1">pending</span>
-                            Pelanggan belum mengunggah file bukti transfer/pembayaran.
-                        </div>
-                    @endif
-                </div>
             </div>
 
-            <!-- TINDAKAN VERIFIKASI / PENOLAKAN OLEH ADMIN -->
-            @if($order->payment?->status_pembayaran === \App\Models\Payment::STATUS_MENUNGGU_VERIFIKASI)
-                <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs p-5 space-y-4">
-                    <h4 class="text-sm font-bold text-on-surface border-b border-surface-container pb-3">
-                        Tindakan Verifikasi Pembayaran
-                    </h4>
-
-                    <div class="space-y-4">
-                        <!-- 1. Tombol Verifikasi & Proses -->
-                        <form action="{{ route('admin.pesanan.verify', $order) }}" 
-                              method="POST" 
-                              onsubmit="return confirm('Verifikasi pembayaran pesanan ini? Status pesanan akan diubah menjadi Diproses dan transaksi pemasukan akan dicatat ke pembukuan.');">
-                            @csrf
-                            <button type="submit" 
-                                    class="w-full h-11 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer">
-                                <span class="material-symbols-outlined text-base">verified</span>
-                                <span>Verifikasi & Proses Pesanan</span>
-                            </button>
-                        </form>
-
-                        <div class="relative flex items-center justify-center my-2">
-                            <div class="border-t border-surface-container w-full"></div>
-                            <span class="bg-surface-container-lowest px-2 text-[11px] text-outline absolute">atau tolak bukti</span>
-                        </div>
-
-                        <!-- 2. Formulir Penolakan Bukti Bayar -->
-                        <form action="{{ route('admin.pesanan.reject', $order) }}" 
-                              method="POST" 
-                              onsubmit="return confirm('Apakah Anda yakin ingin menolak bukti pembayaran ini? Pelanggan akan diminta mengunggah ulang.');"
-                              class="space-y-2.5">
-                            @csrf
-                            <div>
-                                <label class="block text-[11px] font-semibold text-on-surface mb-1">
-                                    Alasan Penolakan (akan dibaca pelanggan) *
-                                </label>
-                                <textarea name="catatan_admin" 
-                                          rows="3" 
-                                          required 
-                                          placeholder="Contoh: Nominal transfer kurang, atau foto resi tidak jelas terbaca..." 
-                                          class="w-full p-2.5 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-error border-0"></textarea>
-                                @error('catatan_admin')
-                                    <span class="text-error text-[11px]">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <button type="submit" 
-                                    class="w-full h-10 rounded-xl bg-surface-container-low text-rose-700 text-xs font-bold hover:bg-rose-50 transition-colors flex items-center justify-center gap-1.5 border border-rose-200 cursor-pointer">
-                                <span class="material-symbols-outlined text-sm">cancel</span>
-                                <span>Tolak Bukti Pembayaran</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @endif
 
         </div>
 

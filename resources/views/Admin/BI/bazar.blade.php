@@ -35,7 +35,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @foreach ($channel as $name => $total)
                 <div class="p-4 rounded-xl {{ $name === 'Penjualan Bazar' ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-surface-container-low' }}">
-                    <div class="text-label-sm uppercase">{{ $name }}</div>
+                    <div class="text-label-sm">{{ $name }}</div>
                     <div class="text-headline-sm mt-1">{{ $rp($total) }}</div>
                     <div class="text-label-sm mt-1">
                         {{ round($total / $totalChannel * 100) }}% dari total penjualan
@@ -64,7 +64,7 @@
             <div class="px-5 py-4 text-title-md">Kinerja per bazar</div>
 
             <table class="w-full text-body-md">
-                <thead class="bg-surface-container-low text-left text-label-sm uppercase text-outline">
+                <thead class="bg-surface-container-low text-left text-label-sm text-outline">
                     <tr>
                         <th class="px-4 py-3">Bazar</th>
                         <th class="px-4 py-3">Tanggal</th>
