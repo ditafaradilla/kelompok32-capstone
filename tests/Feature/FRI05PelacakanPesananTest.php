@@ -22,13 +22,13 @@ class FRI05PelacakanPesananTest extends TestCase
     {
         $location = Location::create([
             'name' => 'Toko Cabang ' . uniqid(),
-            'code' => 'TKO-' . rand(100, 999),
+            'code' => 'TKO-' . uniqid(),
             'type' => $locType,
         ]);
 
         $product = Product::create([
             'name'       => $name,
-            'sku'        => 'BC-TEST-' . rand(1000, 9999),
+            'sku'        => 'BC-TEST-' . uniqid(),
             'category'   => 'Pakaian',
             'price'      => $price,
             'cost_price' => $price * 0.5,
