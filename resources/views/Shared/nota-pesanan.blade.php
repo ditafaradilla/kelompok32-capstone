@@ -199,6 +199,17 @@
             gap: 12px;
         }
 
+        @media screen and (max-width: 560px) {
+            body { padding: 12px 8px; font-size: 12px; }
+            .toolbar { flex-wrap: wrap; }
+            .nota-sheet { padding: 16px 12px; }
+            .header, .footer-note { flex-direction: column; gap: 8px; }
+            .nota-title-block { text-align: left; }
+            .meta-grid { grid-template-columns: 1fr; }
+            th, td { padding: 8px 3px; overflow-wrap: anywhere; }
+            th { font-size: 9px; }
+        }
+
         @media print {
             @page {
                 size: A4 portrait;

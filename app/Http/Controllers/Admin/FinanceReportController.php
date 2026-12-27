@@ -91,7 +91,7 @@ class FinanceReportController extends Controller
             'to'   => $p[1]->toDateString(),
         ]);
 
-        return view('Admin.keuangan.laporan', [
+        return view('Admin.Keuangan.laporan', [
             'summary'     => $summary,
             'timeline'    => $timeline,
             'incomeCats'  => $byCategory->get(Transaction::TYPE_INCOME, collect()),

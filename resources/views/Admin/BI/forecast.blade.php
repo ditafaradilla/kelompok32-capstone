@@ -1,5 +1,5 @@
 
-@extends('Admin.keuangan.layout')
+@extends('Admin.Keuangan.layout')
 @section('title', 'Prediksi Penjualan & Stok')
 
 @section('content')

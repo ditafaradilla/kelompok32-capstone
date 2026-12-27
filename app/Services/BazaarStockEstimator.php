@@ -80,21 +80,30 @@ class BazaarStockEstimator
                 'event_location',
                 \Illuminate\Support\Facades\DB::raw('DATE(transaction_date)')
             )
+            ->orderBy('start_date')
             ->get()
-            ->map(function ($row) {
-                $start = Carbon::parse($row->start_date)->startOfDay();
-                $end = Carbon::parse($row->end_date)->startOfDay();
+            ->groupBy(fn ($row) => $row->event_name . '|' . $row->event_location)
+            // Hari yang berurutan adalah satu penyelenggaraan; ada jeda berarti bazar yang lain.
+            ->flatMap(fn ($rows) => $rows->chunkWhile(
+                fn ($row, $key, $chunk) => Carbon::parse($chunk->last()->start_date)
+                    ->startOfDay()
+                    ->addDay()
+                    ->isSameDay(Carbon::parse($row->start_date))
+            ))
+            ->map(function ($rows) {
+                $start = Carbon::parse($rows->first()->start_date)->startOfDay();
+                $end = Carbon::parse($rows->last()->end_date)->startOfDay();
 
                 return (object) [
-                    'name' => $row->event_name,
-                    'location' => $row->event_location,
+                    'name' => $rows->first()->event_name,
+                    'location' => $rows->first()->event_location,
                     'start' => $start->toDateString(),
                     'end' => $end->toDateString(),
-                    'days' => max(1, $start->diffInDays($end) + 1),
-                    'sales' => (float) $row->total_sales,
+                    'days' => $rows->count(),
+                    'sales' => (float) $rows->sum('total_sales'),
 
-                    'pcs' => (int) $row->qty_count === (int) $row->sales_count
-                        ? (int) $row->total_pcs
+                    'pcs' => (int) $rows->sum('qty_count') === (int) $rows->sum('sales_count')
+                        ? (int) $rows->sum('total_pcs')
                         : null,
                 ];
             })

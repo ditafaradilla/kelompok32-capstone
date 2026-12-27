@@ -19,7 +19,7 @@
     </div>
 
     {{-- FILTER PERIODE --}}
-    @include('Admin.BI.period', [
+    @include('Admin.BI._period', [
         'action' => $dashboardAction,
         'from' => $from,
         'to' => $to,

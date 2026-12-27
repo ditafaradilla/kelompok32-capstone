@@ -155,7 +155,7 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('ad
     ])->name('dashboard');
 
     // Fitur 8: Kelola Produk dan Pemisahan Stok Toko
-    Route::resource('produk', ProductController::class);
+    Route::resource('produk', ProductController::class)->except('show');
 
     // Katalog admin & balasan ulasan pelanggan
     Route::get('/katalog', [CatalogReviewController::class, 'index'])->name('katalog.index');

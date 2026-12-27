@@ -46,7 +46,7 @@ class BerandaAnalytics extends Component
             $topProducts = $data['top'] ?? null;
         }
 
-        return view('components.bi.beranda-analytics', [
+        return view('Components.BI.beranda-analytics', [
             'from'         => $from,
             'to'           => $to,
             'group'        => $group,

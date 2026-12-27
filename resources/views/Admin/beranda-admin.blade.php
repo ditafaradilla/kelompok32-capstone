@@ -116,6 +116,8 @@
     </script>
     <x-ui::theme />
     <x-ui::admin-theme />
+    <style>[x-cloak]{display:none !important}</style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 

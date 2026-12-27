@@ -1,4 +1,4 @@
-@extends('Admin.keuangan.layout')
+@extends('Admin.Keuangan.layout')
 @section('title', 'Pembukuan')
 
 @section('content')

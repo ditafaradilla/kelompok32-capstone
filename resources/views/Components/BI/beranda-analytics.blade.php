@@ -20,7 +20,7 @@
         <p class="text-on-surface-variant">Angka diambil dari catatan Pembukuan (penjualan yang sudah lunas) untuk periode <b>{{ $periodLabel }}</b>.</p>
     </div>
 
-    @include('Admin.bi._period', ['action' => route('admin.dashboard'), 'from' => $from, 'to' => $to, 'group' => $group, 'presets' => $presets, 'periodError' => $periodError])
+    @include('Admin.BI._period', ['action' => route('admin.dashboard'), 'from' => $from, 'to' => $to, 'group' => $group, 'presets' => $presets, 'periodError' => $periodError])
 
     {{-- Angka utama --}}
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -109,7 +109,7 @@
                     @endif
                 </div>
             @else
-                @include('Admin.bi._need-data', ['title' => 'Produk terlaris', 'error' => $productError])
+                @include('Admin.BI._need-data', ['title' => 'Produk terlaris', 'error' => $productError])
             @endif
         </div>
     </div>

@@ -47,10 +47,12 @@
     <style>::-webkit-scrollbar { display: none; } html, body { margin: 0; padding: 0; }</style>
     <x-ui::theme />
     <x-ui::admin-theme />
+    <style>[x-cloak]{display:none !important}</style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
-@include('Admin.partials.sidebar')
+@include('Admin.Partials.sidebar')
 
 <div class="pl-72 flex flex-col min-h-screen">
         <x-ui::admin-navbar :title="$__env->yieldContent('title', 'Keuangan')" />

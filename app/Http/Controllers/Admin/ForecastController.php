@@ -71,7 +71,7 @@ class ForecastController extends Controller
         $days        = (int) ($request->input('hari') ?: $defaultDays);
         $estimate    = $bazaar->estimate($events, $days);
 
-        return view('Admin.bi.forecast', [
+        return view('Admin.BI.forecast', [
             'includeBazaar' => $includeBazaar,
             'history'       => $history,
             'enough'        => $enough,

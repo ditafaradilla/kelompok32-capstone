@@ -86,7 +86,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs" id="items-table">
+                <table class="w-full min-w-[640px] text-left text-xs" id="items-table">
                     <thead>
                         <tr class="bg-surface-container-low/80 text-outline font-semibold border-b border-surface-container">
                             <th class="py-2.5 px-3">Produk Baju Bayi <span class="text-error">*</span></th>
