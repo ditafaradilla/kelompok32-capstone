@@ -131,14 +131,13 @@
 
         <!-- MAIN CONTENT AREA -->
         <main class="flex-1 w-full pt-28 bg-surface px-8 pb-12">
-            <div class="flex flex-col w-full gap-8">
+            <div class="flex flex-col w-full gap-6">
                 
                 <x-ui::admin-hero
                     :pending="$pendingOrdersCount ?? 0"
                     :low="count($lowStockProducts ?? [])"
                     :out="count($outOfStockProducts ?? [])"
-                    :products="$totalProducts ?? 0"
-                    :locations="$totalLocations ?? 0" />
+                    :products="$totalProducts ?? 0" />
 
                 <!-- ANALISIS PENJUALAN dan BAZAR (Anggota 3) -->
                 <x-bi.beranda-analytics />
