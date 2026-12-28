@@ -38,7 +38,7 @@
                 <h3 class="text-sm font-bold text-on-surface">1. Informasi Pemasok & Lokasi Tujuan Barang Masuk</h3>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Nama Pemasok -->
                 <div class="space-y-1">
                     <label class="text-xs font-semibold text-on-surface">Pilih Pemasok (Supplier) <span class="text-error">*</span></label>
@@ -66,6 +66,17 @@
                             <option value="{{ $loc->id }}" {{ old('target_location_id') == $loc->id ? 'selected' : '' }}>
                                 {{ $loc->name }} ({{ ucfirst($loc->type) }})
                             </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Metode Pembayaran -->
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-on-surface">Metode Pembayaran <span class="text-error">*</span></label>
+                    <select name="payment_method" required class="w-full h-11 px-3 text-xs bg-surface-container-low rounded-xl border border-surface-container focus:ring-2 focus:ring-primary/40 outline-none text-on-surface">
+                        <option value="">-- Pilih Metode --</option>
+                        @foreach(\App\Models\Transaction::PAYMENT_METHODS as $method)
+                            <option value="{{ $method }}" {{ old('payment_method') == $method ? 'selected' : '' }}>{{ $method }}</option>
                         @endforeach
                     </select>
                 </div>

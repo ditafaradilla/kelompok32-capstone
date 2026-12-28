@@ -79,16 +79,42 @@ class DatabaseSeeder extends Seeder
             ])->saveQuietly();
         });
 
-        // 3. Titik stok tunggal: usaha tanpa toko fisik tetap maupun gudang.
+        // 3. Dua titik stok: cadangan dan website (toko utama).
         Location::where('type', 'gudang')->delete();
-        $tokoUtama = Location::updateOrCreate(
-            ['code' => 'TKO-01'],
+        $stokCadangan = Location::updateOrCreate(
+            ['code' => 'CAD-01'],
             [
-                'name' => 'Stok Usaha Pakaian Bayi',
+                'name' => 'Stok Cadangan',
                 'type' => 'toko',
-                'address' => 'Tanpa toko fisik tetap; dibawa ke pasar malam/pasar/tempat kosong saat berjualan',
+                'address' => 'Stok cadangan usaha.',
             ]
         );
+        $tokoUtama = Location::updateOrCreate(
+            ['code' => 'WEB-01'],
+            [
+                'name' => 'Stok Website',
+                'type' => 'toko',
+                'address' => 'Stok toko utama untuk penjualan website.',
+            ]
+        );
+        $legacyToko = Location::where('code', 'TKO-01')->where('id', '!=', $tokoUtama->id)->first();
+        if ($legacyToko) {
+            foreach ($legacyToko->stocks as $stock) {
+                $target = ProductStock::where('product_variant_id', $stock->product_variant_id)
+                    ->where('location_id', $tokoUtama->id)
+                    ->first();
+                if ($target) {
+                    $target->increment('quantity', $stock->quantity);
+                } else {
+                    ProductStock::create([
+                        'product_variant_id' => $stock->product_variant_id,
+                        'location_id' => $tokoUtama->id,
+                        'quantity' => $stock->quantity,
+                    ]);
+                }
+            }
+            $legacyToko->delete();
+        }
 
         // 4. Data Pemasok / Supplier (Fitur 10)
         $supplier1 = Supplier::updateOrCreate(
@@ -222,10 +248,14 @@ class DatabaseSeeder extends Seeder
                     $secondVariantSample = $variant;
                 }
 
-                // Stok usaha (satu titik)
+                // Stok usaha dibagi ke dua titik operasional.
                 ProductStock::updateOrCreate(
                     ['product_variant_id' => $variant->id, 'location_id' => $tokoUtama->id],
-                    ['quantity' => ($vData['toko'] ?? 0) + ($vData['gudang'] ?? 0)]
+                    ['quantity' => (int) ($vData['toko'] ?? 0)]
+                );
+                ProductStock::updateOrCreate(
+                    ['product_variant_id' => $variant->id, 'location_id' => $stokCadangan->id],
+                    ['quantity' => (int) ($vData['gudang'] ?? 0)]
                 );
             }
         }

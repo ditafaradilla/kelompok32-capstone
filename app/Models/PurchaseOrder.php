@@ -18,6 +18,7 @@ class PurchaseOrder extends Model
         'status', // 'pending', 'received', 'cancelled'
         'notes',
         'total_amount',
+        'payment_method',
     ];
 
     public function supplier()

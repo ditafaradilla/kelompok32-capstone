@@ -37,7 +37,7 @@ class ProductController extends Controller
         }
 
         $products = $query->latest()->paginate(10);
-        $locations = Location::where('type', 'toko')->get();
+        $locations = Location::ensureManagedStockLocations();
         $categories = Product::select('category')->distinct()->pluck('category');
 
         // Statistik Stok untuk Banner Ringkasan
@@ -67,7 +67,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $locations = Location::where('type', 'toko')->get();
+        $locations = Location::ensureManagedStockLocations();
         $sizeGuides = \App\Models\SizeGuide::all();
         return view('Admin.produk.create', compact('locations', 'sizeGuides'));
     }
@@ -155,7 +155,7 @@ class ProductController extends Controller
     public function edit($id)
     {
         $product = Product::with(['variants.stocks'])->findOrFail($id);
-        $locations = Location::where('type', 'toko')->get();
+        $locations = Location::ensureManagedStockLocations();
         $sizeGuides = \App\Models\SizeGuide::all();
         return view('Admin.produk.edit', compact('product', 'locations', 'sizeGuides'));
     }

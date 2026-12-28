@@ -150,7 +150,7 @@
                         <!-- Stok per Lokasi untuk varian ini -->
                         <div class="pt-2">
                             <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Stok Usaha (pcs):</label>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 @foreach($locations as $loc)
                                     <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                                         <div class="space-y-0.5 min-w-0">
@@ -192,7 +192,7 @@
                         </div>
                         <div class="pt-2">
                             <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Stok Usaha (pcs):</label>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 @foreach($locations as $loc)
                                     <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                                         <div class="space-y-0.5 min-w-0">
@@ -290,7 +290,7 @@
 
             <div class="pt-2">
                 <label class="text-[11px] font-semibold text-on-surface block mb-1.5">Stok Usaha (pcs):</label>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @foreach($locations as $loc)
                         <div class="p-2.5 rounded-lg bg-white border border-surface-container flex items-center justify-between gap-2">
                             <div class="space-y-0.5 min-w-0">
