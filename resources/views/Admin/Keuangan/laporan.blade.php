@@ -93,32 +93,59 @@
     </div>
 
 
-    {{-- Per kategori --}}
+    {{-- Per kategori: diagram batang dari data Pembukuan --}}
+    @php
+        $grafik = [
+            ['chartPemasukan', 'Pemasukan per kategori', $incomeCats, '#2f694a'],
+            ['chartPengeluaran', 'Pengeluaran per kategori', $expenseCats, '#ba1a1a'],
+        ];
+    @endphp
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        @foreach ([
-            ['Pemasukan per kategori', $incomeCats, max(1, $incomeCats->sum('total')), 'bg-secondary'],
-            ['Pengeluaran per kategori', $expenseCats, max(1, $expenseCats->sum('total')), 'bg-error']
-        ] as [$title, $cats, $total, $bar])
-            <div class="bg-surface-container-lowest rounded-xl border border-surface-container p-5">
-                <div class="text-title-md mb-4">{{ $title }}</div>
-                @forelse ($cats as $c)
-                    <div class="mb-4">
-                        <div class="flex justify-between text-body-md">
-                            <span>{{ $c->category }}</span>
-                            <span class="font-semibold">{{ $rp($c->total) }}</span>
-                        </div>
-                        <div class="h-2 rounded-full bg-surface-container mt-1">
-                            <div class="h-2 rounded-full {{ $bar }}"
-                                 style="width: {{ round($c->total / $total * 100) }}%">
-                            </div>
-                        </div>
+        @foreach ($grafik as [$id, $title, $cats, $warna])
+            <div class="bg-surface-container-lowest rounded-xl border border-surface-container p-5 min-w-0">
+                <div class="text-title-md">{{ $title }}</div>
+                <p class="text-label-sm text-outline mb-3">Arahkan kursor atau ketuk batang untuk melihat nominalnya.</p>
+                @if ($cats->isNotEmpty())
+                    <div class="h-80">
+                        <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}: {{ $cats->map(fn ($c) => $c->category . ' ' . $rp($c->total))->implode(', ') }}"></canvas>
                     </div>
-                @empty
-                    <div class="text-on-surface-variant">Belum ada data.</div>
-                @endforelse
+                @else
+                    <div class="py-10 text-center text-on-surface-variant">Belum ada data.</div>
+                @endif
             </div>
         @endforeach
     </div>
+
+    @if ($incomeCats->isNotEmpty() || $expenseCats->isNotEmpty())
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (() => {
+                const rupiah = (v) => 'Rp ' + Number(v).toLocaleString('id-ID');
+                const gambar = (id, nama, nilai, warna) => {
+                    const kanvas = document.getElementById(id);
+                    if (!kanvas) return;
+                    new Chart(kanvas, {
+                        type: 'bar',
+                        // nama kategori panjang dipecah jadi beberapa baris (maks. 14 huruf) supaya tidak miring
+                        data: { labels: nama.map((n) => n.match(/.{1,14}(\s|$)|\S+/g).map((b) => b.trim())), datasets: [{ data: nilai, backgroundColor: warna, borderRadius: 4, maxBarThickness: 56 }] },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => rupiah(c.parsed.y) } } },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 } } },
+                                y: { beginAtZero: true, grid: { color: '#E5E7EB' }, ticks: { callback: rupiah, font: { size: 10 } } },
+                            },
+                        },
+                    });
+                };
+                @foreach ($grafik as [$id, $title, $cats, $warna])
+                    gambar(@js($id), @js($cats->pluck('category')->values()), @js($cats->pluck('total')->map(fn ($t) => (int) $t)->values()), @js($warna));
+                @endforeach
+            })();
+        </script>
+    @endif
+
 
     {{-- Rincian transaksi: pemasukan & pengeluaran --}}
     @foreach ([
