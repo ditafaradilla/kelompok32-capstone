@@ -52,11 +52,11 @@
             Isi kolom "Nama bazar" saat mencatat penjualan dan biaya bazar di Pembukuan.
         </div>
     @else
-        @if ($best && $best->net > 0)
+        @if ($best && $best->profit > 0)
             <div class="rounded-xl bg-secondary-container text-on-secondary-container px-4 py-3 text-label-md">
                 Bazar paling menguntungkan:
-                <b>{{ $best->name }}</b> dengan laba {{ $rp($best->net) }}
-                {{ $best->roi !== null ? '(ROI ' . $best->roi . '%)' : '' }}.
+                <b>{{ $best->name }}</b> dengan laba {{ $rp($best->profit) }}
+                {{ $best->expense > 0 ? '(ROI ' . round($best->profit / $best->expense * 100) . '%)' : '' }}.
             </div>
         @endif
 
@@ -82,7 +82,7 @@
                             <td class="px-4 py-3 font-semibold">
                                 {{ $e->name }}
                                 <div class="text-label-sm text-outline font-normal">
-                                    {{ $e->trx }} transaksi
+                                    {{ $e->sales_count }} transaksi
                                 </div>
                             </td>
 
@@ -110,12 +110,12 @@
                                 {{ $rp($e->expense) }}
                             </td>
 
-                            <td class="px-4 py-3 text-right font-semibold {{ $e->net >= 0 ? 'text-secondary' : 'text-error' }}">
-                                {{ $rp($e->net) }}
+                            <td class="px-4 py-3 text-right font-semibold {{ $e->profit >= 0 ? 'text-secondary' : 'text-error' }}">
+                                {{ $rp($e->profit) }}
                             </td>
 
                             <td class="px-4 py-3 text-right">
-                                {{ $e->roi !== null ? $e->roi . '%' : '-' }}
+                                {{ $e->expense > 0 ? round($e->profit / $e->expense * 100) . '%' : '-' }}
                             </td>
                         </tr>
                     @endforeach
