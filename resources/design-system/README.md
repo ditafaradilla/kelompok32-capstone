@@ -49,4 +49,4 @@ Gaya saat ini: glassmorphism (kelas `glass`, juga otomatis pada `bg-ui-card` dan
 
 `admin-theme` menata halaman admin (header, tabel, kolom isian, tampilan HP) dan dipasang di ketiga layout admin.
 
-`admin-navbar` (bilah atas dengan pencarian), `admin-hero` (atas dashboard), dan `cloth-stage` (kain 3D, dipakai beranda dan dashboard).
+`admin-navbar` (bilah atas), `admin-hero` (atas dashboard), dan `cloth-stage` (kain 3D, dipakai beranda dan dashboard).
