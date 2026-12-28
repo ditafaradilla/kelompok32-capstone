@@ -128,7 +128,7 @@ class CheckoutController extends Controller
                     'status_pesanan'    => Order::STATUS_MENUNGGU_PEMBAYARAN,
                 ]);
 
-                // 3. Simpan item pesanan & potong stok dari lokasi toko terbesar
+                // 3. Simpan item pesanan dan potong stok dari lokasi toko terbesar
                 foreach ($cartItems as $item) {
                     $variant = $item->variant;
                     $product = $variant->product;

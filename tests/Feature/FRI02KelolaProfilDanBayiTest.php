@@ -31,8 +31,8 @@ class FRI02KelolaProfilDanBayiTest extends TestCase
         $response = $this->actingAs($user)->get(route('profile.edit'));
 
         $response->assertStatus(200);
-        $response->assertSee('Profil & Data Bayi');
-        $response->assertSee('Data Akun & Profil');
+        $response->assertSee('Profil dan Data Bayi');
+        $response->assertSee('Data Akun dan Profil');
         $response->assertSee('Ubah Kata Sandi');
         $response->assertSee('Data Bayi');
         $response->assertSee('Belum Diisi');
@@ -124,7 +124,7 @@ class FRI02KelolaProfilDanBayiTest extends TestCase
     }
 
     /**
-     * Validasi data bayi: tanggal lahir di masa depan, > 5 tahun lalu, berat & tinggi di luar batas.
+     * Validasi data bayi: tanggal lahir di masa depan, > 5 tahun lalu, berat dan tinggi di luar batas.
      */
     public function test_validasi_data_bayi_menolak_input_tidak_valid(): void
     {
@@ -355,7 +355,7 @@ class FRI02KelolaProfilDanBayiTest extends TestCase
         ]);
         $resShort->assertSessionHasErrors('password');
 
-        // 4. Kata sandi lama benar & baru valid
+        // 4. Kata sandi lama benar dan baru valid
         $resSuccess = $this->actingAs($user)->put(route('profile.password'), [
             'current_password'      => 'password_lama123',
             'password'              => 'password_baru123',

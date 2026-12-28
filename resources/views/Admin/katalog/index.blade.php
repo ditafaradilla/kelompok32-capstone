@@ -1,7 +1,7 @@
 @extends('Admin.layout')
 
-@section('title', 'Katalog & Ulasan')
-@section('page-title', 'Katalog & Ulasan')
+@section('title', 'Katalog dan Ulasan')
+@section('page-title', 'Katalog dan Ulasan')
 @section('page-subtitle', 'Lihat produk seperti di toko dan balas ulasan pelanggan')
 
 @section('content')

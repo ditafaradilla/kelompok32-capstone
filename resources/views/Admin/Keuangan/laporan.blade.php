@@ -147,7 +147,7 @@
     @endif
 
 
-    {{-- Rincian transaksi: pemasukan & pengeluaran --}}
+    {{-- Rincian transaksi: pemasukan dan pengeluaran --}}
     @foreach ([
         ['rincian-pemasukan', 'Rincian transaksi pemasukan', $incomeRows, $summary['income'], 'Total pemasukan', 'text-secondary'],
         ['rincian-pengeluaran', 'Rincian transaksi pengeluaran', $expenseRows, $summary['expense'], 'Total pengeluaran', 'text-error'],

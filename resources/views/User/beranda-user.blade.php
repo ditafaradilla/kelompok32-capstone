@@ -112,10 +112,10 @@
             </a>
         </div>
 
-    <!-- SEARCH & FILTER SECTION -->
+    <!-- SEARCH dan FILTER SECTION -->
     <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-surface-container">
         <form action="{{ route('produk.index') }}" method="GET" class="flex flex-col md:flex-row items-center justify-between gap-4">
-            <!-- Size Filter Pills from size_guides & Sorting -->
+            <!-- Size Filter Pills from size_guides dan Sorting -->
             <div class="flex flex-wrap items-center gap-2 w-full justify-between">
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none max-w-full">
                     <a href="{{ route('produk.index') }}" class="px-3 py-2 rounded-xl bg-primary text-on-primary font-semibold text-xs shrink-0 transition-colors">

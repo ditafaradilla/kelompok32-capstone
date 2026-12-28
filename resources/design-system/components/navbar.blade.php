@@ -47,7 +47,7 @@
                         </span>
                     @endif
                 </a>
-                <!-- User Profile & Dropdown Navigation -->
+                <!-- User Profile dan Dropdown Navigation -->
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                     @php
                         $userName = Auth::user()->name ?? 'User';
@@ -60,7 +60,7 @@
                         }
                     @endphp
 
-                    <button @click="open = !open" type="button" class="flex items-center gap-2 pl-1 sm:pl-2 py-1 rounded-full hover:bg-surface-container-low transition-colors cursor-pointer" title="Profil & Data Bayi">
+                    <button @click="open = !open" type="button" class="flex items-center gap-2 pl-1 sm:pl-2 py-1 rounded-full hover:bg-surface-container-low transition-colors cursor-pointer" title="Profil dan Data Bayi">
                         <div class="hidden sm:flex flex-col text-right">
                             <span class="text-xs font-semibold text-on-surface leading-tight max-w-[120px] truncate">
                                 {{ $userName }}
@@ -92,7 +92,7 @@
                         <a href="{{ route('profile.edit') }}" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors">
                             <span class="flex items-center gap-2.5">
                                 <span class="material-symbols-outlined text-primary text-base">manage_accounts</span>
-                                <span>Profil &amp; Data Bayi</span>
+                                <span>Profil dan Data Bayi</span>
                             </span>
                             @if(!empty($hasBabyReminder))
                                 <span id="nav-dropdown-baby-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">
@@ -219,8 +219,8 @@
     .nav-panel { background: rgba(28, 30, 34, .94); border-bottom: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 30px 60px rgba(28, 30, 34, .28); }
     .nav-card { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .09); transition: background-color .2s, transform .2s; }
     .nav-card:hover { background: rgba(255, 255, 255, .15); transform: translateY(-2px); }
-    #site-nav button[title="Profil & Data Bayi"]:hover { background: rgba(255, 255, 255, .15); }
-    #site-nav button[title="Profil & Data Bayi"] span.text-on-surface, #site-nav button[title="Profil & Data Bayi"] > span { color: #fff; }
+    #site-nav button[title="Profil dan Data Bayi"]:hover { background: rgba(255, 255, 255, .15); }
+    #site-nav button[title="Profil dan Data Bayi"] span.text-on-surface, #site-nav button[title="Profil dan Data Bayi"] > span { color: #fff; }
 </style>
 <script>
     (() => {

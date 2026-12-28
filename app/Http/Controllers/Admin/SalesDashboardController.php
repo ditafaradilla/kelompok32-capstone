@@ -32,7 +32,7 @@ class SalesDashboardController extends BiController
     ) {
         $data = $this->dashboardData($request, $analytics, $products);
 
-        // Data Inventaris & Peringatan Stok (Fitur 8, 9, 10, 11)
+        // Data Inventaris dan Peringatan Stok (Fitur 8, 9, 10, 11)
         $data['totalProducts'] = \App\Models\Product::count();
         $data['totalLocations'] = \App\Models\Location::count();
         $data['totalOrders'] = \App\Models\PurchaseOrder::count();

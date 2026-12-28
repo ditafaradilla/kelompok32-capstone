@@ -134,7 +134,7 @@
                 </a>
                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint transition-all shadow-xs flex items-center gap-2 cursor-pointer">
                     <span class="material-symbols-outlined text-sm">inventory_2</span>
-                    <span>Simpan Penerimaan Barang & Tambah Stok</span>
+                    <span>Simpan Penerimaan Barang dan Tambah Stok</span>
                 </button>
             </div>
         </form>

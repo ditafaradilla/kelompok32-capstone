@@ -14,7 +14,7 @@
         <span class="text-on-surface font-semibold">Pesanan #{{ $order->nomor_pesanan }}</span>
     </nav>
 
-    <!-- Header & Status Pesanan -->
+    <!-- Header dan Status Pesanan -->
     <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -77,7 +77,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        <!-- Kolom Kiri: Rincian Produk & Data Pengiriman (8 kolom) -->
+        <!-- Kolom Kiri: Rincian Produk dan Data Pengiriman (8 kolom) -->
         <div class="lg:col-span-8 space-y-6">
             
             <!-- Daftar Produk -->
@@ -214,7 +214,7 @@
 
         </div>
 
-        <!-- Kolom Kanan: Rincian Pembayaran & Aksi (4 kolom) -->
+        <!-- Kolom Kanan: Rincian Pembayaran dan Aksi (4 kolom) -->
         <div class="lg:col-span-4 space-y-6">
             
             <!-- Ringkasan Pembayaran -->
@@ -288,7 +288,7 @@
                     <a href="{{ route('pesanan.lacak', $order) }}" 
                        class="w-full h-10 rounded-xl bg-primary-fixed text-on-primary-fixed-variant text-xs font-bold hover:bg-primary/20 transition-colors flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-base">route</span>
-                        <span>Lacak Status &amp; Pengiriman</span>
+                        <span>Lacak Status dan Pengiriman</span>
                     </a>
 
                     <!-- Tombol Cetak Nota -->

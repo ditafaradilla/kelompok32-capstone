@@ -91,13 +91,13 @@
             </div>
         </div>
 
-        <!-- SECTION 2: VARIAN UKURAN, WARNA & ALOKASI STOK PER LOKASI -->
+        <!-- SECTION 2: VARIAN UKURAN, WARNA dan ALOKASI STOK PER LOKASI -->
         <div class="space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-surface-container">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-secondary text-xl">palette</span>
                     <div>
-                        <h3 class="text-sm font-bold text-on-surface">2. Daftar Varian & Stok per Lokasi</h3>
+                        <h3 class="text-sm font-bold text-on-surface">2. Daftar Varian dan Stok per Lokasi</h3>
                         <p class="text-[11px] text-on-surface-variant">Ubah ukuran, warna, dan alokasi stok untuk masing-masing varian pakaian bayi</p>
                     </div>
                 </div>
@@ -209,11 +209,11 @@
             </div>
         </div>
 
-        <!-- SECTION 3: FOTO & DESKRIPSI -->
+        <!-- SECTION 3: FOTO dan DESKRIPSI -->
         <div class="space-y-4">
             <div class="flex items-center gap-2 pb-2 border-b border-surface-container">
                 <span class="material-symbols-outlined text-outline text-xl">image</span>
-                <h3 class="text-sm font-bold text-on-surface">3. Foto Produk & Deskripsi</h3>
+                <h3 class="text-sm font-bold text-on-surface">3. Foto Produk dan Deskripsi</h3>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -248,7 +248,7 @@
             </a>
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-surface-tint transition-all shadow-xs flex items-center gap-2 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">save</span>
-                <span>Simpan Perubahan Produk & Varian</span>
+                <span>Simpan Perubahan Produk dan Varian</span>
             </button>
         </div>
     </form>

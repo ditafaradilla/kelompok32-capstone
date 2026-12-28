@@ -62,7 +62,7 @@ class FRI04PemesananPembayaranTest extends TestCase
     }
 
     /**
-     * Skenario 1: Checkout sukses mengurangi stok toko, mencatat order & payment, dan mengosongkan keranjang.
+     * Skenario 1: Checkout sukses mengurangi stok toko, mencatat order dan payment, dan mengosongkan keranjang.
      */
     public function test_skenario_1_checkout_sukses_mengurangi_stok_dan_mengosongkan_keranjang(): void
     {

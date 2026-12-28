@@ -7,7 +7,7 @@
 @section('content')
 <div class="flex flex-col w-full gap-6 pb-12">
 
-    <!-- ACTION HEADER & KEMBALI -->
+    <!-- ACTION HEADER dan KEMBALI -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs">
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.pesanan.index') }}" 
@@ -60,7 +60,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- KOLOM KIRI: ITEM PESANAN, DATA PENGIRIMAN & RIWAYAT STATUS (7 kolom) -->
+        <!-- KOLOM KIRI: ITEM PESANAN, DATA PENGIRIMAN dan RIWAYAT STATUS (7 kolom) -->
         <div class="lg:col-span-7 space-y-6">
 
             <!-- TABEL ITEM PESANAN -->
@@ -120,11 +120,11 @@
                 </div>
             </div>
 
-            <!-- INFORMASI PENGIRIMAN & EKSPEDISI -->
+            <!-- INFORMASI PENGIRIMAN dan EKSPEDISI -->
             <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs p-5 space-y-4">
                 <div class="flex items-center gap-2 border-b border-surface-container pb-3">
                     <span class="material-symbols-outlined text-primary text-xl">local_shipping</span>
-                    <h4 class="text-sm font-bold text-on-surface">Data Penerima & Pengiriman</h4>
+                    <h4 class="text-sm font-bold text-on-surface">Data Penerima dan Pengiriman</h4>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -183,7 +183,7 @@
                 <div class="flex items-center justify-between border-b border-surface-container pb-3">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-xl">history</span>
-                        <h4 class="text-sm font-bold text-on-surface">Riwayat Perjalanan & Status Pesanan</h4>
+                        <h4 class="text-sm font-bold text-on-surface">Riwayat Perjalanan dan Status Pesanan</h4>
                     </div>
                     <span class="text-xs text-outline">{{ $order->histories->count() }} catatan</span>
                 </div>
@@ -235,7 +235,7 @@
 
         </div>
 
-        <!-- KOLOM KANAN: BUKTI PEMBAYARAN & TINDAKAN ADMIN (5 kolom) -->
+        <!-- KOLOM KANAN: BUKTI PEMBAYARAN dan TINDAKAN ADMIN (5 kolom) -->
         <div class="lg:col-span-5 space-y-6">
 
             <!-- FORM PERBARUI STATUS PESANAN (FRI-05) -->
@@ -283,7 +283,7 @@
                             @enderror
                         </div>
 
-                        <!-- Input Kurir & Resi (Muncul dan Wajib Hanya Jika Memilih 'dikirim') -->
+                        <!-- Input Kurir dan Resi (Muncul dan Wajib Hanya Jika Memilih 'dikirim') -->
                         <div id="ekspedisi-section" 
                              x-show="selectedStatus === '{{ \App\Models\Order::STATUS_DIKIRIM }}'" 
                              x-transition 

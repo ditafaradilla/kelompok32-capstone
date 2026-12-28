@@ -38,7 +38,7 @@
                 {{ $product->name }}
             </h3>
 
-            <!-- Rating & Jumlah Ulasan (FRI-07) -->
+            <!-- Rating dan Jumlah Ulasan (FRI-07) -->
             @php
                 $avgRating = isset($product->reviews_avg_rating) ? round($product->reviews_avg_rating, 1) : round($product->reviews->avg('rating') ?? 0, 1);
                 $reviewCount = $product->reviews_count ?? ($product->relationLoaded('reviews') ? $product->reviews->count() : $product->reviews()->count());
@@ -71,7 +71,7 @@
         </div>
     </div>
 
-    <!-- Harga & Tombol Detail -->
+    <!-- Harga dan Tombol Detail -->
     <div class="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-1 flex items-center justify-between border-t border-surface-container/60 mt-2">
         <div>
             <div class="text-[10px] text-outline">Mulai dari</div>

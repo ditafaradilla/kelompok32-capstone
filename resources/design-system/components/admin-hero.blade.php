@@ -8,7 +8,7 @@
         ['Stok habis', $out, 'inventory', route('admin.produk.index')],
     ];
     $pintasan = [
-        ['Produk & Stok', 'rak.jpg', route('admin.produk.index'), 'Katalog, varian, dan harga'],
+        ['Produk dan Stok', 'rak.jpg', route('admin.produk.index'), 'Katalog, varian, dan harga'],
         ['Pesanan', 'kartu-pesanan.jpg', route('admin.pesanan.index'), 'Pengemasan dan pengiriman'],
         ['Stok Usaha', 'kartu-lokasi.jpg', route('admin.lokasi.index'), 'Stok untuk event dan pasar'],
         ['Pengadaan Barang', 'kartu-pemasok.jpg', route('admin.pemesanan.index'), 'Pesan ulang barang'],

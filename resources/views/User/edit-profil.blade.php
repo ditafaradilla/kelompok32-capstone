@@ -1,13 +1,13 @@
 @extends('User.layout')
 
-@section('title', 'Baby Corner - Profil & Data Bayi')
+@section('title', 'Baby Corner - Profil dan Data Bayi')
 
 @section('content')
 <div class="w-full max-w-3xl px-4 lg:px-8 mx-auto flex flex-col gap-8 pb-16">
     
     <!-- Page Header -->
     <div class="text-center space-y-1">
-        <h1 class="text-3xl font-bold text-on-surface tracking-tight">Profil &amp; Data Bayi</h1>
+        <h1 class="text-3xl font-bold text-on-surface tracking-tight">Profil dan Data Bayi</h1>
         <p class="text-xs text-on-surface-variant">Kelola data akun, kata sandi, dan informasi si kecil untuk rekomendasi ukuran pesanan Anda.</p>
     </div>
 
@@ -25,12 +25,12 @@
     @endphp
 
     <!-- ========================================== -->
-    <!-- KARTU 1: DATA AKUN & PROFIL PELANGGAN     -->
+    <!-- KARTU 1: DATA AKUN dan PROFIL PELANGGAN     -->
     <!-- ========================================== -->
     <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
         <div class="flex items-center gap-2 border-b border-surface-container pb-4">
             <span class="material-symbols-outlined text-primary text-xl">person</span>
-            <h2 class="text-base font-bold text-on-surface">Data Akun &amp; Profil</h2>
+            <h2 class="text-base font-bold text-on-surface">Data Akun dan Profil</h2>
         </div>
 
         <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">

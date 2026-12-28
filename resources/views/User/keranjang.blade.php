@@ -74,7 +74,7 @@
 
                     <div class="bg-surface-container-lowest rounded-3xl p-4 sm:p-6 border {{ $item->has_stock_issue ? 'border-amber-300 bg-amber-50/20' : 'border-surface-container' }} shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
                         
-                        <!-- Info Produk & Foto -->
+                        <!-- Info Produk dan Foto -->
                         <div class="flex items-start gap-4 flex-1 min-w-0">
                             <!-- Foto Produk -->
                             <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-surface-container-low border border-surface-container overflow-hidden shrink-0 flex items-center justify-center">
@@ -124,7 +124,7 @@
                             </div>
                         </div>
 
-                        <!-- Kontrol Jumlah, Subtotal & Tombol Hapus -->
+                        <!-- Kontrol Jumlah, Subtotal dan Tombol Hapus -->
                         <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-surface-container">
                             
                             <!-- Subtotal Per Item -->
@@ -241,11 +241,11 @@
                     <div class="pt-4 border-t border-surface-container/60 space-y-2 text-[11px] text-outline">
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-secondary text-sm">verified_user</span>
-                            <span>Bahan 100% Organik & Aman bagi Bayi</span>
+                            <span>Bahan 100% Organik dan Aman bagi Bayi</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary text-sm">local_shipping</span>
-                            <span>Pengemasan Higienis & Aman</span>
+                            <span>Pengemasan Higienis dan Aman</span>
                         </div>
                     </div>
 

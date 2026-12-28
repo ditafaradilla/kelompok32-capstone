@@ -17,7 +17,7 @@
         ::-webkit-scrollbar { display: none; }
     </style>
     
-    <!-- Tailwind CSS & Alpine JS Script -->
+    <!-- Tailwind CSS dan Alpine JS Script -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
     <script id="tailwind-config">
@@ -89,7 +89,7 @@
 
     @include('Admin.Partials.sidebar')
 
-    <!-- WRAPPER MAIN & HEADER -->
+    <!-- WRAPPER MAIN dan HEADER -->
     <div class="pl-72 flex flex-col min-h-screen">
         
         <x-ui::admin-navbar :title="$__env->yieldContent('page-title', 'Backoffice Toko')" />

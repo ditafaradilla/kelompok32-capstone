@@ -122,7 +122,7 @@ class OrderManagementController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ];
 
-        // Jika status yang dipilih adalah 'dikirim', wajib mengisi kurir & nomor resi
+        // Jika status yang dipilih adalah 'dikirim', wajib mengisi kurir dan nomor resi
         if ($request->status === Order::STATUS_DIKIRIM) {
             $rules['kurir']      = ['required', 'string', 'max:100'];
             $rules['nomor_resi'] = ['required', 'string', 'max:100'];

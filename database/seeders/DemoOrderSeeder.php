@@ -227,7 +227,7 @@ class DemoOrderSeeder extends Seeder
                 ]
             );
 
-            // Bersihkan items & payment lama jika re-seed
+            // Bersihkan items dan payment lama jika re-seed
             $order->items()->delete();
             foreach ($data['items'] as $it) {
                 OrderItem::create([

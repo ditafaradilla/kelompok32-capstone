@@ -53,7 +53,7 @@ class CatalogController extends Controller
     }
 
     /**
-     * Tampilkan Katalog Produk dengan Pencarian, Filter & Pengurutan
+     * Tampilkan Katalog Produk dengan Pencarian, Filter dan Pengurutan
      */
     public function index(Request $request)
     {
@@ -109,7 +109,7 @@ class CatalogController extends Controller
     }
 
     /**
-     * Tampilkan Halaman Detail Produk & Pemilih Varian
+     * Tampilkan Halaman Detail Produk dan Pemilih Varian
      */
     public function show(Product $product, SizeRecommender $sizeRecommender)
     {
@@ -126,7 +126,7 @@ class CatalogController extends Controller
 
         $sizeGuides = SizeGuide::all();
 
-        // Data ulasan & rating produk (FRI-07)
+        // Data ulasan dan rating produk (FRI-07)
         $averageRating = round($product->reviews()->avg('rating') ?? 0, 1);
         $totalReviews = $product->reviews()->count();
 
@@ -142,7 +142,7 @@ class CatalogController extends Controller
 
         $reviews = $product->reviews()->with(['user', 'orderItem'])->latest('id')->get();
 
-        // Data bayi & rekomendasi ukuran (FRI-01)
+        // Data bayi dan rekomendasi ukuran (FRI-01)
         $user = auth()->user();
         $baby = $user ? $user->baby : null;
         $recommendation = $baby ? $sizeRecommender->recommend($baby) : null;

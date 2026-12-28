@@ -1,7 +1,7 @@
 @extends('Admin.layout')
 
 @section('title', 'Penerimaan Barang Masuk')
-@section('page-title', 'Penerimaan Barang & Peringatan Stok Habis')
+@section('page-title', 'Penerimaan Barang dan Peringatan Stok Habis')
 @section('page-subtitle', 'Pilih pesanan yang barangnya sudah tiba')
 
 @section('content')

@@ -19,9 +19,9 @@
     $menu = [
         'Toko' => [
             ['Dashboard', 'dashboard', 'admin.dashboard', 'admin.dashboard', 'dashboard'],
-            ['Kelola Produk & Stok', 'styler', 'admin.produk.index', 'admin.produk.*', 'kelola-produk'],
-            ['Katalog & Ulasan', 'reviews', 'admin.katalog.index', 'admin.katalog.*', 'katalog-ulasan'],
-            ['Stok Usaha & Penjualan', 'warehouse', 'admin.lokasi.index', 'admin.lokasi.*', 'lokasi-stok'],
+            ['Kelola Produk dan Stok', 'styler', 'admin.produk.index', 'admin.produk.*', 'kelola-produk'],
+            ['Katalog dan Ulasan', 'reviews', 'admin.katalog.index', 'admin.katalog.*', 'katalog-ulasan'],
+            ['Stok Usaha dan Penjualan', 'warehouse', 'admin.lokasi.index', 'admin.lokasi.*', 'lokasi-stok'],
             ['Pengadaan Barang', 'local_shipping', 'admin.pemesanan.index', 'admin.pemesanan.*', 'pemesanan-pemasok'],
             ['Penerimaan Barang', 'inventory_2', 'admin.penerimaan.index', 'admin.penerimaan.*', 'penerimaan-barang'],
             ['Pesanan', 'receipt_long', 'admin.pesanan.index', 'admin.pesanan.*', 'pesanan'],
@@ -70,7 +70,7 @@
                 </details>
                 <a class="{{ $item }} {{ $cls($inForecast) }}" data-path="forecasting-stok" href="{{ route('admin.bi.forecast') }}">
                     <span class="material-symbols-outlined text-[20px]">query_stats</span>
-                    <span>Forecasting &amp; Stok</span>
+                    <span>Forecasting dan Stok</span>
                 </a>
             </nav>
         </div>

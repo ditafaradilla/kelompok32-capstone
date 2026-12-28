@@ -12,7 +12,7 @@
         <span class="text-on-surface font-semibold">Riwayat Pembelian</span>
     </nav>
 
-    <!-- Header & Judul Halaman -->
+    <!-- Header dan Judul Halaman -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">Riwayat Pembelian</h1>
@@ -51,7 +51,7 @@
             <div>
                 <span class="text-xs text-outline block font-medium">Total Belanja Berhasil</span>
                 <span class="text-xl font-bold text-emerald-800">{{ rupiah($totalBelanja) }}</span>
-                <span class="text-[11px] text-outline block mt-0.5">Pesanan aktif &amp; selesai</span>
+                <span class="text-[11px] text-outline block mt-0.5">Pesanan aktif dan selesai</span>
             </div>
         </div>
 
@@ -68,7 +68,7 @@
         </div>
     </div>
 
-    <!-- Filter & Pencarian -->
+    <!-- Filter dan Pencarian -->
     <div class="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 border border-surface-container shadow-xs space-y-4">
         
         <!-- Status Tabs Cepat -->
@@ -98,7 +98,7 @@
             @endforeach
         </div>
 
-        <!-- Form Filter & Pencarian Lengkap -->
+        <!-- Form Filter dan Pencarian Lengkap -->
         <form action="{{ route('riwayat.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-surface-container items-end text-xs">
             
             <!-- Pertahankan status tab jika ada -->
@@ -137,7 +137,7 @@
                        class="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-xs focus:outline-none focus:ring-2 focus:ring-primary border-0" />
             </div>
 
-            <!-- Tombol Submit & Reset -->
+            <!-- Tombol Submit dan Reset -->
             <div class="lg:col-span-2 flex items-center gap-2">
                 <button type="submit" 
                         class="flex-1 h-10 rounded-xl bg-primary text-white font-bold hover:bg-primary/90 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
@@ -263,7 +263,7 @@
                         @endif
                     </div>
 
-                    <!-- Footer Kartu: Total Belanja & Tombol Aksi -->
+                    <!-- Footer Kartu: Total Belanja dan Tombol Aksi -->
                     <div class="pt-3 border-t border-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                         <div>
                             <span class="text-outline text-[11px] block">Total Belanja:</span>

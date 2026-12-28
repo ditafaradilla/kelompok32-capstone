@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 class ProductController extends Controller
 {
     /**
-     * Tampilkan Halaman Daftar Produk & Pemisahan Stok
+     * Tampilkan Halaman Daftar Produk dan Pemisahan Stok
      */
     public function index(Request $request)
     {
@@ -75,7 +75,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Simpan Data Produk Baru & Varian beserta Alokasi Stok Awal
+     * Simpan Data Produk Baru dan Varian beserta Alokasi Stok Awal
      */
     public function store(Request $request)
     {
@@ -157,7 +157,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Form Edit Produk & Stok
+     * Form Edit Produk dan Stok
      */
     public function edit($id)
     {
@@ -168,7 +168,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Update Data Produk & Varian Stok per Lokasi
+     * Update Data Produk dan Varian Stok per Lokasi
      */
     public function update(Request $request, $id)
     {

@@ -52,7 +52,7 @@
         </a>
     </div>
 
-    <!-- FILTER & PENCARIAN -->
+    <!-- FILTER dan PENCARIAN -->
     <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container shadow-xs">
         <form method="GET" action="{{ route('admin.pesanan.index') }}" class="flex flex-col sm:flex-row items-center gap-3">
             <div class="relative flex-1 w-full">
@@ -96,8 +96,8 @@
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-surface-container-low/60 text-outline font-semibold border-b border-surface-container">
-                        <th class="py-3.5 px-4">No. Pesanan & Tanggal</th>
-                        <th class="py-3.5 px-4">Penerima & Alamat</th>
+                        <th class="py-3.5 px-4">No. Pesanan dan Tanggal</th>
+                        <th class="py-3.5 px-4">Penerima dan Alamat</th>
                         <th class="py-3.5 px-4">Rincian Item</th>
                         <th class="py-3.5 px-4">Total Biaya</th>
                         <th class="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Pembayaran</th>
@@ -108,7 +108,7 @@
                 <tbody class="divide-y divide-surface-container-low">
                     @forelse($orders as $order)
                         <tr class="hover:bg-surface-container-low/40 transition-colors">
-                            <!-- Nomor Pesanan & Tanggal -->
+                            <!-- Nomor Pesanan dan Tanggal -->
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <a href="{{ route('admin.pesanan.show', $order) }}" class="font-bold font-mono text-primary hover:underline">
@@ -125,7 +125,7 @@
                                 </div>
                             </td>
 
-                            <!-- Penerima & Alamat -->
+                            <!-- Penerima dan Alamat -->
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-on-surface">{{ $order->nama_penerima }}</div>
                                 <div class="text-[11px] text-outline">{{ $order->telepon_penerima }}</div>

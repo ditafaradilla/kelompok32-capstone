@@ -99,7 +99,7 @@ class SizeRecommenderTest extends TestCase
         $this->assertEquals('3-6M', $result['ukuran_utama']);
         $this->assertEquals('6-9M', $result['alternatif']);
         $this->assertEquals('pas', $result['status']);
-        $this->assertStringContainsString('Lengkapi data berat & tinggi badan', $result['alasan']);
+        $this->assertStringContainsString('Lengkapi data berat dan tinggi badan', $result['alasan']);
     }
 }
 

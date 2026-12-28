@@ -110,7 +110,7 @@ class RevisiJalurPelacakanTest extends TestCase
         $resEmpty->assertOk();
         $resEmpty->assertDontSee('Pesanan Terakhir Anda');
 
-        // 2. User hanya memiliki pesanan selesai & dibatalkan
+        // 2. User hanya memiliki pesanan selesai dan dibatalkan
         $this->createOrderForUser($user, $product, $variant, Order::STATUS_SELESAI);
         $this->createOrderForUser($user, $product, $variant, Order::STATUS_DIBATALKAN);
 
@@ -224,7 +224,7 @@ class RevisiJalurPelacakanTest extends TestCase
             ->assertSee(route('riwayat.index'), false)
             ->assertDontSee('id="nav-active-order-badge"', false);
 
-        // 2. Tambah 2 pesanan aktif (menunggu_verifikasi & dikirim) -> badge tampil angka 2
+        // 2. Tambah 2 pesanan aktif (menunggu_verifikasi dan dikirim) -> badge tampil angka 2
         $this->createOrderForUser($user, $product, $variant, Order::STATUS_MENUNGGU_VERIFIKASI);
         $this->createOrderForUser($user, $product, $variant, Order::STATUS_DIKIRIM);
 

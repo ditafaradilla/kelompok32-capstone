@@ -124,7 +124,7 @@
     <!-- ASIDE SIDEBAR (dipindah ke partial bersama) -->
     @include('Admin.Partials.sidebar')
 
-    <!-- WRAPPER MAIN & HEADER -->
+    <!-- WRAPPER MAIN dan HEADER -->
     <div class="pl-72 flex flex-col min-h-screen">
         
         <x-ui::admin-navbar title="Dashboard" />
@@ -140,7 +140,7 @@
                     :products="$totalProducts ?? 0"
                     :locations="$totalLocations ?? 0" />
 
-                <!-- ANALISIS PENJUALAN & BAZAR (Anggota 3) -->
+                <!-- ANALISIS PENJUALAN dan BAZAR (Anggota 3) -->
                 <x-bi.beranda-analytics />
 
                 <!-- PESANAN PERLU DIPROSES -->
@@ -215,7 +215,7 @@
                     @endif
                 </div>
 
-                <!-- PERINGATAN STOK HABIS & MENIPIS (Fitur 11 Alert Section) -->
+                <!-- PERINGATAN STOK HABIS dan MENIPIS (Fitur 11 Alert Section) -->
                 @if(count($outOfStockProducts ?? []) > 0 || count($lowStockProducts ?? []) > 0)
                 <div class="bg-surface-container-lowest p-6 rounded-2xl border border-amber-200/80 shadow-xs space-y-4">
                     <div class="flex items-center justify-between">

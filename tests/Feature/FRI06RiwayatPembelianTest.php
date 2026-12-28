@@ -326,7 +326,7 @@ class FRI06RiwayatPembelianTest extends TestCase
         $user = User::factory()->create();
         $order = $this->createOrderForUser($user, Order::STATUS_DIPROSES);
 
-        // Halaman dashboard memuat menu Riwayat Pembelian di navbar utama & dropdown
+        // Halaman dashboard memuat menu Riwayat Pembelian di navbar utama dan dropdown
         $resNavbar = $this->actingAs($user)->get(route('dashboard'));
         $resNavbar->assertOk();
         $resNavbar->assertSee('Riwayat Pembelian');

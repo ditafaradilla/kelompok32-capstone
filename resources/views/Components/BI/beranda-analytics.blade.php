@@ -16,7 +16,7 @@
 <div class="flex flex-col gap-6" id="analisis-penjualan">
 
     <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
-        <h2 class="text-headline-sm">Ringkasan Penjualan &amp; Kinerja Bazar</h2>
+        <h2 class="text-headline-sm">Ringkasan Penjualan dan Kinerja Bazar</h2>
         <p class="text-on-surface-variant">Angka diambil dari catatan Pembukuan (penjualan yang sudah lunas) untuk periode <b>{{ $periodLabel }}</b>.</p>
     </div>
 

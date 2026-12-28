@@ -24,7 +24,7 @@ class ReceivingController extends Controller
     }
 
     /**
-     * Tampilkan Detail Catatan Pesanan & Form Penerimaan Barang di Bawahnya (Fitur 11)
+     * Tampilkan Detail Catatan Pesanan dan Form Penerimaan Barang di Bawahnya (Fitur 11)
      */
     public function show($id)
     {
@@ -34,7 +34,7 @@ class ReceivingController extends Controller
     }
 
     /**
-     * Simpan Data Penerimaan Barang, Tambah Stok Varian Produk & Cek Peringatan Stok Minimum (Fitur 11)
+     * Simpan Data Penerimaan Barang, Tambah Stok Varian Produk dan Cek Peringatan Stok Minimum (Fitur 11)
      */
     public function store(Request $request, $id)
     {

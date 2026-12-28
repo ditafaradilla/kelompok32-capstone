@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class LocationStockController extends Controller
 {
     /**
-     * Tampilkan Halaman Daftar Lokasi & Stok per Varian Lokasi (Fitur 9)
+     * Tampilkan Halaman Daftar Lokasi dan Stok per Varian Lokasi (Fitur 9)
      */
     public function index(Request $request)
     {

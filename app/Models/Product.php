@@ -108,7 +108,7 @@ class Product extends Model
     }
 
     /**
-     * Hitung total stok dari seluruh varian dan lokasi (toko & gudang)
+     * Hitung total stok dari seluruh varian dan lokasi (toko dan gudang)
      */
     public function getTotalStockAttribute()
     {

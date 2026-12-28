@@ -49,7 +49,7 @@ class SizeRecommender
             ];
         }
 
-        // a & b. Ambil baris size_guides yang rentang usianya memuat usia bayi
+        // a dan b. Ambil baris size_guides yang rentang usianya memuat usia bayi
         $matchingGuides = $guides->filter(function ($g) use ($usia) {
             return $usia >= $g->usia_min_bulan && $usia <= $g->usia_maks_bulan;
         });
@@ -137,7 +137,7 @@ class SizeRecommender
 
         // e. Jika berat/tinggi kosong
         if (!$hasWeight || !$hasHeight) {
-            $alasan = "Ukuran {$ukuranUtama} direkomendasikan berdasarkan usia si kecil ({$usia} bulan). Lengkapi data berat & tinggi badan bayi di profil agar rekomendasi ukuran lebih akurat.";
+            $alasan = "Ukuran {$ukuranUtama} direkomendasikan berdasarkan usia si kecil ({$usia} bulan). Lengkapi data berat dan tinggi badan bayi di profil agar rekomendasi ukuran lebih akurat.";
         } else {
             $alasan = "Ukuran {$ukuranUtama} pas untuk si kecil usia {$usia} bulan dengan berat {$berat} kg dan tinggi {$tinggi} cm.";
         }
