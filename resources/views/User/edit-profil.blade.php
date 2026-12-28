@@ -111,54 +111,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- KARTU 2: UBAH KATA SANDI                   -->
-    <!-- ========================================== -->
-    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
-        <div class="flex items-center gap-2 border-b border-surface-container pb-4">
-            <span class="material-symbols-outlined text-primary text-xl">lock_reset</span>
-            <h2 class="text-base font-bold text-on-surface">Ubah Kata Sandi</h2>
-        </div>
-
-        <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Saat Ini</label>
-                <div class="relative flex items-center">
-                    <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">key</span>
-                    <input type="password" name="current_password" required placeholder="Masukkan kata sandi lama Anda..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Baru</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">lock</span>
-                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Konfirmasi Kata Sandi Baru</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">check_circle</span>
-                        <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi baru..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="submit" class="px-6 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold text-xs flex items-center justify-center transition-all cursor-pointer">
-                    Perbarui Kata Sandi
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- KARTU 3: DATA BAYI (TERPISAH)             -->
+    <!-- KARTU 2: DATA BAYI (TERPISAH)             -->
     <!-- ========================================== -->
     <div id="kartu-data-bayi" class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
         <div class="flex items-center justify-between border-b border-surface-container pb-4">
@@ -383,6 +336,53 @@
                 </div>
             </form>
         @endif
+    </div>
+
+    <!-- ========================================== -->
+    <!-- KARTU 3: UBAH KATA SANDI                   -->
+    <!-- ========================================== -->
+    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
+        <div class="flex items-center gap-2 border-b border-surface-container pb-4">
+            <span class="material-symbols-outlined text-primary text-xl">lock_reset</span>
+            <h2 class="text-base font-bold text-on-surface">Ubah Kata Sandi</h2>
+        </div>
+
+        <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Saat Ini</label>
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">key</span>
+                    <input type="password" name="current_password" required placeholder="Masukkan kata sandi lama Anda..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Baru</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">lock</span>
+                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">check_circle</span>
+                        <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi baru..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="submit" class="px-6 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold text-xs flex items-center justify-center transition-all cursor-pointer">
+                    Perbarui Kata Sandi
+                </button>
+            </div>
+        </form>
     </div>
 
 </div>
