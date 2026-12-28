@@ -11,6 +11,8 @@ use App\Models\ProductVariant;
 use App\Models\Location;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use App\Models\Transaction;
+use Illuminate\Validation\Rule;
 
 class PurchaseOrderController extends Controller
 {
@@ -55,7 +57,7 @@ class PurchaseOrderController extends Controller
     {
         $suppliers = Supplier::all();
         $variants = ProductVariant::with('product')->get();
-        $locations = Location::where('type', 'toko')->get();
+        $locations = Location::ensureManagedStockLocations();
 
         return view('Admin.pemesanan.create', compact('suppliers', 'variants', 'locations'));
     }
@@ -69,6 +71,7 @@ class PurchaseOrderController extends Controller
             'supplier_id'                => 'required|exists:suppliers,id',
             'order_date'                 => 'required|date',
             'target_location_id'         => 'required|exists:locations,id',
+            'payment_method'             => ['required', Rule::in(Transaction::PAYMENT_METHODS)],
             'notes'                      => 'nullable|string',
             'items'                      => 'required|array|min:1',
             'items.*.product_variant_id' => 'required|exists:product_variants,id',
@@ -92,6 +95,7 @@ class PurchaseOrderController extends Controller
             'status'             => 'pending',
             'notes'              => $validated['notes'] ?? null,
             'total_amount'       => $totalAmount,
+            'payment_method'     => $validated['payment_method'],
         ]);
 
         foreach ($validated['items'] as $item) {
@@ -106,6 +110,20 @@ class PurchaseOrderController extends Controller
                 'subtotal'           => $item['quantity'] * $item['unit_cost'],
             ]);
         }
+
+        Transaction::updateOrCreate(
+            ['reference' => $poNumber],
+            [
+                'transaction_date' => $validated['order_date'],
+                'type' => Transaction::TYPE_EXPENSE,
+                'category' => Transaction::STOCK_PURCHASE_CATEGORY,
+                'amount' => $totalAmount,
+                'payment_status' => Transaction::STATUS_PAID,
+                'payment_method' => $validated['payment_method'],
+                'description' => 'Pemesanan barang ke pemasok ' . ($order->supplier->name ?? '-'),
+                'created_by' => $request->user()->id,
+            ]
+        );
 
         return redirect()->route('admin.pemesanan.show', $order->id)
                          ->with('success', 'Catatan pemesanan barang ke pemasok (' . $poNumber . ') berhasil dibuat!');

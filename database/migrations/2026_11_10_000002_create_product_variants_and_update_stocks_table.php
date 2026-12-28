@@ -13,16 +13,18 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Buat tabel product_variants
-        Schema::create('product_variants', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
-            $table->string('sku')->nullable()->unique();
-            $table->string('ukuran')->nullable();
-            $table->string('warna')->nullable();
-            $table->timestamps();
+        if (! Schema::hasTable('product_variants')) {
+            Schema::create('product_variants', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+                $table->string('sku')->nullable()->unique();
+                $table->string('ukuran')->nullable();
+                $table->string('warna')->nullable();
+                $table->timestamps();
 
-            $table->unique(['product_id', 'ukuran', 'warna']);
-        });
+                $table->unique(['product_id', 'ukuran', 'warna']);
+            });
+        }
 
         // 2. Buat 1 varian default untuk setiap produk lama yang ada
         if (Schema::hasTable('products')) {
@@ -45,6 +47,18 @@ return new class extends Migration
 
         // 3. Ubah product_stocks agar merujuk ke product_variant_id
         if (Schema::hasTable('product_stocks')) {
+            // Pada MySQL/MariaDB, nama constraint ikut dibawa saat tabel di-rename.
+            // Lepaskan constraint lama agar nama yang sama tidak bentrok saat
+            // tabel product_stocks baru dibuat.
+            if (DB::getDriverName() === 'mysql') {
+                Schema::table('product_stocks', function (Blueprint $table) {
+                    $table->dropForeign(['product_id']);
+                });
+                Schema::table('product_stocks', function (Blueprint $table) {
+                    $table->dropForeign(['location_id']);
+                });
+            }
+
             Schema::rename('product_stocks', 'product_stocks_old');
 
             Schema::create('product_stocks', function (Blueprint $table) {

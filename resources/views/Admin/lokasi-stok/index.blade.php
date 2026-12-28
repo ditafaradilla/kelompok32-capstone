@@ -10,12 +10,17 @@
         <div class="lg:col-span-3 bg-surface-container-lowest rounded-2xl border border-surface-container p-6">
             <div class="text-sm font-bold text-on-surface">Catatan Stok</div>
             <p class="text-xs text-on-surface-variant mt-2">
-                Stok yang tercatat di sini adalah stok usaha yang dibawa ke event/pasar. Tidak mewakili toko fisik atau gudang tersendiri.
+                Kelola dua stok usaha: Stok Cadangan dan Stok Website.
             </p>
-            @if($selectedLocation)
-                <div class="mt-4 rounded-xl bg-primary/10 p-3">
-                    <div class="text-xs font-bold text-on-surface">{{ $selectedLocation->name }}</div>
-                    <div class="text-xs text-on-surface-variant mt-1">Total: {{ $selectedLocation->stocks->sum('quantity') }} pcs</div>
+            @if($locations->isNotEmpty())
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @foreach($locations as $location)
+                        <a href="{{ route('admin.lokasi.index', ['location_id' => $location->id]) }}"
+                           class="rounded-xl p-3 border transition-all {{ $selectedLocation && $selectedLocation->id === $location->id ? 'bg-primary/10 border-primary' : 'bg-surface-container-low border-surface-container hover:border-primary/50' }}">
+                            <div class="text-xs font-bold text-on-surface">{{ $location->name }}</div>
+                            <div class="text-xs text-on-surface-variant mt-1">Total: {{ $location->stocks->sum('quantity') }} pcs</div>
+                        </a>
+                    @endforeach
                 </div>
             @endif
         </div>
@@ -24,8 +29,8 @@
     @if($selectedLocation)
     <div class="bg-surface-container-lowest rounded-2xl border border-surface-container p-6">
         <div class="pb-4 border-b border-surface-container">
-            <h3 class="text-sm font-bold text-on-surface">Kelola Stok Untuk Event/Usaha</h3>
-            <p class="text-xs text-on-surface-variant mt-1">Perbarui jumlah stok mingguan. Stok ini dipakai untuk semua kesempatan penjualan.</p>
+            <h3 class="text-sm font-bold text-on-surface">Kelola {{ $selectedLocation->name }}</h3>
+            <p class="text-xs text-on-surface-variant mt-1">Perbarui jumlah stok untuk lokasi {{ $selectedLocation->name }}.</p>
         </div>
         <form action="{{ route('admin.lokasi.updateStock') }}" method="POST" class="mt-5">
             @csrf
@@ -64,7 +69,7 @@
                 </table>
             </div>
             <div class="flex justify-end pt-5">
-                <button type="submit" class="px-5 h-10 rounded-xl bg-primary text-on-primary text-xs font-semibold">Simpan Stok Mingguan</button>
+                <button type="submit" class="px-5 h-10 rounded-xl bg-primary text-on-primary text-xs font-semibold">Simpan Stok</button>
             </div>
         </form>
     </div>

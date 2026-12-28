@@ -16,8 +16,10 @@ class LocationStockController extends Controller
      */
     public function index(Request $request)
     {
-        $locations = Location::where('type', 'toko')
+        Location::ensureManagedStockLocations();
+        $locations = Location::whereIn('code', ['CAD-01', 'WEB-01'])
                              ->with(['stocks.variant.product'])
+                             ->orderByRaw("CASE WHEN code = 'CAD-01' THEN 0 ELSE 1 END")
                              ->get();
 
         // Lokasi yang sedang dipilih untuk "Kelola Stok"

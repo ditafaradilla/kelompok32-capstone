@@ -76,6 +76,12 @@
             </div>
         </div>
 
+        <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container text-xs flex flex-wrap items-center justify-between gap-3">
+            <span class="font-semibold text-outline">Metode Pembayaran</span>
+            <span class="font-bold text-on-surface">{{ $order->payment_method ?? '-' }}</span>
+            <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-bold">Dicatat sebagai pengeluaran lunas</span>
+        </div>
+
         <!-- Tabel Barang yang Dipesan -->
         <div class="space-y-3">
             <h4 class="text-xs font-bold text-on-surface r text-outline">Daftar Barang yang Dipesan</h4>

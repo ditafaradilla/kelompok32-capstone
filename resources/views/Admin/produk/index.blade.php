@@ -2,7 +2,7 @@
 
 @section('title', 'Kelola Produk & Stok')
 @section('page-title', 'Kelola Produk & Pemisahan Stok Toko')
-@section('page-subtitle', 'Katalog busana bayi, stok usaha mingguan untuk event/pasar, dan status ketersediaan')
+@section('page-subtitle', 'Katalog busana bayi, stok cadangan, stok website, dan status ketersediaan')
 
 @section('content')
 <div class="flex flex-col w-full gap-6">
@@ -49,7 +49,7 @@
         <div class="p-5 border-b border-surface-container flex items-center justify-between">
             <div class="space-y-0.5">
                 <h3 class="text-sm font-bold text-on-surface">Daftar Produk &amp; Stok Usaha</h3>
-                <p class="text-xs text-on-surface-variant">Satu stok usaha yang dipakai untuk semua event/pasar</p>
+                <p class="text-xs text-on-surface-variant">Stok dibagi menjadi stok cadangan dan stok website</p>
             </div>
             <span class="text-xs text-outline">Total: <strong>{{ $products->total() }}</strong> Produk</span>
         </div>
@@ -108,29 +108,30 @@
                         <td class="py-3 px-3">
                             <div class="flex flex-col gap-1 max-w-xs">
                                 @php
-                                    $stocksByLoc = [];
+                                    $stocksByLoc = [
+                                        'Stok Cadangan' => ['code' => 'CAD-01', 'qty' => 0],
+                                        'Stok Website' => ['code' => 'WEB-01', 'qty' => 0],
+                                    ];
                                     foreach($product->variants as $v) {
                                         foreach($v->stocks as $s) {
-                                            $locName = $s->location->name ?? 'Lokasi';
-                                            $locType = $s->location->type ?? 'toko';
-                                            if (!isset($stocksByLoc[$locName])) {
-                                                $stocksByLoc[$locName] = ['type' => $locType, 'qty' => 0];
+                                            $locCode = $s->location->code ?? null;
+                                            if ($locCode === 'CAD-01') {
+                                                $stocksByLoc['Stok Cadangan']['qty'] += $s->quantity;
+                                            } elseif ($locCode === 'WEB-01' || $locCode === 'TKO-01') {
+                                                $stocksByLoc['Stok Website']['qty'] += $s->quantity;
                                             }
-                                            $stocksByLoc[$locName]['qty'] += $s->quantity;
                                         }
                                     }
                                 @endphp
-                                @forelse($stocksByLoc as $locName => $info)
+                                @foreach($stocksByLoc as $locName => $info)
                                     <div title="{{ $locName }}" class="flex items-center justify-between gap-3 whitespace-nowrap text-[11px] px-2 py-0.5 rounded bg-surface-container-low">
                                         <span class="text-on-surface-variant flex items-center gap-1">
-                                            <span class="material-symbols-outlined text-xs text-outline">{{ $info['type'] === 'toko' ? 'storefront' : 'warehouse' }}</span>
-                                            {{ $info['type'] === 'toko' ? 'Toko' : 'Gudang' }}
+                                            <span class="material-symbols-outlined text-xs text-outline">{{ $info['code'] === 'CAD-01' ? 'inventory_2' : 'storefront' }}</span>
+                                            {{ $locName }}
                                         </span>
                                         <span class="font-bold text-on-surface">{{ $info['qty'] }} pcs</span>
                                     </div>
-                                @empty
-                                    <span class="text-[11px] text-outline italic">Belum ada alokasi stok</span>
-                                @endforelse
+                                @endforeach
                             </div>
                         </td>
 

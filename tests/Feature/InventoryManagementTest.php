@@ -171,6 +171,7 @@ class InventoryManagementTest extends TestCase
             'supplier_id' => $supplier->id,
             'target_location_id' => $location->id,
             'order_date' => now()->toDateString(),
+            'payment_method' => 'Tunai',
             'notes' => 'Pesanan stok bulanan',
             'items' => [[
                 'product_variant_id' => $variant->id,
@@ -183,6 +184,7 @@ class InventoryManagementTest extends TestCase
         $order = PurchaseOrder::firstOrFail();
         $this->assertSame('pending', $order->status);
         $this->assertSame(225000.0, (float) $order->total_amount);
+        $this->assertSame('Tunai', $order->payment_method);
         $this->assertDatabaseHas('purchase_order_items', [
             'purchase_order_id' => $order->id,
             'product_id' => $product->id,
@@ -190,6 +192,13 @@ class InventoryManagementTest extends TestCase
             'quantity_ordered' => 3,
             'quantity_received' => 0,
             'subtotal' => 225000,
+        ]);
+        $this->assertDatabaseHas('transactions', [
+            'reference' => $order->po_number,
+            'type' => 'expense',
+            'category' => 'Pembelian Stok / Barang',
+            'amount' => 225000,
+            'payment_method' => 'Tunai',
         ]);
     }
 
