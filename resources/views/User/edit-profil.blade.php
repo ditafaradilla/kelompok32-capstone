@@ -188,7 +188,7 @@
                                 <span class="material-symbols-outlined text-xs">male</span> Laki-laki
                             </span>
                         @else
-                            <span class="px-2 py-0.5 rounded-md !bg-[#fbcfe8] !text-[#9d174d] text-[11px] font-semibold flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded-md !bg-[#eedde3] !text-[#3d1a28] text-[11px] font-semibold flex items-center gap-1">
                                 <span class="material-symbols-outlined text-xs">female</span> Perempuan
                             </span>
                         @endif
@@ -242,7 +242,7 @@
                                 <span>Laki-laki</span>
                             </label>
                             
-                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? '!bg-[#fbcfe8] !text-[#9d174d] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
+                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? '!bg-[#eedde3] !text-[#3d1a28] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
                                 <input type="radio" name="jenis_kelamin" value="perempuan" class="hidden baby-gender-radio" {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? 'checked' : '' }} />
                                 <span class="material-symbols-outlined text-sm">female</span>
                                 <span>Perempuan</span>
@@ -339,7 +339,7 @@
                                 <span>Laki-laki</span>
                             </label>
                             
-                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin') == 'perempuan' ? '!bg-[#fbcfe8] !text-[#9d174d] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
+                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin') == 'perempuan' ? '!bg-[#eedde3] !text-[#3d1a28] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
                                 <input type="radio" name="jenis_kelamin" value="perempuan" class="hidden baby-gender-radio" {{ old('jenis_kelamin') == 'perempuan' ? 'checked' : '' }} />
                                 <span class="material-symbols-outlined text-sm">female</span>
                                 <span>Perempuan</span>
@@ -435,7 +435,7 @@
             if (!parentContainer) return;
 
             parentContainer.querySelectorAll('label').forEach((label) => {
-                label.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', '!bg-[#fbcfe8]', '!text-[#9d174d]', 'shadow-xs');
+                label.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', '!bg-[#eedde3]', '!text-[#3d1a28]', 'shadow-xs');
                 label.classList.add('bg-surface-container-low', 'text-on-surface-variant');
             });
             
@@ -444,7 +444,7 @@
             if (this.value === 'laki-laki') {
                 activeLabel.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'shadow-xs');
             } else {
-                activeLabel.classList.add('!bg-[#fbcfe8]', '!text-[#9d174d]', 'shadow-xs');
+                activeLabel.classList.add('!bg-[#eedde3]', '!text-[#3d1a28]', 'shadow-xs');
             }
         });
     });
