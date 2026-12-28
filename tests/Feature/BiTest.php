@@ -67,7 +67,7 @@ class BiTest extends TestCase
     {
         $this->trx('2026-10-10', 'income', 'Penjualan Bazar', 5000000, 'lunas', 'Bazar X');
         $this->trx('2026-10-11', 'income', 'Penjualan Bazar', 1000000, 'lunas', 'Bazar X');
-        $this->trx('2026-10-09', 'expense', 'Biaya Bazar (Sewa & Operasional)', 1500000, 'belum_lunas', 'Bazar X');
+        $this->trx('2026-10-09', 'expense', 'Biaya Bazar (Sewa dan Operasional)', 1500000, 'belum_lunas', 'Bazar X');
 
         $row = app(SalesAnalytics::class)->bazaarPerformance('2026-10-01', '2026-10-31')->first();
 

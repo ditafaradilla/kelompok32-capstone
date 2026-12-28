@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         // Komponen design system: <x-ui::nama> dibaca dari resources/design-system/components
         Blade::anonymousComponentPath(resource_path('design-system/components'), 'ui');
 
-        // View Composer untuk layout pelanggan: badge keranjang, pesanan aktif & pengingat bayi
+        // View Composer untuk layout pelanggan: badge keranjang, pesanan aktif dan pengingat bayi
         View::composer('User.layout', function ($view) {
             $cartItemCount = 0;
             $activeOrderCount = 0;

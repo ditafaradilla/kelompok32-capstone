@@ -102,6 +102,10 @@ class ReviewController extends Controller
         }
 
         $product = $review->product;
+        if ($product->trashed()) {
+            return redirect()->route('riwayat.index')->with('error', 'Produk ini sudah tidak dijual, ulasannya tidak bisa diubah.');
+        }
+
         $orderItem = $review->orderItem ?: $product->getCompletedOrderItemFor(Auth::user());
 
         return view('User.ulasan.form', [
@@ -131,6 +135,10 @@ class ReviewController extends Controller
             'rating.max'      => 'Rating maksimal adalah 5 bintang.',
             'ulasan.max'      => 'Ulasan maksimal 1000 karakter.',
         ]);
+
+        if ($review->product->trashed()) {
+            return redirect()->route('riwayat.index')->with('error', 'Produk ini sudah tidak dijual, ulasannya tidak bisa diubah.');
+        }
 
         $review->update([
             'rating' => $validated['rating'],

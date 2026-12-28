@@ -54,7 +54,7 @@
         </div>
 
         <div class="space-y-6 lg:col-span-5">
-            <!-- Judul & Harga -->
+            <!-- Judul dan Harga -->
             <div class="space-y-2 pb-4 border-b border-surface-container">
                 <div class="text-[11px] font-mono text-outline">SKU: <span x-text="currentVariant ? currentVariant.sku : '{{ $product->sku }}'"></span></div>
                 <h1 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight leading-snug">
@@ -143,6 +143,7 @@
                                 </div>
                             @endif
                         </div>
+                        @include('User._detail-ukuran')
                     @else
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="flex items-baseline gap-2.5">
@@ -245,9 +246,11 @@
                         @endif
                     </div>
                 </div>
+
+                @include('User._detail-ukuran')
             @endif
 
-            <!-- Pemilih Varian (Ukuran & Warna) -->
+            <!-- Pemilih Varian (Ukuran dan Warna) -->
             <div class="space-y-5 pt-2">
                 
                 <!-- 1. Pemilih Ukuran -->
@@ -337,7 +340,7 @@
 
             </div>
 
-            <!-- ACTION BUTTONS & SLOTS -->
+            <!-- ACTION BUTTONS dan SLOTS -->
             <div class="space-y-4 pt-2">
                 {{-- SLOT FRI-03: Formulir Tambah ke Keranjang --}}
                 <form action="{{ route('keranjang.store') }}" method="POST" class="space-y-4">
@@ -518,13 +521,13 @@
     </section>
 
     <section class="mx-auto w-full max-w-3xl">
-            {{-- SLOT FRI-07: rating & ulasan --}}
+            {{-- SLOT FRI-07: rating dan ulasan --}}
             <div id="section-ulasan" class="space-y-5 scroll-mt-40">
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                     <div>
                         <h3 class="text-sm font-bold text-on-surface r text-outline flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-sm">hotel_class</span>
-                            <span>Penilaian &amp; Ulasan Pembeli</span>
+                            <span>Penilaian dan Ulasan Pembeli</span>
                         </h3>
                         <p class="text-xs text-on-surface-variant mt-0.5">
                             Ulasan dari pelanggan yang telah membeli produk ini.
@@ -548,7 +551,7 @@
                     @endif
                 </div>
 
-                <!-- Ringkasan Nilai & Distribusi Bintang -->
+                <!-- Ringkasan Nilai dan Distribusi Bintang -->
                 <div class="p-4 sm:p-5 rounded-2xl bg-surface-container-low border border-surface-container grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
                     <!-- Skor Rata-rata -->
                     <div class="sm:col-span-5 text-center sm:text-left flex flex-col items-center sm:items-start justify-center border-b sm:border-b-0 sm:border-r border-surface-container pb-4 sm:pb-0 sm:pr-4">

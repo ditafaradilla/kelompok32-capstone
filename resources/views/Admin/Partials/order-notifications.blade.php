@@ -32,6 +32,9 @@
             }
         }
 
+        const dashboardKpi = document.getElementById('dashboard-pending-orders-kpi');
+        if (dashboardKpi) dashboardKpi.textContent = count;
+
         const dashboardCount = document.getElementById('dashboard-pending-orders-count');
         if (dashboardCount) {
             dashboardCount.textContent = String(count);

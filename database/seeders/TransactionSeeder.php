@@ -336,7 +336,7 @@ class TransactionSeeder extends Seeder
                 $transactions[] = [
                     $date->toDateString(),
                     'expense',
-                    'Biaya Bazar (Sewa & Operasional)',
+                    'Biaya Bazar (Sewa dan Operasional)',
                     $bazarCosts[
                         ($weekNumber + $dayOfWeek)
                         % count($bazarCosts)
@@ -377,7 +377,7 @@ class TransactionSeeder extends Seeder
                 $transactions[] = [
                     $date->toDateString(),
                     'expense',
-                    'Pemasaran & Iklan',
+                    'Pemasaran dan Iklan',
                     50000 + (($weekNumber % 4) * 25000),
                     'lunas',
                     'E-Wallet',

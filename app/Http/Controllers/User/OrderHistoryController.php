@@ -38,7 +38,7 @@ class OrderHistoryController extends Controller
             ->where('status_pesanan', Order::STATUS_MENUNGGU_PEMBAYARAN)
             ->count();
 
-        // Query daftar pesanan dengan filter & pencarian
+        // Query daftar pesanan dengan filter dan pencarian
         $query = Order::where('user_id', $userId)
             ->with(['payment', 'items.variant', 'items.product'])
             ->latest('id');

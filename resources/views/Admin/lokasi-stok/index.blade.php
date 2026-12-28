@@ -1,7 +1,7 @@
 @extends('Admin.layout')
 
 @section('title', 'Stok Usaha')
-@section('page-title', 'Stok Usaha & Penjualan')
+@section('page-title', 'Stok Usaha dan Penjualan')
 @section('page-subtitle', 'Usaha pakaian bayi tanpa toko fisik tetap, cabang, gudang, atau karyawan')
 
 @section('content')
@@ -40,7 +40,7 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-surface-container-low text-outline border-b border-surface-container">
-                            <th class="py-3 px-4">Produk &amp; Varian</th>
+                            <th class="py-3 px-4">Produk dan Varian</th>
                             <th class="py-3 px-4">Kategori</th>
                             <th class="py-3 px-4 text-right">Minimum</th>
                             <th class="py-3 px-4 text-right">Jumlah Stok (pcs)</th>

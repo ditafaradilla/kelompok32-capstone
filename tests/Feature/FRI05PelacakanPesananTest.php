@@ -196,7 +196,7 @@ class FRI05PelacakanPesananTest extends TestCase
 
         [$order] = $this->createOrderForUser($user, Order::STATUS_DIPROSES);
 
-        // Coba ubah ke 'dikirim' tanpa mengisi kurir & nomor_resi
+        // Coba ubah ke 'dikirim' tanpa mengisi kurir dan nomor_resi
         $response = $this->actingAs($admin)->patch(route('admin.pesanan.status', $order), [
             'status'     => Order::STATUS_DIKIRIM,
             'kurir'      => '',

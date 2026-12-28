@@ -315,7 +315,7 @@ class FRI07RatingUlasanTest extends TestCase
     /**
      * Skenario 8: Penghapusan produk oleh admin menghapus ulasan secara cascade tanpa error.
      */
-    public function test_skenario_8_penghapusan_produk_cascade_menghapus_ulasan(): void
+    public function test_skenario_8_penghapusan_produk_tidak_menghapus_ulasan(): void
     {
         $user = User::factory()->create();
         [$product, $variant] = $this->createProductWithStock();
@@ -333,7 +333,8 @@ class FRI07RatingUlasanTest extends TestCase
         $product->delete();
 
         // Ulasan harus terhapus cascade
-        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+        // Produk hanya disembunyikan (soft delete), jadi ulasannya tetap tersimpan
+        $this->assertDatabaseHas('reviews', ['id' => $review->id]);
     }
 
     /**

@@ -1,13 +1,13 @@
 @extends('User.layout')
 
-@section('title', 'Baby Corner - Profil & Data Bayi')
+@section('title', 'Baby Corner - Profil dan Data Bayi')
 
 @section('content')
 <div class="w-full max-w-3xl px-4 lg:px-8 mx-auto flex flex-col gap-8 pb-16">
     
     <!-- Page Header -->
     <div class="text-center space-y-1">
-        <h1 class="text-3xl font-bold text-on-surface tracking-tight">Profil &amp; Data Bayi</h1>
+        <h1 class="text-3xl font-bold text-on-surface tracking-tight">Profil dan Data Bayi</h1>
         <p class="text-xs text-on-surface-variant">Kelola data akun, kata sandi, dan informasi si kecil untuk rekomendasi ukuran pesanan Anda.</p>
     </div>
 
@@ -25,12 +25,12 @@
     @endphp
 
     <!-- ========================================== -->
-    <!-- KARTU 1: DATA AKUN & PROFIL PELANGGAN     -->
+    <!-- KARTU 1: DATA AKUN dan PROFIL PELANGGAN     -->
     <!-- ========================================== -->
     <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
         <div class="flex items-center gap-2 border-b border-surface-container pb-4">
             <span class="material-symbols-outlined text-primary text-xl">person</span>
-            <h2 class="text-base font-bold text-on-surface">Data Akun &amp; Profil</h2>
+            <h2 class="text-base font-bold text-on-surface">Data Akun dan Profil</h2>
         </div>
 
         <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -111,54 +111,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- KARTU 2: UBAH KATA SANDI                   -->
-    <!-- ========================================== -->
-    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
-        <div class="flex items-center gap-2 border-b border-surface-container pb-4">
-            <span class="material-symbols-outlined text-primary text-xl">lock_reset</span>
-            <h2 class="text-base font-bold text-on-surface">Ubah Kata Sandi</h2>
-        </div>
-
-        <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Saat Ini</label>
-                <div class="relative flex items-center">
-                    <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">key</span>
-                    <input type="password" name="current_password" required placeholder="Masukkan kata sandi lama Anda..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Baru</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">lock</span>
-                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Konfirmasi Kata Sandi Baru</label>
-                    <div class="relative flex items-center">
-                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">check_circle</span>
-                        <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi baru..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="submit" class="px-6 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold text-xs flex items-center justify-center transition-all cursor-pointer">
-                    Perbarui Kata Sandi
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- KARTU 3: DATA BAYI (TERPISAH)             -->
+    <!-- KARTU 2: DATA BAYI (TERPISAH)             -->
     <!-- ========================================== -->
     <div id="kartu-data-bayi" class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
         <div class="flex items-center justify-between border-b border-surface-container pb-4">
@@ -188,7 +141,7 @@
                                 <span class="material-symbols-outlined text-xs">male</span> Laki-laki
                             </span>
                         @else
-                            <span class="px-2 py-0.5 rounded-md bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-semibold flex items-center gap-1">
+                            <span class="px-2 py-0.5 rounded-md !bg-[#eedde3] !text-[#3d1a28] text-[11px] font-semibold flex items-center gap-1">
                                 <span class="material-symbols-outlined text-xs">female</span> Perempuan
                             </span>
                         @endif
@@ -242,7 +195,7 @@
                                 <span>Laki-laki</span>
                             </label>
                             
-                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? 'bg-tertiary-fixed text-on-tertiary-fixed shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
+                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? '!bg-[#eedde3] !text-[#3d1a28] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
                                 <input type="radio" name="jenis_kelamin" value="perempuan" class="hidden baby-gender-radio" {{ old('jenis_kelamin', $baby->jenis_kelamin) == 'perempuan' ? 'checked' : '' }} />
                                 <span class="material-symbols-outlined text-sm">female</span>
                                 <span>Perempuan</span>
@@ -339,7 +292,7 @@
                                 <span>Laki-laki</span>
                             </label>
                             
-                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin') == 'perempuan' ? 'bg-tertiary-fixed text-on-tertiary-fixed shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
+                            <label class="flex items-center justify-center gap-2 rounded-xl {{ old('jenis_kelamin') == 'perempuan' ? '!bg-[#eedde3] !text-[#3d1a28] shadow-xs' : 'bg-surface-container-low text-on-surface-variant' }} hover:bg-surface-container cursor-pointer text-xs font-semibold select-none transition-all">
                                 <input type="radio" name="jenis_kelamin" value="perempuan" class="hidden baby-gender-radio" {{ old('jenis_kelamin') == 'perempuan' ? 'checked' : '' }} />
                                 <span class="material-symbols-outlined text-sm">female</span>
                                 <span>Perempuan</span>
@@ -383,6 +336,53 @@
                 </div>
             </form>
         @endif
+    </div>
+
+    <!-- ========================================== -->
+    <!-- KARTU 3: UBAH KATA SANDI                   -->
+    <!-- ========================================== -->
+    <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-surface-container space-y-6">
+        <div class="flex items-center gap-2 border-b border-surface-container pb-4">
+            <span class="material-symbols-outlined text-primary text-xl">lock_reset</span>
+            <h2 class="text-base font-bold text-on-surface">Ubah Kata Sandi</h2>
+        </div>
+
+        <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Saat Ini</label>
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">key</span>
+                    <input type="password" name="current_password" required placeholder="Masukkan kata sandi lama Anda..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Kata Sandi Baru</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">lock</span>
+                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-on-surface mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3.5 text-outline text-sm">check_circle</span>
+                        <input type="password" name="password_confirmation" required minlength="8" placeholder="Ulangi kata sandi baru..." class="w-full h-11 pl-10 pr-4 bg-surface-container-low text-on-surface text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-primary border-0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="submit" class="px-6 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold text-xs flex items-center justify-center transition-all cursor-pointer">
+                    Perbarui Kata Sandi
+                </button>
+            </div>
+        </form>
     </div>
 
 </div>
@@ -435,7 +435,7 @@
             if (!parentContainer) return;
 
             parentContainer.querySelectorAll('label').forEach((label) => {
-                label.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', 'bg-tertiary-fixed', 'text-on-tertiary-fixed', 'shadow-xs');
+                label.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', '!bg-[#eedde3]', '!text-[#3d1a28]', 'shadow-xs');
                 label.classList.add('bg-surface-container-low', 'text-on-surface-variant');
             });
             
@@ -444,7 +444,7 @@
             if (this.value === 'laki-laki') {
                 activeLabel.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'shadow-xs');
             } else {
-                activeLabel.classList.add('bg-tertiary-fixed', 'text-on-tertiary-fixed', 'shadow-xs');
+                activeLabel.classList.add('!bg-[#eedde3]', '!text-[#3d1a28]', 'shadow-xs');
             }
         });
     });

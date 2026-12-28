@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <!-- Info Pemasok & Lokasi -->
+        <!-- Info Pemasok dan Lokasi -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-surface-container-low border border-surface-container space-y-1.5">
                 <div class="font-bold text-on-surface r text-[11px] text-outline flex items-center gap-1">

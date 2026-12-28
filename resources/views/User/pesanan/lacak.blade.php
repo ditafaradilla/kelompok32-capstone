@@ -76,7 +76,7 @@
         @endunless
     </section>
 
-    <!-- KARTU INFORMASI RESI & KURIR (Bila Ada) -->
+    <!-- KARTU INFORMASI RESI dan KURIR (Bila Ada) -->
     @if($order->kurir || $order->nomor_resi)
         <div class="bg-surface-container-lowest rounded-3xl p-6 border border-surface-container shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
@@ -109,7 +109,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        <!-- Kolom Kiri: Riwayat Status & Daftar Item (8 kolom) -->
+        <!-- Kolom Kiri: Riwayat Status dan Daftar Item (8 kolom) -->
         <div class="lg:col-span-8 space-y-6">
 
             <!-- Riwayat status (FRI-05), terbaru di bawah -->
@@ -220,7 +220,7 @@
 
         </div>
 
-        <!-- Kolom Kanan: Rincian Pembayaran & Aksi (4 kolom) -->
+        <!-- Kolom Kanan: Rincian Pembayaran dan Aksi (4 kolom) -->
         <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             
             <!-- Ringkasan Pembayaran -->

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 class SizeGuideController extends Controller
 {
     /**
-     * Tampilkan Halaman Panduan Ukuran & Kalkulator Cepat Rekomendasi Ukuran
+     * Tampilkan Halaman Panduan Ukuran dan Kalkulator Cepat Rekomendasi Ukuran
      */
     public function index(Request $request, SizeRecommender $recommender)
     {

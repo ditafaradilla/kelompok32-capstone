@@ -270,7 +270,7 @@ class RevisiNotifikasiPesananTest extends TestCase
     }
 
     /**
-     * Skenario 6: Nota cetak admin & pelanggan, hak akses, dan konten nota lengkap.
+     * Skenario 6: Nota cetak admin dan pelanggan, hak akses, dan konten nota lengkap.
      */
     public function test_nota_cetak_admin_dan_pelanggan_serta_otorisasi(): void
     {

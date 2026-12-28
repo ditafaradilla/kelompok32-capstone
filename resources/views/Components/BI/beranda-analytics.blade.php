@@ -9,15 +9,15 @@
     $channelColors = [
     'Penjualan Online' => '#23456f',  // Biru tua
     'Penjualan Bazar' => '#609BC5',   // Biru sedang
-    'Penjualan Offline' => '#A5CBE3', // Biru muda
+    'Penjualan Offline / Langsung' => '#A5CBE3', // Biru muda
     ];
 @endphp
 
 <div class="flex flex-col gap-6" id="analisis-penjualan">
 
-    <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
-        <h2 class="text-headline-sm">Ringkasan Penjualan &amp; Kinerja Bazar</h2>
-        <p class="text-on-surface-variant">Angka diambil dari catatan Pembukuan (penjualan yang sudah lunas) untuk periode <b>{{ $periodLabel }}</b>.</p>
+    <div class="border-t border-surface-container pt-6">
+        <h2 class="text-headline-sm">Ringkasan Penjualan dan Kinerja Bazar</h2>
+        <p class="text-ui-small text-ui-secondary">Angka diambil dari catatan Pembukuan (penjualan yang sudah lunas) untuk periode <b>{{ $periodLabel }}</b>.</p>
     </div>
 
     @include('Admin.BI._period', ['action' => route('admin.dashboard'), 'from' => $from, 'to' => $to, 'group' => $group, 'presets' => $presets, 'periodError' => $periodError])
@@ -347,5 +347,6 @@
                 });
             @endif
         </script>
+        @include('Admin.Partials.grafik-scroll')
     @endif
 </div>

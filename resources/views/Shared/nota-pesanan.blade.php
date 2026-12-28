@@ -271,7 +271,7 @@
             </div>
 
             <div>
-                <div class="meta-label">Status &amp; Pembayaran</div>
+                <div class="meta-label">Status dan Pembayaran</div>
                 <div class="meta-row">Status Pesanan: <strong>{{ $order->status_label }}</strong></div>
                 <div class="meta-row">Metode Pembayaran: <strong>{{ $order->payment?->metode_label ?? 'QRIS' }}</strong></div>
                 <div class="meta-row">Status Pembayaran: <strong>{{ $order->payment?->status_label ?? 'Belum Bayar' }}</strong></div>

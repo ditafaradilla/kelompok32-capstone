@@ -71,6 +71,35 @@ Route::post('/login', function (Request $request) {
     ])->onlyInput('email');
 });
 
+// Lupa password: cukup email terdaftar + password baru (tanpa verifikasi email).
+// Hanya untuk akun pembeli, supaya akun admin tidak bisa diambil alih lewat form ini.
+Route::get('/lupa-password', function () {
+    return view('Auth.lupa-password');
+})->name('password.lupa');
+
+Route::post('/lupa-password', function (Request $request) {
+    $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required|string|min:8|confirmed',
+    ], [
+        'password.min'       => 'Password baru minimal 8 karakter.',
+        'password.confirmed' => 'Ulangan password tidak sama.',
+    ]);
+
+    $user = User::where('email', $request->email)->where('role', 'user')->first();
+
+    if (! $user) {
+        return back()->withErrors(['email' => 'Email tidak terdaftar.'])->onlyInput('email');
+    }
+
+    $user->forceFill([
+        'password'       => Hash::make($request->password),
+        'remember_token' => \Illuminate\Support\Str::random(60),
+    ])->save();
+
+    return redirect()->route('login')->with('success', 'Password berhasil diganti. Silakan masuk.');
+})->name('password.lupa.simpan')->middleware('throttle:5,1');
+
 Route::get('/register', function () {
     return view('Auth.register');
 })->name('register');

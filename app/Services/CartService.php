@@ -30,7 +30,7 @@ class CartService
             ]);
         }
 
-        $variant = ProductVariant::with(['stocks.location', 'product'])->findOrFail($variantId);
+        $variant = ProductVariant::aktif()->with(['stocks.location', 'product'])->findOrFail($variantId);
         $availableStock = $variant->stokTersedia();
 
         if ($availableStock <= 0) {
@@ -161,7 +161,7 @@ class CartService
     public function buyNowSummary(int $variantId, int $qty): array
     {
         $item = new CartItem(['product_variant_id' => $variantId, 'jumlah' => $qty]);
-        $item->setRelation('variant', ProductVariant::with(['stocks.location', 'product'])->findOrFail($variantId));
+        $item->setRelation('variant', ProductVariant::aktif()->with(['stocks.location', 'product'])->findOrFail($variantId));
 
         return $this->summarize(collect([$item]));
     }

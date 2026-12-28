@@ -38,9 +38,9 @@ class Transaction extends Model
     public const EXPENSE_CATEGORIES = [
         self::STOCK_PURCHASE_CATEGORY,
         'Ongkos Kirim',
-        'Biaya Bazar (Sewa & Operasional)',
-        'Gaji & Upah',
-        'Pemasaran & Iklan',
+        'Biaya Bazar (Sewa dan Operasional)',
+        'Gaji dan Upah',
+        'Pemasaran dan Iklan',
         'Operasional Toko',
         'Pengeluaran Lainnya',
     ];
@@ -88,7 +88,7 @@ class Transaction extends Model
     }
 
     /**
-     * SATU-SATUNYA tempat menghitung ringkasan keuangan (dipakai halaman pembukuan & laporan).
+     * SATU-SATUNYA tempat menghitung ringkasan keuangan (dipakai halaman pembukuan dan laporan).
      * - income / expense : hanya transaksi berstatus LUNAS (uang benar-benar masuk/keluar)
      * - receivable       : pemasukan BELUM LUNAS (piutang)
      * - payable          : pengeluaran BELUM LUNAS (utang)

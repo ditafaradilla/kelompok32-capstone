@@ -1,7 +1,7 @@
 @extends('Admin.layout')
 
-@section('title', 'Kelola Produk & Stok')
-@section('page-title', 'Kelola Produk & Pemisahan Stok Toko')
+@section('title', 'Kelola Produk dan Stok')
+@section('page-title', 'Kelola Produk dan Pemisahan Stok Toko')
 @section('page-subtitle', 'Katalog busana bayi, stok cadangan, stok website, dan status ketersediaan')
 
 @section('content')
@@ -16,9 +16,9 @@
         </p>
     </div>
 
-    <!-- ACTION HEADER & FILTER -->
+    <!-- ACTION HEADER dan FILTER -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs">
-        <!-- Search & Filter Form -->
+        <!-- Search dan Filter Form -->
         <form method="GET" action="{{ route('admin.produk.index') }}" class="flex flex-wrap items-center gap-3 flex-1">
             <div class="relative w-full sm:w-72">
                 <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">search</span>
@@ -44,11 +44,11 @@
         </a>
     </div>
 
-    <!-- TABEL DAFTAR PRODUK & PEMISAHAN STOK -->
+    <!-- TABEL DAFTAR PRODUK dan PEMISAHAN STOK -->
     <div class="bg-surface-container-lowest rounded-2xl border border-surface-container shadow-xs overflow-hidden">
         <div class="p-5 border-b border-surface-container flex items-center justify-between">
             <div class="space-y-0.5">
-                <h3 class="text-sm font-bold text-on-surface">Daftar Produk &amp; Stok Usaha</h3>
+                <h3 class="text-sm font-bold text-on-surface">Daftar Produk dan Stok Usaha</h3>
                 <p class="text-xs text-on-surface-variant">Stok dibagi menjadi stok cadangan dan stok website</p>
             </div>
             <span class="text-xs text-outline">Total: <strong>{{ $products->total() }}</strong> Produk</span>
@@ -61,7 +61,7 @@
                         <th class="py-3 px-3">Produk</th>
                         <th class="py-3 px-3">Kategori</th>
                         <th class="py-3 px-3">Harga Jual</th>
-                        <!-- Kolom Pemisahan Stok per Lokasi (Fitur 8 & 9) -->
+                        <!-- Kolom Pemisahan Stok per Lokasi (Fitur 8 dan 9) -->
                         <th class="py-3 px-3">Rincian Stok Usaha</th>
                         <th class="py-3 px-3 text-center">Total Stok</th>
                         <th class="py-3 px-3 text-center">Status</th>
@@ -88,7 +88,7 @@
                             </div>
                         </td>
 
-                        <!-- Kategori & Varian -->
+                        <!-- Kategori dan Varian -->
                         <td class="py-3 px-3">
                             <div class="space-y-1">
                                 <span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface text-[10px] font-semibold">{{ $product->category }}</span>
@@ -159,7 +159,7 @@
                             @endif
                         </td>
 
-                        <!-- Aksi (Edit & Hapus dengan Konfirmasi Sesuai Diagram 1) -->
+                        <!-- Aksi (Edit dan Hapus dengan Konfirmasi Sesuai Diagram 1) -->
                         <td class="py-3 px-3 text-right">
                             <div class="flex items-center justify-end gap-1.5">
                                 <a href="{{ route('admin.produk.edit', $product->id) }}" class="w-8 h-8 rounded-lg bg-surface-container text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-all shadow-xs" title="Edit Produk">

@@ -31,11 +31,11 @@
     <form action="{{ route('admin.pemesanan.store') }}" method="POST" class="bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-surface-container shadow-xs space-y-8">
         @csrf
 
-        <!-- SECTION 1: PEMASOK & TANGGAL (Sesuai Diagram 3) -->
+        <!-- SECTION 1: PEMASOK dan TANGGAL (Sesuai Diagram 3) -->
         <div class="space-y-4">
             <div class="flex items-center gap-2 pb-2 border-b border-surface-container">
                 <span class="material-symbols-outlined text-primary text-xl">handshake</span>
-                <h3 class="text-sm font-bold text-on-surface">1. Informasi Pemasok & Lokasi Tujuan Barang Masuk</h3>
+                <h3 class="text-sm font-bold text-on-surface">1. Informasi Pemasok dan Lokasi Tujuan Barang Masuk</h3>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -83,7 +83,7 @@
             </div>
         </div>
 
-        <!-- SECTION 2: BARANG YANG INGIN DIPESAN & JUMLAH (Sesuai Diagram 3) -->
+        <!-- SECTION 2: BARANG YANG INGIN DIPESAN dan JUMLAH (Sesuai Diagram 3) -->
         <div class="space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-surface-container">
                 <div class="flex items-center gap-2">

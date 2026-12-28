@@ -31,14 +31,14 @@
             <input type="hidden" name="jumlah" value="{{ $buyNow['jumlah'] }}">
         @endisset
 
-        <!-- Kolom Kiri: Formulir Pengiriman & Metode Pembayaran (8 kolom) -->
+        <!-- Kolom Kiri: Formulir Pengiriman dan Metode Pembayaran (8 kolom) -->
         <div class="lg:col-span-8 space-y-6">
             
-            <!-- 1. Data Penerima & Alamat Pengiriman -->
+            <!-- 1. Data Penerima dan Alamat Pengiriman -->
             <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs space-y-5">
                 <div class="flex items-center gap-2.5 border-b border-surface-container pb-3">
                     <span class="material-symbols-outlined text-primary text-xl">local_shipping</span>
-                    <h2 class="text-base font-bold text-on-surface">Data Penerima & Alamat Pengiriman</h2>
+                    <h2 class="text-base font-bold text-on-surface">Data Penerima dan Alamat Pengiriman</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -104,7 +104,7 @@
 
         </div>
 
-        <!-- Kolom Kanan: Ringkasan Pesanan & Tombol Buat Pesanan (4 kolom) -->
+        <!-- Kolom Kanan: Ringkasan Pesanan dan Tombol Buat Pesanan (4 kolom) -->
         <div class="lg:col-span-4">
             <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 border border-surface-container shadow-sm space-y-6 sticky top-28">
                 

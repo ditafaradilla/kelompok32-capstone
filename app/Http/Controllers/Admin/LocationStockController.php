@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class LocationStockController extends Controller
 {
     /**
-     * Tampilkan Halaman Daftar Lokasi & Stok per Varian Lokasi (Fitur 9)
+     * Tampilkan Halaman Daftar Lokasi dan Stok per Varian Lokasi (Fitur 9)
      */
     public function index(Request $request)
     {
@@ -27,7 +27,7 @@ class LocationStockController extends Controller
         $selectedLocation = $selectedLocationId ? Location::with('stocks.variant.product')->find($selectedLocationId) : null;
         
         // Seluruh varian produk yang aktif
-        $allVariants = ProductVariant::with('product')->get();
+        $allVariants = ProductVariant::aktif()->with('product')->get();
 
         return view('Admin.lokasi-stok.index', compact('locations', 'selectedLocation', 'allVariants'));
     }

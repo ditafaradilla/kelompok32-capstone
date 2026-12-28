@@ -19,7 +19,7 @@
     <!-- Header Form -->
     <div class="space-y-1">
         <h1 class="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-            {{ $isEdit ? 'Ubah Penilaian & Ulasan Produk' : 'Beri Penilaian & Ulasan Produk' }}
+            {{ $isEdit ? 'Ubah Penilaian dan Ulasan Produk' : 'Beri Penilaian dan Ulasan Produk' }}
         </h1>
         <p class="text-xs text-on-surface-variant">
             Bagikan pengalaman Anda tentang bahan, ukuran, dan kenyamanan pakaian ini untuk membantu para bunda lainnya.
@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <!-- Form Ulasan & Rating -->
+    <!-- Form Ulasan dan Rating -->
     <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-surface-container shadow-xs">
         <form action="{{ $isEdit ? route('ulasan.update', $review) : route('ulasan.store', $product) }}" 
               method="POST" 

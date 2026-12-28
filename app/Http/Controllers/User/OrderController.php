@@ -85,7 +85,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Tampilkan detail pesanan pelanggan (FRI-04, FRI-05, & FRI-06).
+     * Tampilkan detail pesanan pelanggan (FRI-04, FRI-05, dan FRI-06).
      */
     public function show(Order $order)
     {
@@ -157,7 +157,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Batalkan pesanan oleh pelanggan selama masih menunggu pembayaran, kembalikan stok ke toko (FRI-04 & FRI-05).
+     * Batalkan pesanan oleh pelanggan selama masih menunggu pembayaran, kembalikan stok ke toko (FRI-04 dan FRI-05).
      */
     public function cancel(Order $order)
     {

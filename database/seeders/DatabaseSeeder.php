@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         // 1. Panduan Ukuran Standar (Size Guide)
         $this->call(SizeGuideSeeder::class);
 
-        // 2. Akun Admin & Pelanggan
+        // 2. Akun Admin dan Pelanggan
         $admin = User::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
@@ -123,7 +123,7 @@ class DatabaseSeeder extends Seeder
                 'contact_person' => 'Ibu Ratna',
                 'phone' => '081234567890',
                 'email' => 'berkah.konveksi@gmail.com',
-                'address' => 'Sentra Rajut & Katun, Bandung',
+                'address' => 'Sentra Rajut dan Katun, Bandung',
             ]
         );
 
@@ -177,7 +177,7 @@ class DatabaseSeeder extends Seeder
             // 3. Setelan
             [
                 'sku'             => 'BC-STL-300',
-                'name'            => 'Setelan Baju & Celana Bayi Harian',
+                'name'            => 'Setelan Baju dan Celana Bayi Harian',
                 'category'        => 'Setelan',
                 'price'           => 79000,
                 'cost_price'      => 48000,
@@ -260,7 +260,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 6. Data Pemesanan Barang ke Pemasok (PO) untuk Uji Coba Penerimaan (Fitur 10 & 11)
+        // 6. Data Pemesanan Barang ke Pemasok (PO) untuk Uji Coba Penerimaan (Fitur 10 dan 11)
         if ($firstVariantSample && $secondVariantSample) {
             $po1 = PurchaseOrder::updateOrCreate(
                 ['po_number' => 'PO-202611-001'],
@@ -364,7 +364,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            // Pesanan 2: Sudah Diverifikasi & Diproses (QRIS, dengan pencatatan Transaksi Pembukuan)
+            // Pesanan 2: Sudah Diverifikasi dan Diproses (QRIS, dengan pencatatan Transaksi Pembukuan)
             $order2 = Order::updateOrCreate(
                 ['nomor_pesanan' => 'BC-20261108-0001'],
                 [

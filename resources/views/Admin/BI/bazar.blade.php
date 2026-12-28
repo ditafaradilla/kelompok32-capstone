@@ -1,6 +1,6 @@
 
 @extends('Admin.Keuangan.layout')
-@section('title', 'Analisis Bazar & Produk')
+@section('title', 'Analisis Bazar dan Produk')
 
 @section('content')
 @php
@@ -12,7 +12,7 @@
 
 <div class="flex flex-col gap-6">
     <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
-        <h1 class="text-headline-md">Analisis Kinerja Bazar &amp; Produk</h1>
+        <h1 class="text-headline-md">Analisis Kinerja Bazar dan Produk</h1>
         <p class="text-on-surface-variant">
             Bazar dikelompokkan dari kolom <b>Nama bazar</b> di Pembukuan.
             Laba bazar = penjualan lunas − seluruh pengeluaran bazar
@@ -52,11 +52,11 @@
             Isi kolom "Nama bazar" saat mencatat penjualan dan biaya bazar di Pembukuan.
         </div>
     @else
-        @if ($best && $best->net > 0)
+        @if ($best && $best->profit > 0)
             <div class="rounded-xl bg-secondary-container text-on-secondary-container px-4 py-3 text-label-md">
                 Bazar paling menguntungkan:
-                <b>{{ $best->name }}</b> dengan laba {{ $rp($best->net) }}
-                {{ $best->roi !== null ? '(ROI ' . $best->roi . '%)' : '' }}.
+                <b>{{ $best->name }}</b> dengan laba {{ $rp($best->profit) }}
+                {{ $best->expense > 0 ? '(ROI ' . round($best->profit / $best->expense * 100) . '%)' : '' }}.
             </div>
         @endif
 
@@ -82,7 +82,7 @@
                             <td class="px-4 py-3 font-semibold">
                                 {{ $e->name }}
                                 <div class="text-label-sm text-outline font-normal">
-                                    {{ $e->trx }} transaksi
+                                    {{ $e->sales_count }} transaksi
                                 </div>
                             </td>
 
@@ -110,12 +110,12 @@
                                 {{ $rp($e->expense) }}
                             </td>
 
-                            <td class="px-4 py-3 text-right font-semibold {{ $e->net >= 0 ? 'text-secondary' : 'text-error' }}">
-                                {{ $rp($e->net) }}
+                            <td class="px-4 py-3 text-right font-semibold {{ $e->profit >= 0 ? 'text-secondary' : 'text-error' }}">
+                                {{ $rp($e->profit) }}
                             </td>
 
                             <td class="px-4 py-3 text-right">
-                                {{ $e->roi !== null ? $e->roi . '%' : '-' }}
+                                {{ $e->expense > 0 ? round($e->profit / $e->expense * 100) . '%' : '-' }}
                             </td>
                         </tr>
                     @endforeach
@@ -157,7 +157,7 @@
         </div>
     @else
         @include('Admin.BI.need_data', [
-            'title' => 'Produk terlaris & produk per bazar',
+            'title' => 'Produk terlaris dan produk per bazar',
             'error' => $productError,
             'extra' => 'Untuk produk per bazar: pesanan perlu mencatat bazar/acara asalnya (mis. kolom nama bazar).'
         ])

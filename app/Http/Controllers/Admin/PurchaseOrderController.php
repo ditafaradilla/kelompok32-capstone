@@ -56,7 +56,7 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $suppliers = Supplier::all();
-        $variants = ProductVariant::with('product')->get();
+        $variants = ProductVariant::aktif()->with('product')->get();
         $locations = Location::ensureManagedStockLocations();
 
         return view('Admin.pemesanan.create', compact('suppliers', 'variants', 'locations'));

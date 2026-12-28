@@ -213,7 +213,7 @@ class FRI16WhatsAppTest extends TestCase
         $responseProduct->assertDontSee('Ragu dengan ukuran? Tanya kami');
         $responseProduct->assertDontSee('https://wa.me', false);
 
-        // Order detail & tracking
+        // Order detail dan tracking
         $responseShow = $this->actingAs($user)->get(route('pesanan.show', $order));
         $responseShow->assertStatus(200);
         $responseShow->assertDontSee('Tanya soal pesanan ini');

@@ -1,6 +1,6 @@
 
 @extends('Admin.Keuangan.layout')
-@section('title', 'Prediksi Penjualan & Stok')
+@section('title', 'Prediksi Penjualan dan Stok')
 
 @section('content')
 @php
@@ -13,7 +13,7 @@
 
     {{-- HEADER --}}
     <div class="bg-surface-container-lowest p-6 rounded-xl border border-surface-container">
-        <h1 class="text-headline-md">Prediksi Penjualan &amp; Stok</h1>
+        <h1 class="text-headline-md">Prediksi Penjualan dan Stok</h1>
         <p class="text-on-surface-variant">
             Perkiraan penjualan dan stok bazar dari riwayat penjualan. Angkanya <b>perkiraan</b>, bukan kepastian.
         </p>
@@ -610,5 +610,6 @@
             }
         });
     </script>
+        @include('Admin.Partials.grafik-scroll')
 @endif
 @endsection
