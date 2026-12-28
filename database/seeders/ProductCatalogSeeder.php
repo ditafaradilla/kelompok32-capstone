@@ -72,5 +72,8 @@ class ProductCatalogSeeder extends Seeder
                 }
             }
         }
+
+        // Nama, kategori, warna, dan foto terbaru
+        $this->call(ProductPhotoSeeder::class);
     }
 }
