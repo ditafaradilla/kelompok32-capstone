@@ -144,6 +144,7 @@
                 @endforeach
             })();
         </script>
+        @include('Admin.Partials.grafik-scroll')
     @endif
 
 

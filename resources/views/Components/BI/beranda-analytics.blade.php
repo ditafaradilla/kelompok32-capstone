@@ -347,5 +347,6 @@
                 });
             @endif
         </script>
+        @include('Admin.Partials.grafik-scroll')
     @endif
 </div>

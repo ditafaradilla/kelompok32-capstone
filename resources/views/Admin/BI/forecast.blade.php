@@ -610,5 +610,6 @@
             }
         });
     </script>
+        @include('Admin.Partials.grafik-scroll')
 @endif
 @endsection
