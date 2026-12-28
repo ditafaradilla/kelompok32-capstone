@@ -143,6 +143,7 @@
                                 </div>
                             @endif
                         </div>
+                        @include('User._detail-ukuran')
                     @else
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="flex items-baseline gap-2.5">
@@ -245,6 +246,8 @@
                         @endif
                     </div>
                 </div>
+
+                @include('User._detail-ukuran')
             @endif
 
             <!-- Pemilih Varian (Ukuran & Warna) -->
