@@ -27,7 +27,7 @@ class LocationStockController extends Controller
         $selectedLocation = $selectedLocationId ? Location::with('stocks.variant.product')->find($selectedLocationId) : null;
         
         // Seluruh varian produk yang aktif
-        $allVariants = ProductVariant::with('product')->get();
+        $allVariants = ProductVariant::aktif()->with('product')->get();
 
         return view('Admin.lokasi-stok.index', compact('locations', 'selectedLocation', 'allVariants'));
     }

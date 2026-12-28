@@ -119,7 +119,7 @@
                             <!-- Subtotal Item -->
                             <div class="text-right shrink-0">
                                 <span class="font-bold text-sm text-on-surface">{{ rupiah($item->subtotal) }}</span>
-                                @if($order->status_pesanan === \App\Models\Order::STATUS_SELESAI && $product)
+                                @if($order->status_pesanan === \App\Models\Order::STATUS_SELESAI && $product && ! $product->trashed())
                                     @php
                                         $existingRev = \App\Models\Review::where('user_id', auth()->id())
                                             ->where('product_id', $product->id)

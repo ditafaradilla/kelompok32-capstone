@@ -99,9 +99,9 @@ class InventoryManagementTest extends TestCase
             ->delete(route('admin.produk.destroy', $product))
             ->assertRedirect(route('admin.produk.index'));
 
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
-        $this->assertDatabaseMissing('product_variants', ['id' => $variant->id]);
-        $this->assertDatabaseMissing('product_stocks', ['product_variant_id' => $variant->id]);
+        $this->assertSoftDeleted('products', ['id' => $product->id]);
+        // Varian dan stok tetap tersimpan untuk riwayat, tapi tidak lagi muncul sebagai produk aktif
+        $this->assertSame(0, ProductVariant::aktif()->count());
     }
 
     public function test_admin_can_record_location_and_update_its_stock(): void

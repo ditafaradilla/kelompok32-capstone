@@ -234,7 +234,7 @@
                                 </div>
                                 <div class="text-right text-xs font-bold text-on-surface shrink-0 flex flex-col items-end gap-1">
                                     <span>{{ rupiah($item->subtotal) }}</span>
-                                    @if($order->status_pesanan === \App\Models\Order::STATUS_SELESAI && $product)
+                                    @if($order->status_pesanan === \App\Models\Order::STATUS_SELESAI && $product && ! $product->trashed())
                                         @php $itemRev = $myReviews->get($product->id); @endphp
                                         @if($itemRev)
                                             <span class="text-amber-500 text-sm leading-none" aria-label="Rating Anda {{ $itemRev->rating }} dari 5">{{ str_repeat('★', $itemRev->rating) }}{{ str_repeat('☆', 5 - $itemRev->rating) }}</span>

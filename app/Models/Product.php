@@ -4,10 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use HasFactory;
+    // Hapus produk = disembunyikan, supaya riwayat pesanan, pengadaan, dan ulasan tetap utuh.
+    use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::deleted(function (self $product) {
+            $variants = $product->variants()->get();
+            CartItem::whereIn('product_variant_id', $variants->pluck('id'))->delete();
+
+            // Lepaskan SKU agar bisa dipakai lagi oleh produk baru
+            $tanda = '~hapus' . $product->id;
+            foreach ($variants as $variant) {
+                if ($variant->sku) {
+                    $variant->update(['sku' => $variant->sku . $tanda]);
+                }
+            }
+            $product->forceFill(['sku' => $product->sku . $tanda])->saveQuietly();
+        });
+    }
 
     /** Kategori yang dijual di toko. */
     public const CATEGORIES = ['Jumper', 'Piyama', 'Setelan', 'Romper'];

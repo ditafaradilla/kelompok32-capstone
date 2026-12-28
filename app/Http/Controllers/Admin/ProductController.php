@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\OrderItem;
+use Illuminate\Validation\ValidationException;
 use App\Models\Location;
 use App\Models\ProductStock;
 use Illuminate\Http\Request;
@@ -96,11 +98,16 @@ class ProductController extends Controller
             'variants.*.stocks.*'    => 'nullable|integer|min:0',
         ]);
 
+        $this->pastikanVarianAman($validated['variants']);
+
         DB::transaction(function () use ($request, $validated) {
             // Auto-generate SKU produk jika kosong
             if (empty($validated['sku'])) {
                 $categoryClean = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $validated['category']), 0, 3));
-                $validated['sku'] = 'BC-' . ($categoryClean ?: 'PRD') . '-' . rand(100, 999);
+                do {
+                    $validated['sku'] = 'BC-' . ($categoryClean ?: 'PRD') . '-' . rand(100, 9999);
+                } while (Product::withTrashed()->where('sku', $validated['sku'])->exists()
+                    || ProductVariant::where('sku', 'like', $validated['sku'] . '-%')->exists());
             }
 
             // Upload Foto
@@ -187,6 +194,8 @@ class ProductController extends Controller
             'variants.*.stocks.*'    => 'nullable|integer|min:0',
         ]);
 
+        $this->pastikanVarianAman($validated['variants'], $product);
+
         DB::transaction(function () use ($request, $product, $validated) {
             if ($request->hasFile('photo')) {
                 if ($product->photo && Storage::disk('public')->exists($product->photo)) {
@@ -265,14 +274,53 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
 
-        if ($product->photo && Storage::disk('public')->exists($product->photo)) {
-            Storage::disk('public')->delete($product->photo);
-        }
-
-        // Variannya akan cascade delete beserta stocksnya
+        // Disembunyikan saja (soft delete): foto dan data tetap dipakai riwayat pesanan
         $product->delete();
 
         return redirect()->route('admin.produk.index')
                          ->with('success', 'Produk berhasil dihapus dari sistem.');
+    }
+    /**
+     * Tolak isian varian yang akan ditolak database, dengan pesan yang bisa dibaca:
+     * varian kembar, SKU sudah dipakai, atau menghapus varian yang punya riwayat.
+     */
+    private function pastikanVarianAman(array $variants, ?Product $product = null): void
+    {
+        $gagal = fn (string $pesan) => throw ValidationException::withMessages(['variants' => $pesan]);
+
+        $kombinasi = [];
+        $skuIsian = [];
+        foreach ($variants as $v) {
+            if (($v['ukuran'] ?? '') !== '' && ($v['warna'] ?? '') !== '') {
+                $kunci = mb_strtolower($v['ukuran'] . '|' . $v['warna']);
+                if (isset($kombinasi[$kunci])) {
+                    $gagal("Ada dua varian dengan ukuran {$v['ukuran']} dan warna {$v['warna']}. Gabungkan jadi satu.");
+                }
+                $kombinasi[$kunci] = true;
+            }
+
+            if (! empty($v['sku'])) {
+                $kunci = mb_strtolower($v['sku']);
+                $dipakai = ProductVariant::where('sku', $v['sku'])
+                    ->when($product, fn ($q) => $q->where('product_id', '!=', $product->id))
+                    ->exists();
+                if (isset($skuIsian[$kunci]) || $dipakai) {
+                    $gagal("SKU varian {$v['sku']} sudah dipakai.");
+                }
+                $skuIsian[$kunci] = true;
+            }
+        }
+
+        if (! $product) {
+            return;
+        }
+
+        $dipertahankan = collect($variants)->pluck('id')->filter()->all();
+        foreach ($product->variants()->whereNotIn('id', $dipertahankan)->get() as $varian) {
+            if (OrderItem::where('product_variant_id', $varian->id)->exists()
+                || $varian->purchaseOrderItems()->exists()) {
+                $gagal("Varian {$varian->nama_varian} sudah pernah dipesan, jadi tidak bisa dihapus. Isi stoknya 0 kalau sudah tidak dijual.");
+            }
+        }
     }
 }

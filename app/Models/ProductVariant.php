@@ -16,9 +16,15 @@ class ProductVariant extends Model
         'warna',
     ];
 
+    /** Varian milik produk yang belum dihapus. */
+    public function scopeAktif($query)
+    {
+        return $query->whereHas('product', fn ($q) => $q->whereNull('deleted_at'));
+    }
+
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function stocks()
